@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Thu - Chi - Tồn Đảng Phí & Báo Cáo</title>
+    <title>Quản Lý Thu - Chi - Tồn Đảng Phí & Danh Sách Đảng Viên</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -35,9 +35,10 @@
             #print-section { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; padding: 0; margin: 0; }
             .no-print { display: none !important; }
             .page-break { page-break-before: always; break-before: page; }
-            @page { size: A4 portrait; margin: 10mm; }
+            @page { size: auto; margin: 10mm; }
         }
         .report-table th, .report-table td { border: 1px solid #000; padding: 4px 6px; font-size: 13px; }
+        .member-table th, .member-table td { border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 12.5px; }
         .editable-cell { background-color: #fefce8; outline: 1px dashed #ca8a04; cursor: pointer; }
         .editable-cell:focus { background-color: #ffffff; outline: 2px solid #da251d; }
     </style>
@@ -57,7 +58,6 @@
                 </div>
 
                 <div class="flex items-center space-x-2">
-                    <!-- NÚT MỚI: NẠP DỮ LIỆU TỪ GOOGLE SHEET VỀ WEBAPP -->
                     <button onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-sm shadow-md transition flex items-center border border-blue-400">
                         <i class="fa-solid fa-cloud-arrow-down mr-1.5 text-base"></i> NẠP DATA TỪ GOOGLE SHEET
                     </button>
@@ -72,17 +72,20 @@
 
             <!-- Main Tabs -->
             <div class="flex space-x-1 border-t border-red-700 pt-2 overflow-x-auto">
-                <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition active-tab bg-white text-party-red" id="btn-tab-dashboard">
+                <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition active-tab bg-white text-party-red whitespace-nowrap" id="btn-tab-dashboard">
                     <i class="fa-solid fa-chart-line mr-1.5"></i> 1. Tổng Quan & Nhập Liệu
                 </button>
-                <button onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white" id="btn-tab-transactions">
-                    <i class="fa-solid fa-list-check mr-1.5"></i> 2. Danh Sách Phiếu
+                <button onclick="switchTab('members')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-members">
+                    <i class="fa-solid fa-users mr-1.5"></i> 2. DS Đảng Viên Nộp ĐP
                 </button>
-                <button onclick="switchTab('reports-standard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white" id="btn-tab-reports-standard">
-                    <i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> 3. Báo Cáo Mẫu (Ảnh 1)
+                <button onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-transactions">
+                    <i class="fa-solid fa-list-check mr-1.5"></i> 3. Danh Sách Phiếu
                 </button>
-                <button onclick="switchTab('reports-detail')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white" id="btn-tab-reports-detail">
-                    <i class="fa-solid fa-file-lines mr-1.5"></i> 4. Báo Cáo Chi Tiết Thu-Chi-Tồn
+                <button onclick="switchTab('reports-standard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-reports-standard">
+                    <i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> 4. Báo Cáo Mẫu (Ảnh 1)
+                </button>
+                <button onclick="switchTab('reports-detail')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-reports-detail">
+                    <i class="fa-solid fa-file-lines mr-1.5"></i> 5. Báo Cáo Chi Tiết Thu-Chi-Tồn
                 </button>
             </div>
         </div>
@@ -175,7 +178,109 @@
             </div>
         </div>
 
-        <!-- TAB 2: TRANSACTION MANAGEMENT -->
+        <!-- TAB 2: QUẢN LÝ DANH SÁCH ĐẢNG VIÊN NỘP ĐẢNG PHÍ -->
+        <div id="tab-members" class="tab-content hidden space-y-5">
+            <!-- Thống kê nhanh Đảng viên -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-party-red">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Tổng Đảng Viên</p>
+                    <h4 class="text-xl font-bold text-gray-800 mt-1" id="mem-stat-total">0 Đ/c</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Tổng Phải Thu / Tháng</p>
+                    <h4 class="text-xl font-bold text-emerald-600 mt-1" id="mem-stat-required">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Thực Nộp / Tháng</p>
+                    <h4 class="text-xl font-bold text-amber-600 mt-1" id="mem-stat-paid">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Nộp Chuyển Khoản</p>
+                    <h4 class="text-xl font-bold text-blue-600 mt-1" id="mem-stat-transfer">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Nộp Tiền Mặt</p>
+                    <h4 class="text-xl font-bold text-purple-600 mt-1" id="mem-stat-cash">0 đ</h4>
+                </div>
+            </div>
+
+            <!-- Thanh công cụ lọc và thêm đảng viên -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-3 items-center justify-between">
+                <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                    <div class="relative w-full sm:w-60">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="member-search" onkeyup="renderMembersTable()" placeholder="Tìm tên, số thẻ, quê quán..." class="pl-9 pr-3 py-2 w-full border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                    </div>
+                    <select id="member-filter-group" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        <option value="ALL">-- Tất cả đối tượng --</option>
+                        <option value="BHXH">1. Hưởng lương đóng BHXH (1%)</option>
+                        <option value="RETIRED">2. Hưởng lương hưu (0,5%)</option>
+                        <option value="WORKING_AGE_NO_BHXH">3. Chưa nghỉ hưu, ko BHXH (0,3% LTV)</option>
+                        <option value="RETIREMENT_AGE_NO_PENSION">4. Đủ tuổi hưu, ko lương hưu (0,2% LTV)</option>
+                        <option value="STUDENT">5. Học sinh, sinh viên (5.000đ)</option>
+                        <option value="REDUCED">6. Được giảm mức đóng</option>
+                        <option value="EXEMPT">7. Miễn đóng đảng phí</option>
+                    </select>
+                    <select id="member-filter-payment" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        <option value="ALL">-- Hình thức nộp --</option>
+                        <option value="TIEN_MAT">Tiền mặt</option>
+                        <option value="CHUYEN_KHOAN">Chuyển khoản</option>
+                        <option value="CHUA_NOP">Chưa nộp / Miễn</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openFeeRatesModal()" class="bg-gray-800 hover:bg-black text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center">
+                        <i class="fa-solid fa-sliders mr-1.5 text-yellow-400"></i> Sửa Mức Đóng / LTV
+                    </button>
+                    <button onclick="createBatchIncomeFromMembers()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center" title="Tạo 1 phiếu thu tổng hợp từ danh sách đảng viên vào Sổ Quỹ">
+                        <i class="fa-solid fa-file-import mr-1.5"></i> Lập Phiếu Thu Tháng
+                    </button>
+                    <button onclick="printMembersList()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center">
+                        <i class="fa-solid fa-print mr-1.5"></i> In Danh Sách
+                    </button>
+                    <button onclick="openMemberModal()" class="bg-party-red hover:bg-red-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow flex items-center">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Thêm Đảng Viên
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng Danh Sách Đảng Viên (Giống mẫu ảnh + thêm cột Hình thức nộp & Ghi chú) -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                <div class="overflow-x-auto">
+                    <table class="w-full member-table text-left border-collapse">
+                        <thead class="bg-gray-100 text-gray-800 font-bold text-center">
+                            <tr>
+                                <th rowspan="2" class="w-10">STT</th>
+                                <th rowspan="2" class="min-w-[160px]">Họ và Tên</th>
+                                <th colspan="2">Ngày tháng năm sinh</th>
+                                <th rowspan="2" class="min-w-[170px]">Quê quán</th>
+                                <th rowspan="2" class="w-28">Số thẻ ĐV</th>
+                                <th colspan="2">Ngày vào Đảng</th>
+                                <th rowspan="2" class="w-16">Năm tuổi Đảng</th>
+                                <th rowspan="2" class="min-w-[160px]">Đối tượng / Nghề nghiệp</th>
+                                <th rowspan="2" class="w-28 text-right">Thu nhập tính ĐP</th>
+                                <th rowspan="2" class="w-28 text-right">Số tiền phải đóng</th>
+                                <th rowspan="2" class="w-28 text-right">Số tiền nộp</th>
+                                <th rowspan="2" class="w-28">Hình thức nộp</th>
+                                <th rowspan="2" class="w-24">Chức vụ</th>
+                                <th rowspan="2" class="min-w-[140px]">Ghi chú</th>
+                                <th rowspan="2" class="w-24 no-print">Thao tác</th>
+                            </tr>
+                            <tr class="bg-gray-50 text-xs">
+                                <th class="w-24">Nam</th>
+                                <th class="w-24">Nữ</th>
+                                <th class="w-24">Kết nạp</th>
+                                <th class="w-24">Chính thức</th>
+                            </tr>
+                        </thead>
+                        <tbody id="members-table-body" class="divide-y divide-gray-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: TRANSACTION MANAGEMENT -->
         <div id="tab-transactions" class="tab-content hidden space-y-5">
             <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-4 items-center justify-between">
                 <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
@@ -228,7 +333,7 @@
             </div>
         </div>
 
-        <!-- TAB 3: STANDARD REPORT -->
+        <!-- TAB 4: STANDARD REPORT -->
         <div id="tab-reports-standard" class="tab-content hidden space-y-6">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
                 <div>
@@ -245,7 +350,7 @@
             </div>
         </div>
 
-        <!-- TAB 4: DETAILED REPORT -->
+        <!-- TAB 5: DETAILED REPORT -->
         <div id="tab-reports-detail" class="tab-content hidden space-y-6">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
                 <div>
@@ -265,6 +370,192 @@
     </main>
 
     <div id="print-section" class="font-report"></div>
+
+    <!-- MODAL THÊM / SỬA ĐẢNG VIÊN -->
+    <div id="modal-member" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full mx-4 overflow-hidden transform transition-all max-h-[92vh] flex flex-col">
+            <div class="bg-party-red px-6 py-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg" id="member-modal-title"><i class="fa-solid fa-user-plus mr-2"></i> Thêm Đảng Viên Mới</h3>
+                <button onclick="closeMemberModal()" class="text-white hover:text-yellow-200 text-xl font-bold">&times;</button>
+            </div>
+            <form id="form-member" onsubmit="saveMember(event)" class="p-6 space-y-4 overflow-y-auto flex-grow">
+                <input type="hidden" id="mem-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Họ và Tên Đảng Viên *</label>
+                        <input type="text" id="mem-name" placeholder="VD: Hồ Văn Bằng" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-semibold" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Giới Tính *</label>
+                        <select id="mem-gender" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm" required>
+                            <option value="NAM">Nam</option>
+                            <option value="NU">Nữ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Ngày Tháng Năm Sinh</label>
+                        <input type="text" id="mem-dob" placeholder="VD: 25/05/1963" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Số Thẻ Đảng Viên</label>
+                        <input type="text" id="mem-card" placeholder="VD: 052063016792" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Chức Vụ Đảng</label>
+                        <input type="text" id="mem-role" placeholder="VD: Bí thư, Chi ủy, ĐV..." class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Ngày Kết Nạp</label>
+                        <input type="text" id="mem-join-date" placeholder="VD: 12/8/1995" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Ngày Chính Thức</label>
+                        <input type="text" id="mem-official-date" placeholder="VD: 08/12/1996" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Quê Quán</label>
+                        <input type="text" id="mem-hometown" placeholder="VD: Tuy Phước Bắc, Gia Lai" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                </div>
+
+                <!-- Khu vực chọn đối tượng và tự tính đảng phí -->
+                <div class="bg-red-50/70 border border-red-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-party-red uppercase"><i class="fa-solid fa-calculator mr-1"></i> Phân Loại Đối Tượng & Công Thức Tính Đảng Phí</label>
+                        <span class="text-xs text-gray-600" id="mem-formula-hint">Tự động tính theo quy định</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Đối Tượng Đóng Đảng Phí *</label>
+                        <select id="mem-group" onchange="onMemberGroupChange()" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-medium bg-white" required>
+                            <option value="BHXH">1. Hưởng lương, tiền công đóng BHXH bắt buộc (1% tiền lương BHXH)</option>
+                            <option value="RETIRED">2. Đảng viên hưởng lương hưu (0,5% tiền lương hưu/tháng)</option>
+                            <option value="WORKING_AGE_NO_BHXH">3. Chưa đến tuổi nghỉ hưu, không lương hưu & không BHXH (0,3% lương tối thiểu vùng)</option>
+                            <option value="RETIREMENT_AGE_NO_PENSION">4. Đã đủ tuổi nghỉ hưu nhưng không hưởng lương hưu (0,2% lương tối thiểu vùng)</option>
+                            <option value="STUDENT">5. Đảng viên là học sinh, sinh viên (5.000 đồng/tháng)</option>
+                            <option value="REDUCED">6. Đảng viên thuộc diện được giảm mức đóng theo quy định</option>
+                            <option value="EXEMPT">7. Miễn đóng đảng phí (Tuổi Đảng cao / sức khỏe đặc biệt)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" id="lbl-mem-income">Tiền Lương / Căn Cứ (VNĐ)</label>
+                            <input type="number" id="mem-income" oninput="recalculateMemberFee()" min="0" step="1000" value="0" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-semibold bg-white">
+                        </div>
+                        <div id="div-reduction-percent" class="hidden">
+                            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Tỷ Lệ Giảm (%)</label>
+                            <input type="number" id="mem-reduction-pct" oninput="recalculateMemberFee()" min="0" max="100" step="1" value="50" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-semibold bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Số Tiền Phải Đóng (Tự Tính)</label>
+                            <input type="number" id="mem-fee-required" oninput="syncPaidFromRequired()" min="0" step="10" class="w-full border border-amber-400 bg-amber-50 rounded-lg p-2.5 text-sm font-bold text-red-700">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Số Tiền Thực Nộp (VNĐ)</label>
+                            <input type="number" id="mem-fee-paid" min="0" step="1000" class="w-full border border-emerald-400 bg-emerald-50 rounded-lg p-2.5 text-sm font-bold text-emerald-700">
+                        </div>
+                    </div>
+                    <p class="text-xs italic text-gray-600" id="mem-calc-explanation"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Hình Thức Nộp Đảng Phí *</label>
+                        <select id="mem-payment-method" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-medium">
+                            <option value="TIEN_MAT">Tiền mặt</option>
+                            <option value="CHUYEN_KHOAN">Chuyển khoản</option>
+                            <option value="CHUA_NOP">Chưa nộp / Miễn đóng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Tên Nghề Nghiệp Hiển Thị Trên Bảng</label>
+                        <input type="text" id="mem-job-label" placeholder="VD: Hưu trí, LĐTĐ, Công chức..." class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Ghi Chú</label>
+                    <input type="text" id="mem-note" placeholder="Ghi chú thêm (VD: Nộp trước 6 tháng, miễn ĐP từ tháng...)" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-3 border-t">
+                    <button type="button" onclick="closeMemberModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-party-red text-white font-semibold rounded-lg text-sm hover:bg-red-800 shadow">Lưu Đảng Viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CẤU HÌNH MỨC ĐÓNG & LƯƠNG TỐI THIỂU VÙNG -->
+    <div id="modal-fee-rates" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden">
+            <div class="bg-gray-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-sliders mr-2 text-yellow-400"></i> Cập Nhật Mức Đóng & Lương Tối Thiểu Vùng</h3>
+                <button onclick="closeFeeRatesModal()" class="text-white text-xl font-bold">&times;</button>
+            </div>
+            <form id="form-fee-rates" onsubmit="saveFeeRates(event)" class="p-6 space-y-4">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800">
+                    Khi nhà nước điều chỉnh lương tối thiểu vùng hoặc tỷ lệ trích đóng các năm sau, bạn cập nhật tại đây. Hệ thống sẽ tự động tính lại số tiền phải đóng cho toàn bộ danh sách đảng viên.
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Mức Lương Tối Thiểu Vùng Áp Dụng (VNĐ/tháng)</label>
+                    <input type="number" id="rate-min-wage" min="0" step="1000" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold text-blue-700" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">1. Hưởng lương BHXH (%)</label>
+                        <input type="number" id="rate-bhxh" min="0" max="100" step="0.01" class="w-full border rounded-lg p-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">2. Hưởng lương hưu (%)</label>
+                        <input type="number" id="rate-retired" min="0" max="100" step="0.01" class="w-full border rounded-lg p-2.5 text-sm" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">3. Chưa nghỉ hưu, ko BHXH (% LTV)</label>
+                        <input type="number" id="rate-working-no-bhxh" min="0" max="100" step="0.01" class="w-full border rounded-lg p-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">4. Đủ tuổi hưu, ko lương hưu (% LTV)</label>
+                        <input type="number" id="rate-retire-age-no-pension" min="0" max="100" step="0.01" class="w-full border rounded-lg p-2.5 text-sm" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">5. Học sinh, sinh viên (VNĐ/tháng)</label>
+                        <input type="number" id="rate-student" min="0" step="500" class="w-full border rounded-lg p-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">6. Tỷ lệ gốc nhóm giảm (%)</label>
+                        <input type="number" id="rate-reduced-base" min="0" max="100" step="0.01" class="w-full border rounded-lg p-2.5 text-sm" required>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 pt-1">
+                    <input type="checkbox" id="rate-recalc-all" checked class="w-4 h-4 text-party-red rounded">
+                    <label for="rate-recalc-all" class="text-xs font-medium text-gray-700">Tự động cập nhật lại "Số tiền phải đóng" cho tất cả đảng viên hiện có</label>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-3 border-t">
+                    <button type="button" onclick="closeFeeRatesModal()" class="px-4 py-2 border text-gray-700 rounded-lg text-sm">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-party-red text-white font-semibold rounded-lg text-sm hover:bg-red-800">Lưu Mức Đóng</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL TRANSACTION -->
     <div id="modal-transaction" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
@@ -405,23 +696,567 @@
             receiverReport: "Văn phòng Đảng ủy Phường Quy Nhơn Tây"
         };
 
+        const DEFAULT_FEE_RATES = {
+            minWage: 4140000,               // Lương tối thiểu vùng mặc định (theo ảnh mẫu)
+            bhxhPct: 1.0,                   // 1% tiền lương đóng BHXH
+            retiredPct: 0.5,                // 0.5% lương hưu
+            workingNoBhxhPct: 0.3,          // 0.3% lương tối thiểu vùng
+            retireAgeNoPensionPct: 0.2,     // 0.2% lương tối thiểu vùng
+            studentFixed: 5000,             // 5.000đ / tháng
+            reducedBasePct: 1.0             // Tỷ lệ gốc trước khi trừ % giảm
+        };
+
+        // Dữ liệu mẫu khởi tạo từ danh sách trong ảnh của bạn (có thể thêm/sửa/xóa thoải mái)
+        const SAMPLE_MEMBERS = [
+            { id: 'm-1', name: 'Hồ Văn Bằng', gender: 'NAM', dob: '25/05/1963', hometown: 'Xã Tuy Phước Bắc, Tỉnh Gia Lai', cardNo: '052063016792', joinDate: '12/8/1995', officialDate: '08/12/1996', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 3517000, reductionPct: 0, feeRequired: 17585, feePaid: 18000, paymentMethod: 'TIEN_MAT', role: 'Bí thư', note: '' },
+            { id: 'm-2', name: 'Nguyễn Đức Tuệ', gender: 'NAM', dob: '02/08/1965', hometown: 'Xã Quang Lịch, Tỉnh Hưng Yên', cardNo: '034065011950', joinDate: '9/1/2000', officialDate: '01/09/2001', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 16000000, reductionPct: 0, feeRequired: 80000, feePaid: 80000, paymentMethod: 'CHUYEN_KHOAN', role: '', note: '' },
+            { id: 'm-3', name: 'Lê Đức Vũ', gender: 'NAM', dob: '10/01/1982', hometown: 'Xã Ân Hảo, Tỉnh Gia Lai', cardNo: '052082018895', joinDate: '9/7/2022', officialDate: '07/09/2023', group: 'BHXH', jobLabel: 'Hưởng lương', income: 4680000, reductionPct: 0, feeRequired: 46800, feePaid: 47000, paymentMethod: 'TIEN_MAT', role: '', note: '' },
+            { id: 'm-4', name: 'Nguyễn Thị Tú Duyên', gender: 'NU', dob: '10/08/1993', hometown: 'Phường Quy Nhơn Tây, Tỉnh Gia Lai', cardNo: '', joinDate: '6/5/2025', officialDate: '05/06/2026', group: 'WORKING_AGE_NO_BHXH', jobLabel: 'LĐTĐ', income: 4140000, reductionPct: 0, feeRequired: 12420, feePaid: 12000, paymentMethod: 'TIEN_MAT', role: '', note: '' },
+            { id: 'm-5', name: 'Huỳnh Thị Mỹ Oanh', gender: 'NU', dob: '18/10/2000', hometown: 'Xã Canh Vinh, Tỉnh Gia Lai', cardNo: '052300012372', joinDate: '9/6/2024', officialDate: '06/09/2025', group: 'WORKING_AGE_NO_BHXH', jobLabel: 'LĐTĐ', income: 4140000, reductionPct: 0, feeRequired: 12420, feePaid: 12000, paymentMethod: 'TIEN_MAT', role: 'Thủ quỹ', note: '' },
+            { id: 'm-6', name: 'Quảng Xuân', gender: 'NAM', dob: '04/02/1925', hometown: 'Xã Tuy Phước Đông, Tỉnh Gia Lai', cardNo: '', joinDate: '8/17/1949', officialDate: '06/02/1950', group: 'EXEMPT', jobLabel: 'Miễn', income: 0, reductionPct: 0, feeRequired: 0, feePaid: 0, paymentMethod: 'CHUA_NOP', role: '', note: '76 năm tuổi Đảng' }
+        ];
+
         let config = JSON.parse(localStorage.getItem('party_fee_config')) || DEFAULT_CONFIG;
+        let feeRates = JSON.parse(localStorage.getItem('party_fee_rates')) || DEFAULT_FEE_RATES;
         let transactions = JSON.parse(localStorage.getItem('party_fee_transactions')) || [];
+        let members = JSON.parse(localStorage.getItem('party_fee_members')) || SAMPLE_MEMBERS;
 
         window.onload = function() {
             saveStateToStorage();
             updateHeaderDisplay();
             renderDashboard();
+            renderMembersTable();
             renderTransactionsTable();
             updateStandardReportView();
             initDefaultDateFilters();
             updateDetailedReportView();
-            
-            // Tự động nạp dữ liệu từ Google Sheet khi vừa mở web
             fetchDataFromGoogleSheet();
         };
 
-        // ĐỌC GOOGLE SHEET BẰNG JSONP: tránh lỗi CORS/chuyển hướng của Apps Script.
+        // ================= QUẢN LÝ ĐẢNG VIÊN & TÍNH ĐẢNG PHÍ =================
+
+        function computePartyAge(joinDateStr) {
+            if (!joinDateStr) return 0;
+            const parts = joinDateStr.split('/');
+            if (parts.length === 3) {
+                const year = parseInt(parts[2], 10);
+                if (!isNaN(year) && year > 1900) {
+                    const currentYear = new Date().getFullYear();
+                    return Math.max(0, currentYear - year);
+                }
+            }
+            return 0;
+        }
+
+        function calculateFeeByGroup(group, incomeInput, reductionPct = 0) {
+            const income = parseFloat(incomeInput) || 0;
+            const minWage = parseFloat(feeRates.minWage) || 4140000;
+            let rawFee = 0;
+            let baseAmount = income;
+            let explanation = "";
+
+            switch (group) {
+                case 'BHXH':
+                    rawFee = income * ((feeRates.bhxhPct || 1) / 100);
+                    explanation = `${feeRates.bhxhPct}% × ${formatMoney(income)}đ = ${formatMoney(Math.round(rawFee))}đ`;
+                    break;
+                case 'RETIRED':
+                    rawFee = income * ((feeRates.retiredPct || 0.5) / 100);
+                    explanation = `${feeRates.retiredPct}% × ${formatMoney(income)}đ = ${formatMoney(Math.round(rawFee))}đ`;
+                    break;
+                case 'WORKING_AGE_NO_BHXH':
+                    baseAmount = minWage;
+                    rawFee = minWage * ((feeRates.workingNoBhxhPct || 0.3) / 100);
+                    explanation = `${feeRates.workingNoBhxhPct}% × Lương tối thiểu vùng (${formatMoney(minWage)}đ) = ${formatMoney(Math.round(rawFee))}đ`;
+                    break;
+                case 'RETIREMENT_AGE_NO_PENSION':
+                    baseAmount = minWage;
+                    rawFee = minWage * ((feeRates.retireAgeNoPensionPct || 0.2) / 100);
+                    explanation = `${feeRates.retireAgeNoPensionPct}% × Lương tối thiểu vùng (${formatMoney(minWage)}đ) = ${formatMoney(Math.round(rawFee))}đ`;
+                    break;
+                case 'STUDENT':
+                    baseAmount = 0;
+                    rawFee = parseFloat(feeRates.studentFixed) || 5000;
+                    explanation = `Mức cố định học sinh, sinh viên: ${formatMoney(rawFee)}đ/tháng`;
+                    break;
+                case 'REDUCED':
+                    const baseRate = parseFloat(feeRates.reducedBasePct) || 1.0;
+                    const standard = income * (baseRate / 100);
+                    const pct = Math.min(100, Math.max(0, parseFloat(reductionPct) || 0));
+                    rawFee = standard * (1 - pct / 100);
+                    explanation = `Mức gốc ${baseRate}% (${formatMoney(Math.round(standard))}đ) giảm ${pct}% = ${formatMoney(Math.round(rawFee))}đ`;
+                    break;
+                case 'EXEMPT':
+                    baseAmount = 0;
+                    rawFee = 0;
+                    explanation = `Đối tượng được miễn đóng đảng phí (0đ)`;
+                    break;
+            }
+
+            return {
+                baseAmount: Math.round(baseAmount),
+                feeRequired: Math.round(rawFee),
+                explanation
+            };
+        }
+
+        function getGroupDefaultJobLabel(group) {
+            switch (group) {
+                case 'BHXH': return 'Đóng BHXH';
+                case 'RETIRED': return 'Hưu Trí';
+                case 'WORKING_AGE_NO_BHXH': return 'LĐTĐ';
+                case 'RETIREMENT_AGE_NO_PENSION': return 'Hết tuổi LĐ';
+                case 'STUDENT': return 'Học sinh / SV';
+                case 'REDUCED': return 'Giảm mức đóng';
+                case 'EXEMPT': return 'Miễn';
+                default: return '';
+            }
+        }
+
+        function onMemberGroupChange() {
+            const group = document.getElementById('mem-group').value;
+            const incomeInput = document.getElementById('mem-income');
+            const lblIncome = document.getElementById('lbl-mem-income');
+            const divReduction = document.getElementById('div-reduction-percent');
+            const jobInput = document.getElementById('mem-job-label');
+
+            divReduction.classList.add('hidden');
+            incomeInput.readOnly = false;
+            incomeInput.classList.remove('bg-gray-100', 'text-gray-500');
+
+            if (group === 'BHXH') {
+                lblIncome.textContent = "Tiền Lương Đóng BHXH (VNĐ)";
+            } else if (group === 'RETIRED') {
+                lblIncome.textContent = "Tiền Lương Hưu (VNĐ)";
+            } else if (group === 'WORKING_AGE_NO_BHXH' || group === 'RETIREMENT_AGE_NO_PENSION') {
+                lblIncome.textContent = "Lương Tối Thiểu Vùng (VNĐ)";
+                incomeInput.value = feeRates.minWage;
+                incomeInput.readOnly = true;
+                incomeInput.classList.add('bg-gray-100', 'text-gray-500');
+            } else if (group === 'STUDENT') {
+                lblIncome.textContent = "Căn Cứ Tính (Cố định)";
+                incomeInput.value = 0;
+                incomeInput.readOnly = true;
+                incomeInput.classList.add('bg-gray-100', 'text-gray-500');
+            } else if (group === 'REDUCED') {
+                lblIncome.textContent = "Thu Nhập Căn Cứ (VNĐ)";
+                divReduction.classList.remove('hidden');
+            } else if (group === 'EXEMPT') {
+                lblIncome.textContent = "Thu Nhập (Miễn Đóng)";
+                incomeInput.value = 0;
+                incomeInput.readOnly = true;
+                incomeInput.classList.add('bg-gray-100', 'text-gray-500');
+                document.getElementById('mem-payment-method').value = 'CHUA_NOP';
+            }
+
+            if (!jobInput.value.trim() || ['Đóng BHXH', 'Hưu Trí', 'LĐTĐ', 'Hết tuổi LĐ', 'Học sinh / SV', 'Giảm mức đóng', 'Miễn'].includes(jobInput.value.trim())) {
+                jobInput.value = getGroupDefaultJobLabel(group);
+            }
+
+            recalculateMemberFee(true);
+        }
+
+        function recalculateMemberFee(autoFillPaid = true) {
+            const group = document.getElementById('mem-group').value;
+            const income = document.getElementById('mem-income').value;
+            const reductionPct = document.getElementById('mem-reduction-pct').value;
+
+            const calc = calculateFeeByGroup(group, income, reductionPct);
+            document.getElementById('mem-fee-required').value = calc.feeRequired;
+            document.getElementById('mem-calc-explanation').textContent = calc.explanation;
+
+            if (autoFillPaid) {
+                // Làm tròn đến hàng nghìn gần nhất cho số tiền thực nộp (giống ảnh: 17.585 -> 18.000, 12.420 -> 12.000)
+                const roundedPaid = Math.round(calc.feeRequired / 1000) * 1000;
+                document.getElementById('mem-fee-paid').value = roundedPaid;
+            }
+        }
+
+        function syncPaidFromRequired() {
+            const req = parseFloat(document.getElementById('mem-fee-required').value) || 0;
+            document.getElementById('mem-fee-paid').value = Math.round(req / 1000) * 1000;
+        }
+
+        function openMemberModal(memberId = null) {
+            document.getElementById('form-member').reset();
+            document.getElementById('mem-id').value = '';
+
+            if (memberId) {
+                const m = members.find(x => x.id === memberId);
+                if (!m) return;
+                document.getElementById('member-modal-title').innerHTML = '<i class="fa-solid fa-user-pen mr-2"></i> Sửa Thông Tin Đảng Viên';
+                document.getElementById('mem-id').value = m.id;
+                document.getElementById('mem-name').value = m.name;
+                document.getElementById('mem-gender').value = m.gender || 'NAM';
+                document.getElementById('mem-dob').value = m.dob || '';
+                document.getElementById('mem-card').value = m.cardNo || '';
+                document.getElementById('mem-role').value = m.role || '';
+                document.getElementById('mem-join-date').value = m.joinDate || '';
+                document.getElementById('mem-official-date').value = m.officialDate || '';
+                document.getElementById('mem-hometown').value = m.hometown || '';
+                document.getElementById('mem-group').value = m.group || 'BHXH';
+                document.getElementById('mem-income').value = m.income || 0;
+                document.getElementById('mem-reduction-pct').value = m.reductionPct || 0;
+                document.getElementById('mem-job-label').value = m.jobLabel || '';
+                document.getElementById('mem-payment-method').value = m.paymentMethod || 'TIEN_MAT';
+                document.getElementById('mem-note').value = m.note || '';
+
+                onMemberGroupChange();
+                document.getElementById('mem-income').value = m.income || 0;
+                document.getElementById('mem-fee-required').value = m.feeRequired || 0;
+                document.getElementById('mem-fee-paid').value = m.feePaid || 0;
+            } else {
+                document.getElementById('member-modal-title').innerHTML = '<i class="fa-solid fa-user-plus mr-2"></i> Thêm Đảng Viên Mới';
+                document.getElementById('mem-group').value = 'BHXH';
+                document.getElementById('mem-payment-method').value = 'TIEN_MAT';
+                onMemberGroupChange();
+            }
+
+            document.getElementById('modal-member').classList.remove('hidden');
+        }
+
+        function closeMemberModal() {
+            document.getElementById('modal-member').classList.add('hidden');
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('mem-id').value;
+            const group = document.getElementById('mem-group').value;
+            const income = parseFloat(document.getElementById('mem-income').value) || 0;
+            const reductionPct = parseFloat(document.getElementById('mem-reduction-pct').value) || 0;
+            const feeRequired = parseFloat(document.getElementById('mem-fee-required').value) || 0;
+            const feePaid = parseFloat(document.getElementById('mem-fee-paid').value) || 0;
+
+            const memberObj = {
+                id: id || ('mem-' + Date.now()),
+                name: document.getElementById('mem-name').value.trim(),
+                gender: document.getElementById('mem-gender').value,
+                dob: document.getElementById('mem-dob').value.trim(),
+                hometown: document.getElementById('mem-hometown').value.trim(),
+                cardNo: document.getElementById('mem-card').value.trim(),
+                joinDate: document.getElementById('mem-join-date').value.trim(),
+                officialDate: document.getElementById('mem-official-date').value.trim(),
+                group: group,
+                jobLabel: document.getElementById('mem-job-label').value.trim() || getGroupDefaultJobLabel(group),
+                income: (group === 'WORKING_AGE_NO_BHXH' || group === 'RETIREMENT_AGE_NO_PENSION') ? feeRates.minWage : income,
+                reductionPct: reductionPct,
+                feeRequired: feeRequired,
+                feePaid: feePaid,
+                paymentMethod: document.getElementById('mem-payment-method').value,
+                role: document.getElementById('mem-role').value.trim(),
+                note: document.getElementById('mem-note').value.trim()
+            };
+
+            if (id) {
+                const idx = members.findIndex(m => m.id === id);
+                if (idx !== -1) members[idx] = memberObj;
+                showToast("Đã cập nhật thông tin đảng viên!");
+            } else {
+                members.push(memberObj);
+                showToast("Đã thêm đảng viên mới vào danh sách!");
+            }
+
+            saveStateToStorage();
+            renderMembersTable();
+            closeMemberModal();
+        }
+
+        function deleteMember(id) {
+            const m = members.find(x => x.id === id);
+            if (!m) return;
+            if (!confirm(`Bạn có chắc chắn muốn xóa đảng viên "${m.name}" khỏi danh sách?`)) return;
+            members = members.filter(x => x.id !== id);
+            saveStateToStorage();
+            renderMembersTable();
+            showToast("Đã xóa đảng viên khỏi danh sách!");
+        }
+
+        function getPaymentMethodBadge(method) {
+            if (method === 'CHUYEN_KHOAN') {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800"><i class="fa-solid fa-building-columns mr-1"></i> Chuyển khoản</span>`;
+            } else if (method === 'TIEN_MAT') {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-money-bill-wave mr-1"></i> Tiền mặt</span>`;
+            }
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-500">Chưa nộp / Miễn</span>`;
+        }
+
+        function renderMembersTable() {
+            const search = (document.getElementById('member-search')?.value || '').toLowerCase().trim();
+            const groupFilter = document.getElementById('member-filter-group')?.value || 'ALL';
+            const payFilter = document.getElementById('member-filter-payment')?.value || 'ALL';
+
+            // Cập nhật thống kê toàn danh sách
+            let totalReq = 0, totalPaid = 0, totalTransfer = 0, totalCash = 0;
+            members.forEach(m => {
+                const req = Number(m.feeRequired) || 0;
+                const paid = Number(m.feePaid) || 0;
+                totalReq += req;
+                totalPaid += paid;
+                if (m.paymentMethod === 'CHUYEN_KHOAN') totalTransfer += paid;
+                else if (m.paymentMethod === 'TIEN_MAT') totalCash += paid;
+            });
+
+            document.getElementById('mem-stat-total').textContent = `${members.length} Đ/c`;
+            document.getElementById('mem-stat-required').textContent = `${formatMoney(totalReq)} đ`;
+            document.getElementById('mem-stat-paid').textContent = `${formatMoney(totalPaid)} đ`;
+            document.getElementById('mem-stat-transfer').textContent = `${formatMoney(totalTransfer)} đ`;
+            document.getElementById('mem-stat-cash').textContent = `${formatMoney(totalCash)} đ`;
+
+            const filtered = members.filter(m => {
+                const matchSearch = !search ||
+                    m.name.toLowerCase().includes(search) ||
+                    (m.cardNo && m.cardNo.toLowerCase().includes(search)) ||
+                    (m.hometown && m.hometown.toLowerCase().includes(search)) ||
+                    (m.note && m.note.toLowerCase().includes(search));
+                const matchGroup = groupFilter === 'ALL' || m.group === groupFilter;
+                const matchPay = payFilter === 'ALL' || m.paymentMethod === payFilter;
+                return matchSearch && matchGroup && matchPay;
+            });
+
+            const tbody = document.getElementById('members-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="17" class="text-center py-8 text-gray-400">Không tìm thấy đảng viên nào phù hợp.</td></tr>`;
+                return;
+            }
+
+            let sumFilteredIncome = 0, sumFilteredReq = 0, sumFilteredPaid = 0;
+
+            const rowsHtml = filtered.map((m, idx) => {
+                const partyAge = computePartyAge(m.joinDate);
+                const isExempt = m.group === 'EXEMPT';
+                const rowClass = isExempt ? 'bg-yellow-50/80' : 'hover:bg-gray-50';
+
+                sumFilteredIncome += Number(m.income) || 0;
+                sumFilteredReq += Number(m.feeRequired) || 0;
+                sumFilteredPaid += Number(m.feePaid) || 0;
+
+                return `
+                    <tr class="${rowClass} transition">
+                        <td class="text-center font-medium text-gray-500">${idx + 1}</td>
+                        <td class="font-semibold text-gray-900 whitespace-nowrap">${m.name}</td>
+                        <td class="text-center whitespace-nowrap">${m.gender === 'NAM' ? (m.dob || '') : ''}</td>
+                        <td class="text-center whitespace-nowrap">${m.gender === 'NU' ? (m.dob || '') : ''}</td>
+                        <td>${m.hometown || ''}</td>
+                        <td class="text-center font-mono text-xs">${m.cardNo || ''}</td>
+                        <td class="text-center whitespace-nowrap">${m.joinDate || ''}</td>
+                        <td class="text-center whitespace-nowrap">${m.officialDate || ''}</td>
+                        <td class="text-center font-semibold">${partyAge}</td>
+                        <td><span class="font-medium">${m.jobLabel || getGroupDefaultJobLabel(m.group)}</span></td>
+                        <td class="text-right">${m.income ? formatMoney(m.income) : ''}</td>
+                        <td class="text-right font-semibold text-gray-800">${formatMoney(m.feeRequired)}</td>
+                        <td class="text-right font-bold text-emerald-700">${formatMoney(m.feePaid)}</td>
+                        <td class="text-center whitespace-nowrap">${getPaymentMethodBadge(m.paymentMethod)}</td>
+                        <td class="text-center text-xs font-semibold text-party-red">${m.role || ''}</td>
+                        <td class="text-xs text-gray-600">${m.note || ''}</td>
+                        <td class="text-center whitespace-nowrap no-print">
+                            <div class="flex items-center justify-center space-x-1">
+                                <button onclick="openMemberModal('${m.id}')" title="Sửa đảng viên" class="text-amber-600 hover:text-amber-800 p-1.5 rounded hover:bg-amber-50"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button onclick="deleteMember('${m.id}')" title="Xóa đảng viên" class="text-red-600 hover:text-red-800 p-1.5 rounded hover:bg-red-50"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const footerRow = `
+                <tr class="bg-amber-50 font-bold text-gray-900 border-t-2 border-gray-400">
+                    <td colspan="10" class="text-center uppercase py-2.5">TỔNG CỘNG (${filtered.length} ĐẢNG VIÊN)</td>
+                    <td class="text-right">${formatMoney(sumFilteredIncome)}</td>
+                    <td class="text-right text-red-700">${formatMoney(sumFilteredReq)}</td>
+                    <td class="text-right text-emerald-700 text-sm">${formatMoney(sumFilteredPaid)}</td>
+                    <td colspan="4" class="text-xs font-normal italic text-gray-600 pl-2">
+                        (Tiền mặt: ${formatMoney(totalCash)}đ | Chuyển khoản: ${formatMoney(totalTransfer)}đ)
+                    </td>
+                </tr>
+            `;
+
+            tbody.innerHTML = rowsHtml + footerRow;
+        }
+
+        // Cấu hình sửa mức đóng & lương tối thiểu vùng
+        function openFeeRatesModal() {
+            document.getElementById('rate-min-wage').value = feeRates.minWage;
+            document.getElementById('rate-bhxh').value = feeRates.bhxhPct;
+            document.getElementById('rate-retired').value = feeRates.retiredPct;
+            document.getElementById('rate-working-no-bhxh').value = feeRates.workingNoBhxhPct;
+            document.getElementById('rate-retire-age-no-pension').value = feeRates.retireAgeNoPensionPct;
+            document.getElementById('rate-student').value = feeRates.studentFixed;
+            document.getElementById('rate-reduced-base').value = feeRates.reducedBasePct;
+            document.getElementById('modal-fee-rates').classList.remove('hidden');
+        }
+
+        function closeFeeRatesModal() {
+            document.getElementById('modal-fee-rates').classList.add('hidden');
+        }
+
+        function saveFeeRates(e) {
+            e.preventDefault();
+            feeRates = {
+                minWage: parseFloat(document.getElementById('rate-min-wage').value) || 4140000,
+                bhxhPct: parseFloat(document.getElementById('rate-bhxh').value) || 1.0,
+                retiredPct: parseFloat(document.getElementById('rate-retired').value) || 0.5,
+                workingNoBhxhPct: parseFloat(document.getElementById('rate-working-no-bhxh').value) || 0.3,
+                retireAgeNoPensionPct: parseFloat(document.getElementById('rate-retire-age-no-pension').value) || 0.2,
+                studentFixed: parseFloat(document.getElementById('rate-student').value) || 5000,
+                reducedBasePct: parseFloat(document.getElementById('rate-reduced-base').value) || 1.0
+            };
+
+            const shouldRecalc = document.getElementById('rate-recalc-all').checked;
+            if (shouldRecalc) {
+                members = members.map(m => {
+                    const effectiveIncome = (m.group === 'WORKING_AGE_NO_BHXH' || m.group === 'RETIREMENT_AGE_NO_PENSION')
+                        ? feeRates.minWage
+                        : m.income;
+                    const calc = calculateFeeByGroup(m.group, effectiveIncome, m.reductionPct);
+                    return {
+                        ...m,
+                        income: effectiveIncome,
+                        feeRequired: calc.feeRequired,
+                        feePaid: Math.round(calc.feeRequired / 1000) * 1000
+                    };
+                });
+            }
+
+            saveStateToStorage();
+            renderMembersTable();
+            closeFeeRatesModal();
+            showToast("Đã cập nhật mức đóng đảng phí mới!");
+        }
+
+        // Lập nhanh Phiếu Thu từ tổng tiền đảng viên đã nộp
+        function createBatchIncomeFromMembers() {
+            let totalPaid = 0, cashTotal = 0, transferTotal = 0, countPaid = 0;
+            members.forEach(m => {
+                const paid = Number(m.feePaid) || 0;
+                if (paid > 0) {
+                    totalPaid += paid;
+                    countPaid++;
+                    if (m.paymentMethod === 'CHUYEN_KHOAN') transferTotal += paid;
+                    else cashTotal += paid;
+                }
+            });
+
+            if (totalPaid <= 0) {
+                showToast("Tổng số tiền nộp của đảng viên đang bằng 0đ", "error");
+                return;
+            }
+
+            const now = new Date();
+            const monthStr = String(now.getMonth() + 1).padStart(2, '0');
+            const yearStr = now.getFullYear();
+
+            openTransactionModal('INCOME');
+            document.getElementById('tx-amount').value = totalPaid;
+            document.getElementById('tx-person').value = config.treasurer;
+            document.getElementById('tx-address').value = `${config.unitName} - ${config.upperOrg}`;
+            document.getElementById('tx-reason').value = `Thu đảng phí tháng ${monthStr}/${yearStr} của ${countPaid} đảng viên (Tiền mặt: ${formatMoney(cashTotal)}đ, Chuyển khoản: ${formatMoney(transferTotal)}đ)`;
+            updateWordsPreview();
+        }
+
+        // In danh sách đảng viên khổ A4 ngang (Landscape)
+        function printMembersList() {
+            let sumIncome = 0, sumReq = 0, sumPaid = 0, sumCash = 0, sumTransfer = 0;
+            const rows = members.map((m, i) => {
+                const age = computePartyAge(m.joinDate);
+                sumIncome += Number(m.income) || 0;
+                sumReq += Number(m.feeRequired) || 0;
+                sumPaid += Number(m.feePaid) || 0;
+                if (m.paymentMethod === 'CHUYEN_KHOAN') sumTransfer += Number(m.feePaid) || 0;
+                else if (m.paymentMethod === 'TIEN_MAT') sumCash += Number(m.feePaid) || 0;
+
+                const payText = m.paymentMethod === 'CHUYEN_KHOAN' ? 'Chuyển khoản' : (m.paymentMethod === 'TIEN_MAT' ? 'Tiền mặt' : '');
+                return `
+                    <tr>
+                        <td class="text-center">${i + 1}</td>
+                        <td class="font-bold">${m.name}</td>
+                        <td class="text-center">${m.gender === 'NAM' ? (m.dob || '') : ''}</td>
+                        <td class="text-center">${m.gender === 'NU' ? (m.dob || '') : ''}</td>
+                        <td>${m.hometown || ''}</td>
+                        <td class="text-center">${m.cardNo || ''}</td>
+                        <td class="text-center">${m.joinDate || ''}</td>
+                        <td class="text-center">${m.officialDate || ''}</td>
+                        <td class="text-center">${age}</td>
+                        <td>${m.jobLabel || getGroupDefaultJobLabel(m.group)}</td>
+                        <td class="text-right">${m.income ? formatMoney(m.income) : ''}</td>
+                        <td class="text-right">${formatMoney(m.feeRequired)}</td>
+                        <td class="text-right font-bold">${formatMoney(m.feePaid)}</td>
+                        <td class="text-center">${payText}</td>
+                        <td class="text-center">${m.role || ''}</td>
+                        <td>${m.note || ''}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const now = new Date();
+            const html = `
+                <style>@page { size: A4 landscape; margin: 8mm; }</style>
+                <div class="text-black">
+                    <div class="flex justify-between items-start text-xs font-bold uppercase mb-2">
+                        <div>${config.upperOrg}<br>${config.unitName}</div>
+                        <div>ĐẢNG CỘNG SẢN VIỆT NAM</div>
+                    </div>
+                    <div class="text-center my-3">
+                        <h2 class="text-lg font-bold uppercase">DANH SÁCH ĐẢNG VIÊN NỘP ĐẢNG PHÍ ${config.unitName}</h2>
+                        <p class="italic text-xs">Tháng ${String(now.getMonth() + 1).padStart(2, '0')} năm ${now.getFullYear()}</p>
+                    </div>
+                    <table class="w-full report-table border-collapse border border-black text-[11px]">
+                        <thead>
+                            <tr class="text-center font-bold bg-gray-100">
+                                <th rowspan="2">STT</th>
+                                <th rowspan="2">Họ và Tên</th>
+                                <th colspan="2">Ngày tháng năm sinh</th>
+                                <th rowspan="2">Quê quán</th>
+                                <th rowspan="2">Số thẻ ĐV</th>
+                                <th colspan="2">Ngày vào Đảng</th>
+                                <th rowspan="2">Tuổi Đảng</th>
+                                <th rowspan="2">Nghề nghiệp / Đối tượng</th>
+                                <th rowspan="2">Thu nhập tính ĐP</th>
+                                <th rowspan="2">Số tiền phải đóng</th>
+                                <th rowspan="2">Số tiền nộp</th>
+                                <th rowspan="2">Hình thức nộp</th>
+                                <th rowspan="2">Chức vụ</th>
+                                <th rowspan="2">Ghi chú</th>
+                            </tr>
+                            <tr class="text-center font-bold bg-gray-100">
+                                <th>Nam</th>
+                                <th>Nữ</th>
+                                <th>Kết nạp</th>
+                                <th>Chính thức</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                            <tr class="font-bold bg-gray-50">
+                                <td colspan="10" class="text-center uppercase">TỔNG CỘNG (${members.length} ĐẢNG VIÊN)</td>
+                                <td class="text-right">${formatMoney(sumIncome)}</td>
+                                <td class="text-right">${formatMoney(sumReq)}</td>
+                                <td class="text-right">${formatMoney(sumPaid)}</td>
+                                <td colspan="3" class="text-[10px]">TM: ${formatMoney(sumCash)} | CK: ${formatMoney(sumTransfer)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="grid grid-cols-2 text-center mt-6 text-xs">
+                        <div>
+                            <div class="font-bold uppercase">THỦ QUỸ</div>
+                            <div class="h-16"></div>
+                            <div class="font-bold uppercase">${config.treasurer}</div>
+                        </div>
+                        <div>
+                            <div class="italic mb-1">${config.location}, ngày ${String(now.getDate()).padStart(2,'0')} tháng ${String(now.getMonth()+1).padStart(2,'0')} năm ${now.getFullYear()}</div>
+                            <div class="font-bold uppercase">T/M CHI ỦY - BÍ THƯ</div>
+                            <div class="h-14"></div>
+                            <div class="font-bold uppercase">${config.secretary}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('print-section').innerHTML = html;
+            window.print();
+        }
+
+        // ================= ĐỒNG BỘ GOOGLE SHEET & QUẢN LÝ SỔ QUỸ =================
+
         function fetchDataFromGoogleSheet() {
             showToast("Đang nạp dữ liệu từ Google Sheet...", "info");
             const callbackName = "__sheetCallback_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -436,7 +1271,6 @@
             };
             const timer = setTimeout(() => {
                 cleanup();
-                console.error("Google Sheet JSONP timeout");
                 showToast("Hết thời gian kết nối Google Sheet. Kiểm tra URL và quyền triển khai.", "error");
             }, 20000);
 
@@ -450,7 +1284,6 @@
                     showToast("Dữ liệu Google Sheet không đúng định dạng", "error");
                     return;
                 }
-                // Chỉ thay dữ liệu cục bộ sau khi máy chủ trả về mảng hợp lệ.
                 transactions = data;
                 saveStateToStorage();
                 renderDashboard();
@@ -467,7 +1300,6 @@
             document.head.appendChild(script);
         }
 
-        // Gửi thao tác qua form POST ẩn. Apps Script phản hồi bằng postMessage.
         function sendGoogleSheetAction(action, transaction) {
             return new Promise((resolve, reject) => {
                 let iframe = document.getElementById("google-sheet-sync-frame");
@@ -530,7 +1362,9 @@
 
         function saveStateToStorage() {
             localStorage.setItem('party_fee_config', JSON.stringify(config));
+            localStorage.setItem('party_fee_rates', JSON.stringify(feeRates));
             localStorage.setItem('party_fee_transactions', JSON.stringify(transactions));
+            localStorage.setItem('party_fee_members', JSON.stringify(members));
         }
 
         function updateHeaderDisplay() {
@@ -550,6 +1384,7 @@
                 activeBtn.classList.remove('text-white');
             }
             if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'members') renderMembersTable();
             if (tabName === 'transactions') renderTransactionsTable();
             if (tabName === 'reports-standard') updateStandardReportView();
             if (tabName === 'reports-detail') updateDetailedReportView();
@@ -816,7 +1651,6 @@
             showToast('Đang lưu giao dịch lên Google Sheet...', 'info');
             try {
                 const result = await sendGoogleSheetAction(id ? 'update' : 'add', newTx);
-                // Chỉ cập nhật local sau khi máy chủ xác nhận ghi thành công.
                 if (id) {
                     const index = transactions.findIndex(t => t.id === id);
                     if (index !== -1) transactions[index] = newTx;
@@ -826,7 +1660,6 @@
                 closeTransactionModal();
                 refreshViewsAfterSync();
                 showToast(result.message || 'Đã lưu giao dịch lên Google Sheet!');
-                // Lấy lại sheetRow và dữ liệu chuẩn từ máy chủ.
                 setTimeout(fetchDataFromGoogleSheet, 500);
             } catch (error) {
                 console.error('Lỗi đồng bộ giao dịch:', error);
@@ -983,7 +1816,7 @@
             const periodText = `Tháng ${m} năm ${y}`;
             const filteredTxs = transactions.filter(t => t.date && t.date.startsWith(val));
 
-            let totalMembers = 100, totalIncomePeriod = 0, totalIncomeYTD = 0;
+            let totalMembers = members.length || 100, totalIncomePeriod = 0, totalIncomeYTD = 0;
             transactions.forEach(t => { if (t.type === 'INCOME') totalIncomeYTD += t.amount; });
             filteredTxs.forEach(t => { if (t.type === 'INCOME') totalIncomePeriod += t.amount; });
 
@@ -992,7 +1825,7 @@
             let submittedPeriodUpper = Math.round(totalIncomePeriod * 0.3);
             let submittedYTDUpper = Math.round(totalIncomeYTD * 0.3);
 
-          const reportHtml = `
+            const reportHtml = `
                 <div class="text-black">
                     <div class="flex justify-between items-start mb-2 text-sm">
                         <div>
