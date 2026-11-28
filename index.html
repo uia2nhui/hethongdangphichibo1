@@ -183,7 +183,7 @@
             </div>
         </div>
 
-        <!-- TAB 2: QUẢN LÝ DANH SÁCH ĐẢNG VIÊN NỘP ĐẢNG PHÍ -->
+        <!-- TAB 2: QUẢN LÝ DANH SÁCH ĐẢNG VIÊN NỘP ĐẢNG PHÍ (THỰC TẾ THEO THÁNG) -->
         <div id="tab-members" class="tab-content hidden space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-party-red">
@@ -195,7 +195,7 @@
                     <h4 class="text-xl font-bold text-emerald-600 mt-1" id="mem-stat-required">0 đ</h4>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
-                    <p class="text-xs text-gray-500 font-semibold uppercase">Thực Nộp / Tháng</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Thực Nộp Tháng Đang Chọn</p>
                     <h4 class="text-xl font-bold text-amber-600 mt-1" id="mem-stat-paid">0 đ</h4>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
@@ -210,9 +210,13 @@
 
             <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-3 items-center justify-between">
                 <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                    <div class="relative w-full sm:w-60">
+                    <div class="flex items-center space-x-1.5 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg">
+                        <label for="member-active-month" class="text-xs font-bold text-party-red uppercase whitespace-nowrap">Kỳ tháng:</label>
+                        <input type="month" id="member-active-month" value="2026-10" onchange="renderMembersTable()" class="bg-transparent text-sm font-bold text-gray-900 focus:outline-none">
+                    </div>
+                    <div class="relative w-full sm:w-56">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
-                        <input type="text" id="member-search" onkeyup="renderMembersTable()" placeholder="Tìm tên, số thẻ, quê quán..." class="pl-9 pr-3 py-2 w-full border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        <input type="text" id="member-search" onkeyup="renderMembersTable()" placeholder="Tìm tên, SĐT, địa chỉ, thẻ..." class="pl-9 pr-3 py-2 w-full border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
                     </div>
                     <select id="member-filter-group" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
                         <option value="ALL">-- Tất cả đối tượng --</option>
@@ -248,6 +252,43 @@
                 </div>
             </div>
 
+            <!-- Vùng Chi Tiết Đảng Viên (Mặc định ẩn, mở khi bấm "Chi tiết") -->
+            <div id="member-detail-panel" class="hidden bg-white rounded-xl shadow-md border-2 border-party-red p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-party-red tracking-wider"><i class="fa-solid fa-id-card mr-1"></i> Hồ Sơ Chi Tiết Đảng Viên</span>
+                        <h3 id="detail-panel-member-name" class="text-lg font-bold text-gray-900 mt-0.5"></h3>
+                        <p id="detail-panel-member-meta" class="text-xs text-gray-600 mt-0.5"></p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="editMemberFromDetailPanel()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i> Chỉnh sửa hồ sơ
+                        </button>
+                        <button onclick="closeMemberDetailPanel()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-eye-slash mr-1"></i> Ẩn chi tiết
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Lịch sử đóng ĐP theo các tháng -->
+                    <div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50/60">
+                        <h4 class="text-xs font-bold uppercase text-gray-800 mb-2.5 flex items-center">
+                            <i class="fa-solid fa-calendar-days mr-1.5 text-emerald-600"></i> Lịch Sử Đóng Đảng Phí Theo Tháng (Chỉnh sửa trực tiếp)
+                        </h4>
+                        <div id="detail-panel-monthly-history" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Các phiếu chi có tên đảng viên (thăm ốm/đau, nhà có người mất, hỗ trợ...) -->
+                    <div class="border border-red-200 rounded-lg p-3.5 bg-red-50/40">
+                        <h4 class="text-xs font-bold uppercase text-red-800 mb-2.5 flex items-center">
+                            <i class="fa-solid fa-hand-holding-heart mr-1.5 text-party-red"></i> Phiếu Chi Có Tên Đảng Viên (Thăm Đau / Gia Đình Có Người Mất...)
+                        </h4>
+                        <div id="detail-panel-expense-vouchers" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
                 <div class="overflow-x-auto">
                     <table class="w-full member-table text-left border-collapse">
@@ -256,18 +297,20 @@
                                 <th rowspan="2" class="w-10">STT</th>
                                 <th rowspan="2" class="min-w-[160px]">Họ và Tên</th>
                                 <th colspan="2">Ngày tháng năm sinh</th>
-                                <th rowspan="2" class="min-w-[170px]">Quê quán</th>
+                                <th rowspan="2" class="min-w-[150px]">Quê quán</th>
+                                <th rowspan="2" class="w-28">Số điện thoại</th>
+                                <th rowspan="2" class="min-w-[165px]">Địa chỉ</th>
                                 <th rowspan="2" class="w-28">Số thẻ ĐV</th>
                                 <th colspan="2">Ngày vào Đảng</th>
                                 <th rowspan="2" class="w-16">Năm tuổi Đảng</th>
-                                <th rowspan="2" class="min-w-[160px]">Đối tượng / Nghề nghiệp</th>
+                                <th rowspan="2" class="min-w-[150px]">Đối tượng / Nghề nghiệp</th>
                                 <th rowspan="2" class="w-28 text-right">Thu nhập tính ĐP</th>
                                 <th rowspan="2" class="w-28 text-right">Số tiền phải đóng</th>
                                 <th rowspan="2" class="w-28 text-right">Số tiền nộp</th>
                                 <th rowspan="2" class="w-28">Hình thức nộp</th>
                                 <th rowspan="2" class="w-24">Chức vụ</th>
                                 <th rowspan="2" class="min-w-[140px]">Ghi chú</th>
-                                <th rowspan="2" class="w-24 no-print">Thao tác</th>
+                                <th rowspan="2" class="w-28 no-print">Thao tác</th>
                             </tr>
                             <tr class="bg-gray-50 text-xs">
                                 <th class="w-24">Nam</th>
@@ -370,7 +413,7 @@
             </div>
         </div>
 
-        <!-- TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO TỪNG THÁNG (TỪ THÁNG 10/2026) -->
+        <!-- TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO TỪNG THÁNG -->
         <div id="tab-monthly-arrears" class="tab-content hidden space-y-5">
             <!-- Thanh điều khiển Upload file Excel từng tháng -->
             <div class="bg-gradient-to-r from-party-red to-red-700 text-white p-5 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
@@ -378,7 +421,7 @@
                     <h2 class="text-lg font-bold uppercase flex items-center">
                         <i class="fa-solid fa-file-excel mr-2 text-party-yellow"></i> Sổ Theo Dõi & Truy Thu Đảng Phí Theo Tháng (Mẫu S01/ĐP)
                     </h2>
-                    <p class="text-xs text-yellow-100 mt-1">Nạp file Excel (.xlsx) từng tháng • Tự động nhận diện thêm/bớt đảng viên & tính truy thu lũy kế từ Tháng 10/2026</p>
+                    <p class="text-xs text-yellow-100 mt-1">Khi import file Excel hệ thống sẽ hiển thị tiền trên hệ thống & đối chiếu từng tháng với Tab Thực Tế (nhắc nộp thiếu bao nhiêu, chưa nộp bao nhiêu tháng)</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     <label class="text-xs font-bold uppercase">Kỳ tháng:</label>
@@ -424,7 +467,7 @@
                     </div>
                     <select id="arrears-filter-status" onchange="renderArrearsDashboard()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
                         <option value="ALL">-- Tất cả đảng viên trong kỳ --</option>
-                        <option value="NO">⚠️ Chưa nộp đủ / Chưa truy thu đủ tháng trước</option>
+                        <option value="NO">⚠️ Chưa nộp đủ / Chưa truy thu đủ / Còn tháng thiếu</option>
                         <option value="DU">✅ Đã nộp đủ mức tháng & truy thu</option>
                     </select>
                 </div>
@@ -433,21 +476,22 @@
                 </div>
             </div>
 
-            <!-- Bảng theo dõi truy thu -->
+            <!-- Bảng theo dõi truy thu & đối chiếu thực tế -->
             <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-700">
                         <thead class="bg-gray-100 text-gray-800 uppercase text-xs font-bold border-b border-gray-200">
                             <tr>
-                                <th class="px-3 py-3 text-center w-14">STT</th>
-                                <th class="px-4 py-3">Họ và Tên Đảng Viên</th>
+                                <th class="px-3 py-3 text-center w-12">STT</th>
+                                <th class="px-3 py-3">Họ và Tên Đảng Viên</th>
                                 <th class="px-3 py-3 text-right">Mức Tháng</th>
+                                <th class="px-3 py-3 text-right">Tiền Hệ Thống / Nộp</th>
+                                <th class="px-3 py-3 text-right">Thực Tế (Tab 2)</th>
                                 <th class="px-3 py-3 text-right">Truy Thu Tháng Trước</th>
                                 <th class="px-3 py-3 text-right">Tổng Phải Nộp</th>
-                                <th class="px-3 py-3 text-right">Đã Nộp</th>
                                 <th class="px-3 py-3 text-right">Còn Thiếu</th>
-                                <th class="px-4 py-3">Nhắc Nhở & Trạng Thái</th>
-                                <th class="px-3 py-3 text-center w-36">Kiểm Tra Từng Tháng</th>
+                                <th class="px-3 py-3">Nhắc Nhở (Thiếu Tiền / Số Tháng)</th>
+                                <th class="px-3 py-3 text-center w-32">Chi Tiết Tháng</th>
                             </tr>
                         </thead>
                         <tbody id="arrears-table-body" class="divide-y divide-gray-200 bg-white"></tbody>
@@ -474,8 +518,8 @@
                             <tr>
                                 <th class="px-3 py-2 border-r">Kỳ Tháng</th>
                                 <th class="px-3 py-2 border-r text-right">Mức Quy Định</th>
-                                <th class="px-3 py-2 border-r text-right">Đã Nộp Tháng Đó</th>
-                                <th class="px-3 py-2 border-r text-right">Đã Nộp Truy Thu</th>
+                                <th class="px-3 py-2 border-r text-right">Thực Tế (Tab 2)</th>
+                                <th class="px-3 py-2 border-r text-right">File / Hệ Thống</th>
                                 <th class="px-3 py-2 border-r text-right">Còn Thiếu Kỳ</th>
                                 <th class="px-3 py-2">Tình Trạng</th>
                             </tr>
@@ -520,8 +564,19 @@
                         <input type="text" id="mem-dob" placeholder="VD: 25/05/1963" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
                     </div>
                     <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Số Điện Thoại</label>
+                        <input type="text" id="mem-phone" placeholder="VD: 0905123456" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                    <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Số Thẻ Đảng Viên</label>
                         <input type="text" id="mem-card" placeholder="VD: 052063016792" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Địa Chỉ Hiện Tại</label>
+                        <input type="text" id="mem-address" placeholder="VD: Khu phố 1, phường Quy Nhơn Tây, Gia Lai" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Chức Vụ Đảng</label>
@@ -530,15 +585,15 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="sm:col-span-1">
+                    <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Ngày Kết Nạp</label>
                         <input type="text" id="mem-join-date" placeholder="VD: 12/8/1995" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
                     </div>
-                    <div class="sm:col-span-1">
+                    <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Ngày Chính Thức</label>
                         <input type="text" id="mem-official-date" placeholder="VD: 08/12/1996" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
                     </div>
-                    <div class="sm:col-span-1">
+                    <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Quê Quán</label>
                         <input type="text" id="mem-hometown" placeholder="VD: Tuy Phước Bắc, Gia Lai" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm">
                     </div>
@@ -689,7 +744,7 @@
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Loại Chứng Từ *</label>
                         <select id="tx-type" onchange="onTypeChange()" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm" required>
                             <option value="INCOME">Phiếu Thu (Đảng phí)</option>
-                            <option value="EXPENSE">Phiếu Chi (Trích nộp/Chi)</option>
+                            <option value="EXPENSE">Phiếu Chi (Trích nộp/Chi/Thăm hỏi)</option>
                             <option value="RECEIPT">Giấy Biên Nhận Tiền</option>
                             <option value="INITIAL">Tồn Quỹ Ban Đầu/Chuyển Sang</option>
                         </select>
@@ -825,15 +880,14 @@
         };
 
         const SAMPLE_MEMBERS = [
-            { id: 'm-1', name: 'Hồ Văn Bằng', gender: 'NAM', dob: '25/05/1963', hometown: 'Xã Tuy Phước Bắc, Tỉnh Gia Lai', cardNo: '052063016792', joinDate: '12/8/1995', officialDate: '08/12/1996', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 3517000, reductionPct: 0, feeRequired: 17585, feePaid: 18000, paymentMethod: 'TIEN_MAT', role: 'Bí thư', note: '' },
-            { id: 'm-2', name: 'Nguyễn Đức Tuệ', gender: 'NAM', dob: '02/08/1965', hometown: 'Xã Quang Lịch, Tỉnh Hưng Yên', cardNo: '034065011950', joinDate: '9/1/2000', officialDate: '01/09/2001', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 16000000, reductionPct: 0, feeRequired: 80000, feePaid: 80000, paymentMethod: 'CHUYEN_KHOAN', role: '', note: '' },
-            { id: 'm-3', name: 'Lê Đức Vũ', gender: 'NAM', dob: '10/01/1982', hometown: 'Xã Ân Hảo, Tỉnh Gia Lai', cardNo: '052082018895', joinDate: '9/7/2022', officialDate: '07/09/2023', group: 'BHXH', jobLabel: 'Hưởng lương', income: 4680000, reductionPct: 0, feeRequired: 46800, feePaid: 47000, paymentMethod: 'TIEN_MAT', role: '', note: '' },
-            { id: 'm-4', name: 'Nguyễn Thị Tú Duyên', gender: 'NU', dob: '10/08/1993', hometown: 'Phường Quy Nhơn Tây, Tỉnh Gia Lai', cardNo: '', joinDate: '6/5/2025', officialDate: '05/06/2026', group: 'WORKING_AGE_NO_BHXH', jobLabel: 'LĐTĐ', income: 4140000, reductionPct: 0, feeRequired: 12420, feePaid: 12000, paymentMethod: 'TIEN_MAT', role: '', note: '' },
-            { id: 'm-5', name: 'Huỳnh Thị Mỹ Oanh', gender: 'NU', dob: '18/10/2000', hometown: 'Xã Canh Vinh, Tỉnh Gia Lai', cardNo: '052300012372', joinDate: '9/6/2024', officialDate: '06/09/2025', group: 'WORKING_AGE_NO_BHXH', jobLabel: 'LĐTĐ', income: 4140000, reductionPct: 0, feeRequired: 12420, feePaid: 12000, paymentMethod: 'TIEN_MAT', role: 'Thủ quỹ', note: '' },
-            { id: 'm-6', name: 'Quảng Xuân', gender: 'NAM', dob: '04/02/1925', hometown: 'Xã Tuy Phước Đông, Tỉnh Gia Lai', cardNo: '', joinDate: '8/17/1949', officialDate: '06/02/1950', group: 'EXEMPT', jobLabel: 'Miễn', income: 0, reductionPct: 0, feeRequired: 0, feePaid: 0, paymentMethod: 'CHUA_NOP', role: '', note: '76 năm tuổi Đảng' }
+            { id: 'm-1', name: 'Hồ Văn Bằng', gender: 'NAM', dob: '25/05/1963', hometown: 'Xã Tuy Phước Bắc, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '052063016792', joinDate: '12/8/1995', officialDate: '08/12/1996', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 3517000, reductionPct: 0, feeRequired: 18000, feePaid: 18000, paymentMethod: 'TIEN_MAT', role: 'Bí thư', note: '', monthlyPayments: { "2026-10": { feeRequired: 18000, feePaid: 18000, paymentMethod: 'TIEN_MAT' } } },
+            { id: 'm-2', name: 'Nguyễn Đức Tuệ', gender: 'NAM', dob: '02/08/1965', hometown: 'Xã Quang Lịch, Tỉnh Hưng Yên', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '034065011950', joinDate: '9/1/2000', officialDate: '01/09/2001', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 16000000, reductionPct: 0, feeRequired: 80000, feePaid: 80000, paymentMethod: 'CHUYEN_KHOAN', role: '', note: '', monthlyPayments: { "2026-10": { feeRequired: 80000, feePaid: 80000, paymentMethod: 'CHUYEN_KHOAN' } } },
+            { id: 'm-3', name: 'Lê Đức Vũ', gender: 'NAM', dob: '10/01/1982', hometown: 'Xã Ân Hảo, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '052082018895', joinDate: '9/7/2022', officialDate: '07/09/2023', group: 'BHXH', jobLabel: 'Hưởng lương', income: 4680000, reductionPct: 0, feeRequired: 47000, feePaid: 47000, paymentMethod: 'TIEN_MAT', role: '', note: '', monthlyPayments: { "2026-10": { feeRequired: 47000, feePaid: 47000, paymentMethod: 'TIEN_MAT' } } },
+            { id: 'm-4', name: 'Nguyễn Thị Tú Duyên', gender: 'NU', dob: '10/08/1993', hometown: 'Phường Quy Nhơn Tây, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '', joinDate: '6/5/2025', officialDate: '05/06/2026', group: 'WORKING_AGE_NO_BHXH', jobLabel: 'LĐTĐ', income: 4140000, reductionPct: 0, feeRequired: 12000, feePaid: 12000, paymentMethod: 'TIEN_MAT', role: '', note: '', monthlyPayments: { "2026-10": { feeRequired: 12000, feePaid: 12000, paymentMethod: 'TIEN_MAT' } } },
+            { id: 'm-5', name: 'Huỳnh Thị Mỹ Oanh', gender: 'NU', dob: '18/10/2000', hometown: 'Xã Canh Vinh, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '052300012372', joinDate: '9/6/2024', officialDate: '06/09/2025', group: 'WORKING_AGE_NO_BHXH', jobLabel: 'LĐTĐ', income: 4140000, reductionPct: 0, feeRequired: 12000, feePaid: 12000, paymentMethod: 'TIEN_MAT', role: 'Thủ quỹ', note: '', monthlyPayments: { "2026-10": { feeRequired: 12000, feePaid: 12000, paymentMethod: 'TIEN_MAT' } } },
+            { id: 'm-6', name: 'Quảng Xuân', gender: 'NAM', dob: '04/02/1925', hometown: 'Xã Tuy Phước Đông, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '', joinDate: '8/17/1949', officialDate: '06/02/1950', group: 'EXEMPT', jobLabel: 'Miễn', income: 0, reductionPct: 0, feeRequired: 0, feePaid: 0, paymentMethod: 'CHUA_NOP', role: '', note: '76 năm tuổi Đảng', monthlyPayments: { "2026-10": { feeRequired: 0, feePaid: 0, paymentMethod: 'CHUA_NOP' } } }
         ];
 
-        // Dữ liệu chuẩn Tháng 10/2026 trích xuất từ file Thu-dang-phi (1).xlsx (75 đảng viên)
         const SEED_ARREARS_T10 = [
             {"stt":1,"hoTen":"Hồ Văn Bằng","mucThang":18000,"daNopThangNay":18000,"daNopTruyThu":0,"tuNguyen":0},
             {"stt":2,"hoTen":"Phan Hồng Huy","mucThang":12000,"daNopThangNay":12000,"daNopTruyThu":0,"tuNguyen":0},
@@ -917,8 +971,10 @@
         let transactions = JSON.parse(localStorage.getItem('party_fee_transactions')) || [];
         let members = JSON.parse(localStorage.getItem('party_fee_members')) || SAMPLE_MEMBERS;
         let monthlyArrearsData = JSON.parse(localStorage.getItem('party_fee_monthly_arrears')) || { "2026-10": SEED_ARREARS_T10 };
+        let selectedDetailMemberId = null;
 
         window.onload = function() {
+            ensureMembersMonthlySchema();
             saveStateToStorage();
             updateHeaderDisplay();
             renderDashboard();
@@ -931,6 +987,155 @@
             fetchDataFromGoogleSheet();
         };
 
+        function ensureMembersMonthlySchema() {
+            members = members.map(m => {
+                const mp = m.monthlyPayments && typeof m.monthlyPayments === 'object' ? { ...m.monthlyPayments } : {};
+                if (!mp["2026-10"]) {
+                    mp["2026-10"] = {
+                        feeRequired: Number(m.feeRequired) || 0,
+                        feePaid: Number(m.feePaid) || 0,
+                        paymentMethod: m.paymentMethod || 'TIEN_MAT'
+                    };
+                }
+                return {
+                    ...m,
+                    phone: m.phone || '',
+                    address: m.address || '',
+                    monthlyPayments: mp
+                };
+            });
+        }
+
+        function getMemberMonthRecord(m, period) {
+            const mp = m.monthlyPayments || {};
+            if (mp[period]) {
+                return {
+                    feeRequired: Number(mp[period].feeRequired ?? m.feeRequired) || 0,
+                    feePaid: Number(mp[period].feePaid ?? 0) || 0,
+                    paymentMethod: mp[period].paymentMethod || m.paymentMethod || 'TIEN_MAT'
+                };
+            }
+            return {
+                feeRequired: Number(m.feeRequired) || 0,
+                feePaid: 0,
+                paymentMethod: m.paymentMethod || 'TIEN_MAT'
+            };
+        }
+
+        function setMemberMonthRecord(memberId, period, patch) {
+            const idx = members.findIndex(x => x.id === memberId);
+            if (idx === -1) return;
+            const m = members[idx];
+            const prev = getMemberMonthRecord(m, period);
+            const next = {
+                feeRequired: patch.feeRequired !== undefined ? Math.max(0, Number(patch.feeRequired) || 0) : prev.feeRequired,
+                feePaid: patch.feePaid !== undefined ? Math.max(0, Number(patch.feePaid) || 0) : prev.feePaid,
+                paymentMethod: patch.paymentMethod !== undefined ? patch.paymentMethod : prev.paymentMethod
+            };
+            m.monthlyPayments = { ...(m.monthlyPayments || {}), [period]: next };
+
+            const activeMonth = document.getElementById('member-active-month')?.value || period;
+            if (period === activeMonth) {
+                m.feeRequired = next.feeRequired;
+                m.feePaid = next.feePaid;
+                m.paymentMethod = next.paymentMethod;
+            }
+            saveStateToStorage();
+            renderMembersTable();
+            renderArrearsDashboard();
+            if (selectedDetailMemberId === memberId && !document.getElementById('member-detail-panel').classList.contains('hidden')) {
+                openMemberDetailPanel(memberId);
+            }
+        }
+
+        // ================= CHI TIẾT ĐẢNG VIÊN (ẨN/MỞ + PHIẾU CHI THĂM ĐAU / TANG LỄ) =================
+
+        function openMemberDetailPanel(memberId) {
+            const m = members.find(x => x.id === memberId);
+            if (!m) return;
+            selectedDetailMemberId = memberId;
+
+            const panel = document.getElementById('member-detail-panel');
+            panel.classList.remove('hidden');
+
+            document.getElementById('detail-panel-member-name').textContent = m.name;
+            document.getElementById('detail-panel-member-meta').textContent =
+                `SĐT: ${m.phone || 'Chưa cập nhật'} • Địa chỉ: ${m.address || 'Chưa cập nhật'} • Quê quán: ${m.hometown || '-'} • Số thẻ ĐV: ${m.cardNo || '-'}`;
+
+            // 1. Lịch sử đóng theo tháng
+            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
+            const allPeriods = Array.from(new Set([
+                "2026-10", "2026-11",
+                ...Object.keys(m.monthlyPayments || {}),
+                ...Object.keys(monthlyArrearsData || {}),
+                activeMonth
+            ])).filter(Boolean).sort();
+
+            const histContainer = document.getElementById('detail-panel-monthly-history');
+            histContainer.innerHTML = allPeriods.map(p => {
+                const rec = getMemberMonthRecord(m, p);
+                const thieu = Math.max(0, rec.feeRequired - rec.feePaid);
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs">
+                        <span class="font-bold text-gray-800 w-24">${formatPeriodVN(p)}</span>
+                        <label class="flex items-center space-x-1">
+                            <span class="text-gray-500">Phải đóng:</span>
+                            <input type="number" min="0" step="1000" value="${rec.feeRequired}" onchange="setMemberMonthRecord('${m.id}', '${p}', { feeRequired: this.value })" class="w-24 border rounded px-1.5 py-0.5 text-right font-semibold">
+                        </label>
+                        <label class="flex items-center space-x-1">
+                            <span class="text-gray-500">Đã nộp:</span>
+                            <input type="number" min="0" step="1000" value="${rec.feePaid}" onchange="setMemberMonthRecord('${m.id}', '${p}', { feePaid: this.value })" class="w-24 border rounded px-1.5 py-0.5 text-right font-bold text-emerald-700">
+                        </label>
+                        <span class="font-semibold ${thieu > 0 ? 'text-red-600' : 'text-emerald-600'}">
+                            ${thieu > 0 ? 'Thiếu ' + formatMoney(thieu) + 'đ' : 'Đủ'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Các phiếu chi có tên đảng viên (thăm ốm/đau, nhà có người mất, chi khác...)
+            const memberKey = normMemberName(m.name);
+            const expenseTxs = transactions.filter(t => {
+                if (t.type !== 'EXPENSE') return false;
+                const personMatch = normMemberName(t.person).includes(memberKey) || memberKey.includes(normMemberName(t.person));
+                const reasonMatch = String(t.reason || '').toLowerCase().includes(memberKey);
+                return personMatch || reasonMatch;
+            });
+
+            const expContainer = document.getElementById('detail-panel-expense-vouchers');
+            if (expenseTxs.length === 0) {
+                expContainer.innerHTML = `<div class="text-xs text-gray-500 italic bg-white border border-dashed border-gray-300 rounded-lg p-3">
+                    Chưa có phiếu chi nào ghi tên <b>${m.name}</b> (thăm ốm/đau, gia đình có người mất...). Khi tạo <b>Phiếu Chi</b> ở Tab 1/Tab 3 có tên đảng viên hoặc nội dung liên quan, hệ thống sẽ tự lưu tại đây.
+                </div>`;
+            } else {
+                expContainer.innerHTML = expenseTxs.map(t => `
+                    <div class="bg-white border border-red-200 rounded-lg p-2.5 text-xs space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-party-red">Số CT: ${t.voucherNo || '-'} • Ngày ${formatDateVN(t.date)}</span>
+                            <span class="font-bold text-red-700">-${formatMoney(t.amount)} đ</span>
+                        </div>
+                        <div class="text-gray-800"><b>Người nhận/chi:</b> ${t.person}</div>
+                        <div class="text-gray-700"><b>Nội dung:</b> ${t.reason}</div>
+                        <div class="flex justify-between items-center pt-1">
+                            ${t.imageUrl ? `<a href="${t.imageUrl}" target="_blank" class="text-blue-600 hover:underline font-semibold"><i class="fa-solid fa-image mr-1"></i> Xem ảnh chứng từ</a>` : '<span class="text-gray-400">Không có ảnh đính kèm</span>'}
+                            <button onclick="previewVoucher('${t.id}')" class="text-blue-700 hover:underline font-semibold"><i class="fa-solid fa-print mr-1"></i> Xem phiếu</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeMemberDetailPanel() {
+            selectedDetailMemberId = null;
+            document.getElementById('member-detail-panel').classList.add('hidden');
+        }
+
+        function editMemberFromDetailPanel() {
+            if (selectedDetailMemberId) openMemberModal(selectedDetailMemberId);
+        }
+
         // ================= TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO THÁNG =================
 
         function normMemberName(name) {
@@ -941,6 +1146,11 @@
             if (!periodStr) return "";
             const [y, m] = periodStr.split("-");
             return `Tháng ${m}/${y}`;
+        }
+
+        function findActualMemberByName(hoTen) {
+            const key = normMemberName(hoTen);
+            return members.find(m => normMemberName(m.name) === key) || null;
         }
 
         async function handleArrearsExcelUpload(event) {
@@ -958,7 +1168,6 @@
                 const ws = wb.Sheets[wb.SheetNames[0]];
                 const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
 
-                // Đọc theo mẫu S01/ĐP (dữ liệu từ dòng index 8 trở đi)
                 const parsed = [];
                 for (let i = 8; i < rows.length; i++) {
                     const r = rows[i] || [];
@@ -966,14 +1175,29 @@
                     const hoTen = String(r[1] || "").trim();
                     if (!stt || !hoTen) continue;
 
+                    const mucThang = Number(r[4]) || 0;
+                    const daNopThangNay = Number(r[8]) || 0;
+                    const daNopTruyThu = Number(r[9]) || 0;
+                    const tuNguyen = Number(r[12]) || 0;
+
                     parsed.push({
-                        stt: stt,
-                        hoTen: hoTen,
-                        mucThang: Number(r[4]) || 0,
-                        daNopThangNay: Number(r[8]) || 0,
-                        daNopTruyThu: Number(r[9]) || 0,
-                        tuNguyen: Number(r[12]) || 0
+                        stt,
+                        hoTen,
+                        mucThang,
+                        daNopThangNay,
+                        daNopTruyThu,
+                        tuNguyen
                     });
+
+                    // Đồng bộ cập nhật số tiền trên hệ thống vào danh sách thực tế theo tháng
+                    const matchedMember = findActualMemberByName(hoTen);
+                    if (matchedMember) {
+                        const prevRec = getMemberMonthRecord(matchedMember, period);
+                        setMemberMonthRecord(matchedMember.id, period, {
+                            feeRequired: mucThang || prevRec.feeRequired,
+                            feePaid: daNopThangNay
+                        });
+                    }
                 }
 
                 if (parsed.length === 0) {
@@ -986,11 +1210,11 @@
 
                 const notice = document.getElementById('arrears-upload-notice');
                 notice.classList.remove('hidden');
-                notice.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> Đã nạp thành công <b>${parsed.length} đảng viên</b> từ file <b>${file.name}</b> vào kỳ <b>${formatPeriodVN(period)}</b>. Hệ thống đã tự đối chiếu danh sách và tính truy thu từ Tháng 10/2026.`;
+                notice.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> Đã import <b>${parsed.length} đảng viên</b> từ file <b>${file.name}</b> cho kỳ <b>${formatPeriodVN(period)}</b>. Hệ thống đã hiển thị tiền trên hệ thống và so sánh từng tháng với danh sách thực tế.`;
 
                 event.target.value = "";
                 renderArrearsDashboard();
-                showToast(`Đã nạp dữ liệu ${formatPeriodVN(period)}!`);
+                showToast(`Đã nạp & đối chiếu dữ liệu ${formatPeriodVN(period)}!`);
             } catch (err) {
                 showToast("Lỗi đọc file Excel: " + err.message, "error");
             }
@@ -1012,24 +1236,38 @@
         }
 
         function analyzeMemberArrears(hoTen, targetPeriod) {
-            const periods = Object.keys(monthlyArrearsData)
-                .filter(p => p >= "2026-10" && p <= targetPeriod)
-                .sort();
+            const periods = Array.from(new Set([
+                ...Object.keys(monthlyArrearsData).filter(p => p >= "2026-10" && p <= targetPeriod),
+                ...members.flatMap(m => Object.keys(m.monthlyPayments || {}).filter(p => p >= "2026-10" && p <= targetPeriod))
+            ])).sort();
 
+            const actualMember = findActualMemberByName(hoTen);
             let truyThuCongDon = 0;
             let soThangDaNopDu = 0;
+            let soThangChuaNop = 0;
+            const thangChuaNopList = [];
             const chiTietThang = [];
 
             for (const p of periods) {
                 const row = findArrearsRow(p, hoTen);
-                const coMat = Boolean(row);
-                const mucThang = coMat ? (Number(row.mucThang) || 0) : 0;
-                const daNopThang = coMat ? (Number(row.daNopThangNay) || 0) : 0;
-                const daNopTruyThu = coMat ? (Number(row.daNopTruyThu) || 0) : 0;
-                const thieuThang = coMat ? Math.max(0, mucThang - daNopThang) : 0;
+                const actualRec = actualMember ? getMemberMonthRecord(actualMember, p) : null;
 
-                if (coMat && mucThang > 0 && daNopThang >= mucThang) {
-                    soThangDaNopDu++;
+                const coMat = Boolean(row) || Boolean(actualMember && actualMember.monthlyPayments && actualMember.monthlyPayments[p]);
+                const mucThang = (row ? Number(row.mucThang) : 0) || (actualRec ? Number(actualRec.feeRequired) : 0) || 0;
+                const tienHeThong = row ? (Number(row.daNopThangNay) || 0) : 0;
+                const tienThucTe = actualRec ? (Number(actualRec.feePaid) || 0) : 0;
+                const daNopHieuQua = Math.max(tienHeThong, tienThucTe);
+                const daNopTruyThu = row ? (Number(row.daNopTruyThu) || 0) : 0;
+
+                const thieuThang = coMat ? Math.max(0, mucThang - daNopHieuQua) : 0;
+
+                if (coMat && mucThang > 0) {
+                    if (daNopHieuQua >= mucThang) {
+                        soThangDaNopDu++;
+                    } else {
+                        soThangChuaNop++;
+                        thangChuaNopList.push(formatPeriodVN(p));
+                    }
                 }
 
                 if (p < targetPeriod) {
@@ -1040,48 +1278,61 @@
                     period: p,
                     coMat,
                     mucThang,
-                    daNopThang,
+                    tienHeThong,
+                    tienThucTe,
+                    daNopHieuQua,
                     daNopTruyThu,
                     thieuThang
                 });
             }
 
             const currentRow = findArrearsRow(targetPeriod, hoTen);
-            const mucThangHienTai = currentRow ? (Number(currentRow.mucThang) || 0) : 0;
-            const daNopThangHienTai = currentRow ? (Number(currentRow.daNopThangNay) || 0) : 0;
+            const currentActual = actualMember ? getMemberMonthRecord(actualMember, targetPeriod) : null;
+
+            const mucThangHienTai = (currentRow ? Number(currentRow.mucThang) : 0) || (currentActual ? Number(currentActual.feeRequired) : 0) || 0;
+            const tienHeThongHienTai = currentRow ? (Number(currentRow.daNopThangNay) || 0) : 0;
+            const tienThucTeHienTai = currentActual ? (Number(currentActual.feePaid) || 0) : 0;
             const daNopTruyThuHienTai = currentRow ? (Number(currentRow.daNopTruyThu) || 0) : 0;
 
+            const daNopHienTai = Math.max(tienHeThongHienTai, tienThucTeHienTai);
             const truyThuConNo = Math.max(0, truyThuCongDon - daNopTruyThuHienTai);
             const tongPhaiNop = mucThangHienTai + truyThuCongDon;
-            const tongDaNop = daNopThangHienTai + daNopTruyThuHienTai;
+            const tongDaNop = daNopHienTai + daNopTruyThuHienTai;
             const conThieu = Math.max(0, tongPhaiNop - tongDaNop);
+            const lechThucTeVsHeThong = tienThucTeHienTai - tienHeThongHienTai;
 
-            const cacThangThieuCu = chiTietThang
-                .filter(t => t.period < targetPeriod && t.coMat && t.thieuThang > 0)
-                .map(t => formatPeriodVN(t.period));
-
+            const daHoanThanh = conThieu === 0 && truyThuConNo === 0 && soThangChuaNop === 0;
             let canhBao = "";
-            let daHoanThanh = false;
 
-            if (truyThuConNo > 0) {
-                canhBao = `Tháng trước chưa truy thu đủ (còn thiếu truy thu ${formatMoney(truyThuConNo)}đ${cacThangThieuCu.length ? " từ " + cacThangThieuCu.join(", ") : ""})`;
-            } else if (conThieu > 0) {
-                canhBao = `Chưa nộp đủ kỳ này (còn thiếu ${formatMoney(conThieu)}đ)`;
+            if (daHoanThanh) {
+                canhBao = `Đã nộp đủ (${soThangDaNopDu} tháng)`;
             } else {
-                canhBao = `Đã hoàn thành (${soThangDaNopDu} tháng đủ định mức)`;
-                daHoanThanh = true;
+                const parts = [];
+                if (conThieu > 0) parts.push(`Nộp thiếu ${formatMoney(conThieu)}đ`);
+                if (truyThuConNo > 0) parts.push(`Truy thu còn thiếu ${formatMoney(truyThuConNo)}đ`);
+                if (soThangChuaNop > 0) parts.push(`Chưa nộp đủ ${soThangChuaNop} tháng (${thangChuaNopList.join(", ")})`);
+                if (lechThucTeVsHeThong !== 0) {
+                    parts.push(lechThucTeVsHeThong < 0
+                        ? `Thực tế ít hơn hệ thống ${formatMoney(Math.abs(lechThucTeVsHeThong))}đ`
+                        : `Thực tế nhiều hơn hệ thống ${formatMoney(lechThucTeVsHeThong)}đ`);
+                }
+                canhBao = parts.join(" • ");
             }
 
             return {
                 stt: currentRow ? currentRow.stt : "",
                 hoTen: currentRow ? currentRow.hoTen : hoTen,
                 mucThang: mucThangHienTai,
+                tienHeThong: tienHeThongHienTai,
+                tienThucTe: tienThucTeHienTai,
                 truyThu: truyThuCongDon,
                 truyThuConNo,
                 tongPhaiNop,
                 tongDaNop,
                 conThieu,
                 soThangDaNopDu,
+                soThangChuaNop,
+                thangChuaNopList,
                 daHoanThanh,
                 canhBao,
                 chiTietThang
@@ -1104,7 +1355,7 @@
             if (!tbody) return;
 
             if (currentList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-gray-500">
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-gray-500">
                     Chưa có dữ liệu file Excel cho <b>${formatPeriodVN(targetPeriod)}</b>. Hãy bấm nút <b>"Upload Excel (.xlsx) Kỳ Này"</b> ở góc trên để nạp file tháng này.
                 </td></tr>`;
                 document.getElementById('arr-stat-required').textContent = "0 đ";
@@ -1133,13 +1384,14 @@
                 rowsHtml.push(`
                     <tr class="hover:bg-gray-50 transition">
                         <td class="px-3 py-3 text-center text-gray-500 font-semibold">${st.stt}</td>
-                        <td class="px-4 py-3 font-bold text-gray-900">${st.hoTen}</td>
+                        <td class="px-3 py-3 font-bold text-gray-900">${st.hoTen}</td>
                         <td class="px-3 py-3 text-right">${formatMoney(st.mucThang)} đ</td>
+                        <td class="px-3 py-3 text-right font-semibold text-blue-700">${formatMoney(st.tienHeThong)} đ</td>
+                        <td class="px-3 py-3 text-right font-semibold text-purple-700">${formatMoney(st.tienThucTe)} đ</td>
                         <td class="px-3 py-3 text-right ${st.truyThuConNo > 0 ? 'text-red-600 font-bold' : 'text-gray-400'}">${formatMoney(st.truyThu)} đ</td>
-                        <td class="px-3 py-3 text-right font-bold text-blue-700">${formatMoney(st.tongPhaiNop)} đ</td>
-                        <td class="px-3 py-3 text-right font-bold text-emerald-700">${formatMoney(st.tongDaNop)} đ</td>
+                        <td class="px-3 py-3 text-right font-bold text-gray-900">${formatMoney(st.tongPhaiNop)} đ</td>
                         <td class="px-3 py-3 text-right font-bold text-red-600">${formatMoney(st.conThieu)} đ</td>
-                        <td class="px-4 py-3">${statusBadge}</td>
+                        <td class="px-3 py-3">${statusBadge}</td>
                         <td class="px-3 py-3 text-center">
                             <button onclick="openArrearsDetailModal('${st.hoTen.replace(/'/g, "\\'")}')" class="text-xs font-bold text-party-red hover:text-white border border-party-red hover:bg-party-red px-2.5 py-1.5 rounded-lg transition">
                                 Xem từng tháng
@@ -1151,7 +1403,7 @@
 
             tbody.innerHTML = rowsHtml.length > 0
                 ? rowsHtml.join('')
-                : `<tr><td colspan="9" class="text-center py-6 text-gray-400">Không tìm thấy đảng viên nào khớp điều kiện lọc.</td></tr>`;
+                : `<tr><td colspan="10" class="text-center py-6 text-gray-400">Không tìm thấy đảng viên nào khớp điều kiện lọc.</td></tr>`;
 
             document.getElementById('arr-stat-required').textContent = `${formatMoney(sumReq)} đ`;
             document.getElementById('arr-stat-paid').textContent = `${formatMoney(sumPaid)} đ`;
@@ -1162,7 +1414,7 @@
             const targetPeriod = document.getElementById('arrears-select-month').value;
             const st = analyzeMemberArrears(hoTen, targetPeriod);
 
-            document.getElementById('arr-modal-title').innerHTML = `<i class="fa-solid fa-user-check mr-2"></i> ${st.hoTen} — Lịch Sử Đóng Đến ${formatPeriodVN(targetPeriod)}`;
+            document.getElementById('arr-modal-title').innerHTML = `<i class="fa-solid fa-user-check mr-2"></i> ${st.hoTen} — Đối Chiếu Đến ${formatPeriodVN(targetPeriod)}`;
 
             const alertStyle = st.daHoanThanh
                 ? "bg-emerald-50 border-emerald-200 text-emerald-800"
@@ -1170,8 +1422,8 @@
 
             document.getElementById('arr-modal-summary').innerHTML = `
                 <div class="p-3.5 rounded-lg border ${alertStyle} text-sm space-y-1">
-                    <div><b>Số tháng đã nộp đủ định mức:</b> ${st.soThangDaNopDu} tháng &nbsp;|&nbsp; <b>Tiền truy thu còn thiếu:</b> <span class="font-bold text-red-700">${formatMoney(st.truyThuConNo)} đ</span></div>
-                    <div><b>Kết luận kiểm tra:</b> ${st.canhBao}</div>
+                    <div><b>Tháng đủ mức:</b> ${st.soThangDaNopDu} tháng &nbsp;|&nbsp; <b>Tháng chưa nộp đủ:</b> <span class="font-bold text-red-700">${st.soThangChuaNop} tháng</span> ${st.thangChuaNopList.length ? '(' + st.thangChuaNopList.join(', ') + ')' : ''}</div>
+                    <div><b>Nhắc nhở tổng hợp:</b> ${st.canhBao}</div>
                 </div>
             `;
 
@@ -1193,11 +1445,11 @@
                     <tr>
                         <td class="px-3 py-2 border-r font-bold text-gray-800">${formatPeriodVN(t.period)}</td>
                         <td class="px-3 py-2 border-r text-right">${formatMoney(t.mucThang)} đ</td>
-                        <td class="px-3 py-2 border-r text-right font-semibold text-emerald-700">${formatMoney(t.daNopThang)} đ</td>
-                        <td class="px-3 py-2 border-r text-right text-blue-700">${formatMoney(t.daNopTruyThu)} đ</td>
+                        <td class="px-3 py-2 border-r text-right font-semibold text-purple-700">${formatMoney(t.tienThucTe)} đ</td>
+                        <td class="px-3 py-2 border-r text-right font-semibold text-blue-700">${formatMoney(t.tienHeThong)} đ</td>
                         <td class="px-3 py-2 border-r text-right font-bold text-red-600">${formatMoney(t.thieuThang)} đ</td>
                         <td class="px-3 py-2 font-semibold ${ok ? 'text-emerald-600' : 'text-red-600'}">
-                            ${ok ? '✔ Đủ mức tháng' : '✘ Chưa đóng đủ tháng'}
+                            ${ok ? '✔ Đủ mức tháng' : '✘ Thiếu ' + formatMoney(t.thieuThang) + 'đ'}
                         </td>
                     </tr>
                 `;
@@ -1360,11 +1612,16 @@
             if (memberId) {
                 const m = members.find(x => x.id === memberId);
                 if (!m) return;
+                const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
+                const monthRec = getMemberMonthRecord(m, activeMonth);
+
                 document.getElementById('member-modal-title').innerHTML = '<i class="fa-solid fa-user-pen mr-2"></i> Sửa Thông Tin Đảng Viên';
                 document.getElementById('mem-id').value = m.id;
                 document.getElementById('mem-name').value = m.name;
                 document.getElementById('mem-gender').value = m.gender || 'NAM';
                 document.getElementById('mem-dob').value = m.dob || '';
+                document.getElementById('mem-phone').value = m.phone || '';
+                document.getElementById('mem-address').value = m.address || '';
                 document.getElementById('mem-card').value = m.cardNo || '';
                 document.getElementById('mem-role').value = m.role || '';
                 document.getElementById('mem-join-date').value = m.joinDate || '';
@@ -1374,13 +1631,13 @@
                 document.getElementById('mem-income').value = m.income || 0;
                 document.getElementById('mem-reduction-pct').value = m.reductionPct || 0;
                 document.getElementById('mem-job-label').value = m.jobLabel || '';
-                document.getElementById('mem-payment-method').value = m.paymentMethod || 'TIEN_MAT';
+                document.getElementById('mem-payment-method').value = monthRec.paymentMethod || 'TIEN_MAT';
                 document.getElementById('mem-note').value = m.note || '';
 
                 onMemberGroupChange();
                 document.getElementById('mem-income').value = m.income || 0;
-                document.getElementById('mem-fee-required').value = m.feeRequired || 0;
-                document.getElementById('mem-fee-paid').value = m.feePaid || 0;
+                document.getElementById('mem-fee-required').value = monthRec.feeRequired;
+                document.getElementById('mem-fee-paid').value = monthRec.feePaid;
             } else {
                 document.getElementById('member-modal-title').innerHTML = '<i class="fa-solid fa-user-plus mr-2"></i> Thêm Đảng Viên Mới';
                 document.getElementById('mem-group').value = 'BHXH';
@@ -1403,12 +1660,20 @@
             const reductionPct = parseFloat(document.getElementById('mem-reduction-pct').value) || 0;
             const feeRequired = parseFloat(document.getElementById('mem-fee-required').value) || 0;
             const feePaid = parseFloat(document.getElementById('mem-fee-paid').value) || 0;
+            const paymentMethod = document.getElementById('mem-payment-method').value;
+            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
+
+            const existing = id ? members.find(m => m.id === id) : null;
+            const monthlyPayments = { ...(existing?.monthlyPayments || {}) };
+            monthlyPayments[activeMonth] = { feeRequired, feePaid, paymentMethod };
 
             const memberObj = {
                 id: id || ('mem-' + Date.now()),
                 name: document.getElementById('mem-name').value.trim(),
                 gender: document.getElementById('mem-gender').value,
                 dob: document.getElementById('mem-dob').value.trim(),
+                phone: document.getElementById('mem-phone').value.trim(),
+                address: document.getElementById('mem-address').value.trim(),
                 hometown: document.getElementById('mem-hometown').value.trim(),
                 cardNo: document.getElementById('mem-card').value.trim(),
                 joinDate: document.getElementById('mem-join-date').value.trim(),
@@ -1419,9 +1684,10 @@
                 reductionPct: reductionPct,
                 feeRequired: feeRequired,
                 feePaid: feePaid,
-                paymentMethod: document.getElementById('mem-payment-method').value,
+                paymentMethod: paymentMethod,
                 role: document.getElementById('mem-role').value.trim(),
-                note: document.getElementById('mem-note').value.trim()
+                note: document.getElementById('mem-note').value.trim(),
+                monthlyPayments
             };
 
             if (id) {
@@ -1435,6 +1701,7 @@
 
             saveStateToStorage();
             renderMembersTable();
+            renderArrearsDashboard();
             closeMemberModal();
         }
 
@@ -1443,8 +1710,10 @@
             if (!m) return;
             if (!confirm(`Bạn có chắc chắn muốn xóa đảng viên "${m.name}" khỏi danh sách?`)) return;
             members = members.filter(x => x.id !== id);
+            if (selectedDetailMemberId === id) closeMemberDetailPanel();
             saveStateToStorage();
             renderMembersTable();
+            renderArrearsDashboard();
             showToast("Đã xóa đảng viên khỏi danh sách!");
         }
 
@@ -1458,18 +1727,20 @@
         }
 
         function renderMembersTable() {
+            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
             const search = (document.getElementById('member-search')?.value || '').toLowerCase().trim();
             const groupFilter = document.getElementById('member-filter-group')?.value || 'ALL';
             const payFilter = document.getElementById('member-filter-payment')?.value || 'ALL';
 
             let totalReq = 0, totalPaid = 0, totalTransfer = 0, totalCash = 0;
             members.forEach(m => {
-                const req = Number(m.feeRequired) || 0;
-                const paid = Number(m.feePaid) || 0;
+                const rec = getMemberMonthRecord(m, activeMonth);
+                const req = Number(rec.feeRequired) || 0;
+                const paid = Number(rec.feePaid) || 0;
                 totalReq += req;
                 totalPaid += paid;
-                if (m.paymentMethod === 'CHUYEN_KHOAN') totalTransfer += paid;
-                else if (m.paymentMethod === 'TIEN_MAT') totalCash += paid;
+                if (rec.paymentMethod === 'CHUYEN_KHOAN') totalTransfer += paid;
+                else if (rec.paymentMethod === 'TIEN_MAT') totalCash += paid;
             });
 
             document.getElementById('mem-stat-total').textContent = `${members.length} Đ/c`;
@@ -1479,19 +1750,22 @@
             document.getElementById('mem-stat-cash').textContent = `${formatMoney(totalCash)} đ`;
 
             const filtered = members.filter(m => {
+                const rec = getMemberMonthRecord(m, activeMonth);
                 const matchSearch = !search ||
                     m.name.toLowerCase().includes(search) ||
+                    (m.phone && m.phone.toLowerCase().includes(search)) ||
+                    (m.address && m.address.toLowerCase().includes(search)) ||
                     (m.cardNo && m.cardNo.toLowerCase().includes(search)) ||
                     (m.hometown && m.hometown.toLowerCase().includes(search)) ||
                     (m.note && m.note.toLowerCase().includes(search));
                 const matchGroup = groupFilter === 'ALL' || m.group === groupFilter;
-                const matchPay = payFilter === 'ALL' || m.paymentMethod === payFilter;
+                const matchPay = payFilter === 'ALL' || rec.paymentMethod === payFilter;
                 return matchSearch && matchGroup && matchPay;
             });
 
             const tbody = document.getElementById('members-table-body');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="17" class="text-center py-8 text-gray-400">Không tìm thấy đảng viên nào phù hợp.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="19" class="text-center py-8 text-gray-400">Không tìm thấy đảng viên nào phù hợp.</td></tr>`;
                 return;
             }
 
@@ -1501,10 +1775,11 @@
                 const partyAge = computePartyAge(m.joinDate);
                 const isExempt = m.group === 'EXEMPT';
                 const rowClass = isExempt ? 'bg-yellow-50/80' : 'hover:bg-gray-50';
+                const rec = getMemberMonthRecord(m, activeMonth);
 
                 sumFilteredIncome += Number(m.income) || 0;
-                sumFilteredReq += Number(m.feeRequired) || 0;
-                sumFilteredPaid += Number(m.feePaid) || 0;
+                sumFilteredReq += Number(rec.feeRequired) || 0;
+                sumFilteredPaid += Number(rec.feePaid) || 0;
 
                 return `
                     <tr class="${rowClass} transition">
@@ -1513,19 +1788,26 @@
                         <td class="text-center whitespace-nowrap">${m.gender === 'NAM' ? (m.dob || '') : ''}</td>
                         <td class="text-center whitespace-nowrap">${m.gender === 'NU' ? (m.dob || '') : ''}</td>
                         <td>${m.hometown || ''}</td>
+                        <td class="whitespace-nowrap">${m.phone || ''}</td>
+                        <td>${m.address || ''}</td>
                         <td class="text-center font-mono text-xs">${m.cardNo || ''}</td>
                         <td class="text-center whitespace-nowrap">${m.joinDate || ''}</td>
                         <td class="text-center whitespace-nowrap">${m.officialDate || ''}</td>
                         <td class="text-center font-semibold">${partyAge}</td>
                         <td><span class="font-medium">${m.jobLabel || getGroupDefaultJobLabel(m.group)}</span></td>
                         <td class="text-right">${m.income ? formatMoney(m.income) : ''}</td>
-                        <td class="text-right font-semibold text-gray-800">${formatMoney(m.feeRequired)}</td>
-                        <td class="text-right font-bold text-emerald-700">${formatMoney(m.feePaid)}</td>
-                        <td class="text-center whitespace-nowrap">${getPaymentMethodBadge(m.paymentMethod)}</td>
+                        <td class="text-right font-semibold text-gray-800">
+                            <input type="number" min="0" step="1000" value="${rec.feeRequired}" onchange="setMemberMonthRecord('${m.id}', '${activeMonth}', { feeRequired: this.value })" class="w-24 border border-gray-300 rounded px-1.5 py-0.5 text-right font-semibold text-gray-800 bg-amber-50/50">
+                        </td>
+                        <td class="text-right font-bold text-emerald-700">
+                            <input type="number" min="0" step="1000" value="${rec.feePaid}" onchange="setMemberMonthRecord('${m.id}', '${activeMonth}', { feePaid: this.value })" class="w-24 border border-emerald-300 rounded px-1.5 py-0.5 text-right font-bold text-emerald-700 bg-emerald-50/40">
+                        </td>
+                        <td class="text-center whitespace-nowrap">${getPaymentMethodBadge(rec.paymentMethod)}</td>
                         <td class="text-center text-xs font-semibold text-party-red">${m.role || ''}</td>
                         <td class="text-xs text-gray-600">${m.note || ''}</td>
                         <td class="text-center whitespace-nowrap no-print">
                             <div class="flex items-center justify-center space-x-1">
+                                <button onclick="openMemberDetailPanel('${m.id}')" title="Xem chi tiết & phiếu chi liên quan" class="text-blue-600 hover:text-blue-800 px-1.5 py-1 rounded hover:bg-blue-50 text-xs font-semibold"><i class="fa-solid fa-eye mr-0.5"></i> Chi tiết</button>
                                 <button onclick="openMemberModal('${m.id}')" title="Sửa đảng viên" class="text-amber-600 hover:text-amber-800 p-1.5 rounded hover:bg-amber-50"><i class="fa-solid fa-pen-to-square"></i></button>
                                 <button onclick="deleteMember('${m.id}')" title="Xóa đảng viên" class="text-red-600 hover:text-red-800 p-1.5 rounded hover:bg-red-50"><i class="fa-solid fa-trash"></i></button>
                             </div>
@@ -1536,7 +1818,7 @@
 
             const footerRow = `
                 <tr class="bg-amber-50 font-bold text-gray-900 border-t-2 border-gray-400">
-                    <td colspan="10" class="text-center uppercase py-2.5">TỔNG CỘNG (${filtered.length} ĐẢNG VIÊN)</td>
+                    <td colspan="12" class="text-center uppercase py-2.5">TỔNG CỘNG (${filtered.length} ĐẢNG VIÊN - ${formatPeriodVN(activeMonth)})</td>
                     <td class="text-right">${formatMoney(sumFilteredIncome)}</td>
                     <td class="text-right text-red-700">${formatMoney(sumFilteredReq)}</td>
                     <td class="text-right text-emerald-700 text-sm">${formatMoney(sumFilteredPaid)}</td>
@@ -1577,35 +1859,48 @@
             };
 
             const shouldRecalc = document.getElementById('rate-recalc-all').checked;
+            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
             if (shouldRecalc) {
                 members = members.map(m => {
                     const effectiveIncome = (m.group === 'WORKING_AGE_NO_BHXH' || m.group === 'RETIREMENT_AGE_NO_PENSION')
                         ? feeRates.minWage
                         : m.income;
                     const calc = calculateFeeByGroup(m.group, effectiveIncome, m.reductionPct);
+                    const roundedFee = Math.round(calc.feeRequired / 1000) * 1000;
+                    const mp = { ...(m.monthlyPayments || {}) };
+                    mp[activeMonth] = {
+                        ...(mp[activeMonth] || {}),
+                        feeRequired: roundedFee,
+                        feePaid: roundedFee,
+                        paymentMethod: m.paymentMethod || 'TIEN_MAT'
+                    };
                     return {
                         ...m,
                         income: effectiveIncome,
-                        feeRequired: calc.feeRequired,
-                        feePaid: Math.round(calc.feeRequired / 1000) * 1000
+                        feeRequired: roundedFee,
+                        feePaid: roundedFee,
+                        monthlyPayments: mp
                     };
                 });
             }
 
             saveStateToStorage();
             renderMembersTable();
+            renderArrearsDashboard();
             closeFeeRatesModal();
             showToast("Đã cập nhật mức đóng đảng phí mới!");
         }
 
         function createBatchIncomeFromMembers() {
+            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
             let totalPaid = 0, cashTotal = 0, transferTotal = 0, countPaid = 0;
             members.forEach(m => {
-                const paid = Number(m.feePaid) || 0;
+                const rec = getMemberMonthRecord(m, activeMonth);
+                const paid = Number(rec.feePaid) || 0;
                 if (paid > 0) {
                     totalPaid += paid;
                     countPaid++;
-                    if (m.paymentMethod === 'CHUYEN_KHOAN') transferTotal += paid;
+                    if (rec.paymentMethod === 'CHUYEN_KHOAN') transferTotal += paid;
                     else cashTotal += paid;
                 }
             });
@@ -1615,10 +1910,7 @@
                 return;
             }
 
-            const now = new Date();
-            const monthStr = String(now.getMonth() + 1).padStart(2, '0');
-            const yearStr = now.getFullYear();
-
+            const [yearStr, monthStr] = activeMonth.split('-');
             openTransactionModal('INCOME');
             document.getElementById('tx-amount').value = totalPaid;
             document.getElementById('tx-person').value = config.treasurer;
@@ -1628,16 +1920,18 @@
         }
 
         function printMembersList() {
+            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
             let sumIncome = 0, sumReq = 0, sumPaid = 0, sumCash = 0, sumTransfer = 0;
             const rows = members.map((m, i) => {
                 const age = computePartyAge(m.joinDate);
+                const rec = getMemberMonthRecord(m, activeMonth);
                 sumIncome += Number(m.income) || 0;
-                sumReq += Number(m.feeRequired) || 0;
-                sumPaid += Number(m.feePaid) || 0;
-                if (m.paymentMethod === 'CHUYEN_KHOAN') sumTransfer += Number(m.feePaid) || 0;
-                else if (m.paymentMethod === 'TIEN_MAT') sumCash += Number(m.feePaid) || 0;
+                sumReq += Number(rec.feeRequired) || 0;
+                sumPaid += Number(rec.feePaid) || 0;
+                if (rec.paymentMethod === 'CHUYEN_KHOAN') sumTransfer += Number(rec.feePaid) || 0;
+                else if (rec.paymentMethod === 'TIEN_MAT') sumCash += Number(rec.feePaid) || 0;
 
-                const payText = m.paymentMethod === 'CHUYEN_KHOAN' ? 'Chuyển khoản' : (m.paymentMethod === 'TIEN_MAT' ? 'Tiền mặt' : '');
+                const payText = rec.paymentMethod === 'CHUYEN_KHOAN' ? 'Chuyển khoản' : (rec.paymentMethod === 'TIEN_MAT' ? 'Tiền mặt' : '');
                 return `
                     <tr>
                         <td class="text-center">${i + 1}</td>
@@ -1645,14 +1939,16 @@
                         <td class="text-center">${m.gender === 'NAM' ? (m.dob || '') : ''}</td>
                         <td class="text-center">${m.gender === 'NU' ? (m.dob || '') : ''}</td>
                         <td>${m.hometown || ''}</td>
+                        <td>${m.phone || ''}</td>
+                        <td>${m.address || ''}</td>
                         <td class="text-center">${m.cardNo || ''}</td>
                         <td class="text-center">${m.joinDate || ''}</td>
                         <td class="text-center">${m.officialDate || ''}</td>
                         <td class="text-center">${age}</td>
                         <td>${m.jobLabel || getGroupDefaultJobLabel(m.group)}</td>
                         <td class="text-right">${m.income ? formatMoney(m.income) : ''}</td>
-                        <td class="text-right">${formatMoney(m.feeRequired)}</td>
-                        <td class="text-right font-bold">${formatMoney(m.feePaid)}</td>
+                        <td class="text-right">${formatMoney(rec.feeRequired)}</td>
+                        <td class="text-right font-bold">${formatMoney(rec.feePaid)}</td>
                         <td class="text-center">${payText}</td>
                         <td class="text-center">${m.role || ''}</td>
                         <td>${m.note || ''}</td>
@@ -1660,6 +1956,7 @@
                 `;
             }).join('');
 
+            const [yStr, mStr] = activeMonth.split('-');
             const now = new Date();
             const html = `
                 <style>@page { size: A4 landscape; margin: 8mm; }</style>
@@ -1670,15 +1967,17 @@
                     </div>
                     <div class="text-center my-3">
                         <h2 class="text-lg font-bold uppercase">DANH SÁCH ĐẢNG VIÊN NỘP ĐẢNG PHÍ ${config.unitName}</h2>
-                        <p class="italic text-xs">Tháng ${String(now.getMonth() + 1).padStart(2, '0')} năm ${now.getFullYear()}</p>
+                        <p class="italic text-xs">Tháng ${mStr} năm ${yStr}</p>
                     </div>
-                    <table class="w-full report-table border-collapse border border-black text-[11px]">
+                    <table class="w-full report-table border-collapse border border-black text-[10.5px]">
                         <thead>
                             <tr class="text-center font-bold bg-gray-100">
                                 <th rowspan="2">STT</th>
                                 <th rowspan="2">Họ và Tên</th>
                                 <th colspan="2">Ngày tháng năm sinh</th>
                                 <th rowspan="2">Quê quán</th>
+                                <th rowspan="2">Số ĐT</th>
+                                <th rowspan="2">Địa chỉ</th>
                                 <th rowspan="2">Số thẻ ĐV</th>
                                 <th colspan="2">Ngày vào Đảng</th>
                                 <th rowspan="2">Tuổi Đảng</th>
@@ -1700,7 +1999,7 @@
                         <tbody>
                             ${rows}
                             <tr class="font-bold bg-gray-50">
-                                <td colspan="10" class="text-center uppercase">TỔNG CỘNG (${members.length} ĐẢNG VIÊN)</td>
+                                <td colspan="12" class="text-center uppercase">TỔNG CỘNG (${members.length} ĐẢNG VIÊN)</td>
                                 <td class="text-right">${formatMoney(sumIncome)}</td>
                                 <td class="text-right">${formatMoney(sumReq)}</td>
                                 <td class="text-right">${formatMoney(sumPaid)}</td>
@@ -1762,6 +2061,9 @@
                 renderTransactionsTable();
                 updateStandardReportView();
                 updateDetailedReportView();
+                if (selectedDetailMemberId && !document.getElementById('member-detail-panel').classList.contains('hidden')) {
+                    openMemberDetailPanel(selectedDetailMemberId);
+                }
                 showToast("Đã nạp " + data.length + " giao dịch từ Google Sheet!");
             };
             script.onerror = function() {
@@ -1822,6 +2124,9 @@
             renderTransactionsTable();
             updateStandardReportView();
             updateDetailedReportView();
+            if (selectedDetailMemberId && !document.getElementById('member-detail-panel').classList.contains('hidden')) {
+                openMemberDetailPanel(selectedDetailMemberId);
+            }
         }
 
         function initDefaultDateFilters() {
@@ -2062,7 +2367,7 @@
             const type = document.getElementById('tx-type').value;
             const lblPerson = document.getElementById('lbl-person');
             if (type === 'INCOME') lblPerson.textContent = "Họ Tên Người Nộp Tiền *";
-            else if (type === 'EXPENSE') lblPerson.textContent = "Họ Tên Người Chi / Thu Tiền *";
+            else if (type === 'EXPENSE') lblPerson.textContent = "Họ Tên Đảng Viên / Người Nhận Chi *";
             else if (type === 'RECEIPT') lblPerson.textContent = "Họ Tên Người Nhận Tiền *";
             else lblPerson.textContent = "Họ Tên Người Bàn Giao / Tồn *";
         }
