@@ -1063,7 +1063,7 @@
         let config = JSON.parse(localStorage.getItem('party_fee_config')) || DEFAULT_CONFIG;
         let feeRates = JSON.parse(localStorage.getItem('party_fee_rates')) || DEFAULT_FEE_RATES;
         let transactions = JSON.parse(localStorage.getItem('party_fee_transactions')) || [];
-        let members = JSON.parse(localStorage.getItem('party_fee_members')) || SAMPLE_MEMBERS;
+        let members = JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
         let monthlyArrearsData = JSON.parse(localStorage.getItem('party_fee_monthly_arrears')) || { "2026-10": SEED_ARREARS_T10 };
         let selectedDetailMemberId = null;
 
