@@ -827,86 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div id="standard-report-preview-area" class="max-w-[210mm] mx-auto font-report bg-white text-black p-4"></div>
             </div>
         </div>
-<style id="force-monthly-print-style">
-@media print {
-    @page {
-        size: A4 portrait;
-        margin: 12mm;
-    }
-
-    html, body {
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        height: auto !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-    }
-
-    body * {
-        visibility: hidden !important;
-    }
-
-    body.printing-monthly-summary-now #detailed-report-preview-area,
-    body.printing-monthly-summary-now #detailed-report-preview-area * {
-        visibility: visible !important;
-    }
-
-    body.printing-monthly-summary-now #tab-reports-detail,
-    body.printing-monthly-summary-now #tab-reports-detail > div:last-child {
-        display: block !important;
-        visibility: visible !important;
-        position: static !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-    }
-
-    body.printing-monthly-summary-now #detailed-report-preview-area {
-        position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-family: "Times New Roman", Times, serif !important;
-    }
-
-    body.printing-monthly-summary-now #monthly-summary-report-block table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        margin-top: 8px !important;
-        margin-bottom: 14px !important;
-    }
-
-    body.printing-monthly-summary-now #monthly-summary-report-block th,
-    body.printing-monthly-summary-now #monthly-summary-report-block td {
-        border: 1px solid #374151 !important;
-        padding: 6px 8px !important;
-        white-space: nowrap !important;
-    }
-
-    body.printing-monthly-summary-now #monthly-summary-report-block .grid {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 16px !important;
-        width: 100% !important;
-        text-align: center !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-    }
-
-    body.printing-monthly-summary-now #monthly-summary-report-block .grid > div > div:last-child {
-        white-space: nowrap !important;
-        padding-top: 44px !important;
-    }
-}
-</style>
-<!-- TAB 5: DETAILED REPORT -->
+<!-- TAB 5: DETAILED REPORT (BẢN TỔNG HỢP HOÀN CHỈNH) -->
 <div id="tab-reports-detail" class="tab-content hidden space-y-6">
     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
         <div>
@@ -952,6 +873,10 @@ document.addEventListener('DOMContentLoaded', () => {
         treasurer: "HUỲNH THỊ MỸ OANH",
         receiverReport: "Văn phòng Đảng ủy Phường Quy Nhơn Tây"
     };
+
+    const origPrintDetailed = typeof window.printDetailedReport === 'function'
+        ? window.printDetailedReport.bind(window)
+        : null;
 
     function applyConfigObject(target, src) {
         if (!src || typeof src !== 'object') return;
@@ -1348,10 +1273,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     <meta charset="UTF-8">
                     <title>Báo Cáo Tổng Hợp Thu - Chi - Tồn Theo Tháng</title>
                     <style>
+                        @page { size: A4 portrait; margin: 12mm; }
                         body {
                             font-family: "Times New Roman", Times, serif;
                             color: #111827;
-                            margin: 16mm;
+                            margin: 0;
                             background: #ffffff;
                         }
                         .flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -1364,13 +1290,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         h3 { margin: 8px 0 4px 0; font-size: 18px; }
                         p { margin: 0 0 12px 0; font-size: 13px; color: #374151; }
                         table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-                        th, td { border: 1px solid #4b5563; padding: 7px 9px; }
+                        th, td { border: 1px solid #4b5563; padding: 6px 8px; white-space: nowrap; }
                         th { background: #f3f4f6; font-weight: bold; }
                         tfoot tr { background: #e5e7eb; font-weight: bold; }
-                        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; text-align: center; page-break-inside: avoid; }
-                        .pt-12 { padding-top: 48px; }
-                        @media print {
-                            body { margin: 10mm; }
+                        .grid {
+                            display: grid;
+                            grid-template-columns: repeat(3, minmax(0, 1fr));
+                            gap: 16px;
+                            margin-top: 24px;
+                            text-align: center;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .grid > div > div:last-child {
+                            white-space: nowrap;
+                            padding-top: 44px;
                         }
                     </style>
                 </head>
@@ -1392,7 +1326,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Dự phòng nếu trình duyệt chặn pop-up
         window.print();
     };
 
@@ -1403,8 +1336,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         window.switchDetailedReportMode('DETAIL');
         setTimeout(() => {
-            if (typeof window.printDetailedReport === 'function') {
-                window.printDetailedReport();
+            if (origPrintDetailed) {
+                origPrintDetailed();
             } else {
                 window.print();
             }
