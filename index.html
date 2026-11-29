@@ -830,37 +830,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- CSS IN ẤN CHUẨN (KHÔNG GÂY TRẮNG TRANG) -->
 <style>
+#monthly-print-container {
+    display: none;
+}
+
 @media print {
-    body.printing-monthly header,
-    body.printing-monthly nav,
-    body.printing-monthly aside,
-    body.printing-monthly .no-print,
-    body.printing-monthly button {
+    body.is-printing-monthly > * {
         display: none !important;
     }
-    body.printing-monthly .tab-content {
-        display: none !important;
-    }
-    body.printing-monthly #tab-reports-detail {
+    body.is-printing-monthly #monthly-print-container {
         display: block !important;
-        visibility: visible !important;
         position: static !important;
         width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-    }
-    body.printing-monthly #tab-reports-detail > div:first-child {
-        display: none !important;
-    }
-    body.printing-monthly #detailed-report-preview-area {
-        display: block !important;
-        visibility: visible !important;
         max-width: 100% !important;
-        width: 100% !important;
         margin: 0 !important;
-        padding: 8px !important;
+        padding: 10mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: "Times New Roman", Times, serif !important;
+        visibility: visible !important;
+    }
+    body.is-printing-monthly #monthly-print-container * {
+        visibility: visible !important;
+    }
+    body.is-printing-monthly #monthly-print-container table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-top: 10px !important;
+        margin-bottom: 16px !important;
+    }
+    body.is-printing-monthly #monthly-print-container th,
+    body.is-printing-monthly #monthly-print-container td {
+        border: 1px solid #374151 !important;
+        padding: 6px 8px !important;
     }
 }
 </style>
@@ -886,11 +888,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <i class="fa-solid fa-filter mr-1"></i> Xem Báo Cáo
             </button>
 
-            <button onclick="printReportByMode('DETAIL')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg text-sm shadow-sm flex items-center transition">
+            <button type="button" onclick="printReportByMode('DETAIL')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg text-sm shadow-sm flex items-center transition">
                 <i class="fa-solid fa-print mr-1.5"></i> In Chi Tiết
             </button>
 
-            <button onclick="printReportByMode('MONTHLY')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg text-sm shadow-sm flex items-center transition">
+            <button type="button" id="btn-print-monthly-report" onclick="printReportByMode('MONTHLY')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg text-sm shadow-sm flex items-center transition">
                 <i class="fa-solid fa-table-list mr-1.5"></i> In Tổng Hợp Tháng
             </button>
         </div>
@@ -900,6 +902,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="detailed-report-preview-area" class="max-w-[210mm] mx-auto font-report bg-white text-black p-4"></div>
     </div>
 </div>
+
+<!-- KHUNG IN RIÊNG CHO BÁO CÁO TỔNG HỢP THÁNG -->
+<div id="monthly-print-container"></div>
 
 <script>
 (function setupDualDetailedReports() {
@@ -920,26 +925,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (src.secretary) target.secretary = String(src.secretary).trim();
         if (src.treasurer) target.treasurer = String(src.treasurer).trim();
         if (src.receiverReport) target.receiverReport = String(src.receiverReport).trim();
-
-        // Hỗ trợ thêm nếu nguồn lưu theo tên tiếng Việt
-        if (src.donViCapTren || src.upperUnit || src.tenDonViCapTren) {
-            target.upperOrg = String(src.donViCapTren || src.upperUnit || src.tenDonViCapTren).trim();
-        }
-        if (src.chiBo || src.branchName || src.tenChiBo) {
-            target.unitName = String(src.chiBo || src.branchName || src.tenChiBo).trim();
-        }
-        if (src.diaDanh) {
-            target.location = String(src.diaDanh).trim();
-        }
-        if (src.biThu) {
-            target.secretary = String(src.biThu).trim();
-        }
-        if (src.thuQuy) {
-            target.treasurer = String(src.thuQuy).trim();
-        }
-        if (src.donViNhan || src.receiver) {
-            target.receiverReport = String(src.donViNhan || src.receiver).trim();
-        }
     }
 
     function getReportSettings() {
@@ -968,25 +953,22 @@ document.addEventListener('DOMContentLoaded', () => {
             'DEFAULT_CONFIG',
             'party_report_settings',
             'app_settings',
-            'settings',
-            'caiDatThongTin'
+            'settings'
         ];
         storageKeys.forEach(key => {
             try {
                 const raw = localStorage.getItem(key);
-                if (raw) {
-                    applyConfigObject(cfg, JSON.parse(raw));
-                }
+                if (raw) applyConfigObject(cfg, JSON.parse(raw));
             } catch (e) {}
         });
 
         const fieldInputs = [
-            { ids: ['cfg-upper-org', 'upperOrg', 'setting-upper-org', 'setting-don-vi-cap-tren'], key: 'upperOrg' },
-            { ids: ['cfg-unit-name', 'unitName', 'setting-unit-name', 'setting-chi-bo', 'setting-branch'], key: 'unitName' },
-            { ids: ['cfg-location', 'location', 'setting-location', 'setting-dia-danh'], key: 'location' },
-            { ids: ['cfg-secretary', 'secretary', 'setting-secretary', 'setting-bi-thu'], key: 'secretary' },
-            { ids: ['cfg-treasurer', 'treasurer', 'setting-treasurer', 'setting-thu-quy'], key: 'treasurer' },
-            { ids: ['cfg-receiver-report', 'receiverReport', 'setting-receiver-report', 'setting-don-vi-nhan'], key: 'receiverReport' }
+            { ids: ['cfg-upper-org', 'upperOrg', 'setting-upper-org'], key: 'upperOrg' },
+            { ids: ['cfg-unit-name', 'unitName', 'setting-unit-name'], key: 'unitName' },
+            { ids: ['cfg-location', 'location', 'setting-location'], key: 'location' },
+            { ids: ['cfg-secretary', 'secretary', 'setting-secretary'], key: 'secretary' },
+            { ids: ['cfg-treasurer', 'treasurer', 'setting-treasurer'], key: 'treasurer' },
+            { ids: ['cfg-receiver-report', 'receiverReport', 'setting-receiver-report'], key: 'receiverReport' }
         ];
 
         fieldInputs.forEach(({ ids, key }) => {
@@ -1037,7 +1019,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${location}, ngày ${dayStr} tháng ${monthStr} năm ${yearStr}`;
     }
 
-    // Nhận diện giao dịch Tồn đầu / Chuyển sang để tách khỏi phần Thu trong kỳ
     function isInitialBalanceTx(tx) {
         if (!tx || typeof tx !== 'object') return false;
         const rawType = String(tx.type || tx.loaiPhieu || '').trim().toUpperCase();
@@ -1318,33 +1299,44 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.printReportByMode = function(mode) {
-        window.switchDetailedReportMode(mode);
-
         if (mode === 'MONTHLY') {
-            document.body.classList.add('printing-monthly');
-            setTimeout(() => {
-                window.print();
+            window.switchDetailedReportMode('MONTHLY');
+            const previewArea = document.getElementById('detailed-report-preview-area');
+            const printHost = document.getElementById('monthly-print-container');
+
+            if (previewArea && printHost) {
+                printHost.innerHTML = previewArea.innerHTML;
+            }
+
+            document.body.classList.add('is-printing-monthly');
+
+            const cleanupPrint = () => {
+                document.body.classList.remove('is-printing-monthly');
+                if (printHost) printHost.innerHTML = '';
+                window.removeEventListener('afterprint', cleanupPrint);
+            };
+
+            window.addEventListener('afterprint', cleanupPrint);
+
+            requestAnimationFrame(() => {
                 setTimeout(() => {
-                    document.body.classList.remove('printing-monthly');
-                }, 400);
-            }, 150);
+                    window.print();
+                    setTimeout(cleanupPrint, 800);
+                }, 100);
+            });
             return;
         }
 
+        document.body.classList.remove('is-printing-monthly');
+        window.switchDetailedReportMode('DETAIL');
         setTimeout(() => {
             if (typeof window.printDetailedReport === 'function') {
                 window.printDetailedReport();
             } else {
                 window.print();
             }
-        }, 150);
+        }, 120);
     };
-
-    window.addEventListener('storage', () => {
-        if (document.getElementById('detail-report-mode')?.value === 'MONTHLY') {
-            window.renderSelectedDetailedReport();
-        }
-    });
 
     window.DetailedReportHelper = {
         isInitialBalanceTx,
