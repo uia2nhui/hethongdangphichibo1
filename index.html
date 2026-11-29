@@ -920,9 +920,28 @@ document.addEventListener('DOMContentLoaded', () => {
         if (src.secretary) target.secretary = String(src.secretary).trim();
         if (src.treasurer) target.treasurer = String(src.treasurer).trim();
         if (src.receiverReport) target.receiverReport = String(src.receiverReport).trim();
+
+        // Hỗ trợ thêm nếu nguồn lưu theo tên tiếng Việt
+        if (src.donViCapTren || src.upperUnit || src.tenDonViCapTren) {
+            target.upperOrg = String(src.donViCapTren || src.upperUnit || src.tenDonViCapTren).trim();
+        }
+        if (src.chiBo || src.branchName || src.tenChiBo) {
+            target.unitName = String(src.chiBo || src.branchName || src.tenChiBo).trim();
+        }
+        if (src.diaDanh) {
+            target.location = String(src.diaDanh).trim();
+        }
+        if (src.biThu) {
+            target.secretary = String(src.biThu).trim();
+        }
+        if (src.thuQuy) {
+            target.treasurer = String(src.thuQuy).trim();
+        }
+        if (src.donViNhan || src.receiver) {
+            target.receiverReport = String(src.donViNhan || src.receiver).trim();
+        }
     }
 
-    // Lấy cấu hình động theo thứ tự: DEFAULT_CONFIG -> biến cấu hình/localStorage -> giá trị đang nhập trên form
     function getReportSettings() {
         const cfg = { ...FALLBACK_CONFIG };
 
@@ -949,7 +968,8 @@ document.addEventListener('DOMContentLoaded', () => {
             'DEFAULT_CONFIG',
             'party_report_settings',
             'app_settings',
-            'settings'
+            'settings',
+            'caiDatThongTin'
         ];
         storageKeys.forEach(key => {
             try {
@@ -960,14 +980,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) {}
         });
 
-        // Nếu người dùng đang mở modal và sửa trên input, ưu tiên giá trị hiện tại của input
         const fieldInputs = [
-            { ids: ['cfg-upper-org', 'upperOrg', 'setting-upper-org'], key: 'upperOrg' },
-            { ids: ['cfg-unit-name', 'unitName', 'setting-unit-name'], key: 'unitName' },
-            { ids: ['cfg-location', 'location', 'setting-location'], key: 'location' },
-            { ids: ['cfg-secretary', 'secretary', 'setting-secretary'], key: 'secretary' },
-            { ids: ['cfg-treasurer', 'treasurer', 'setting-treasurer'], key: 'treasurer' },
-            { ids: ['cfg-receiver-report', 'receiverReport', 'setting-receiver-report'], key: 'receiverReport' }
+            { ids: ['cfg-upper-org', 'upperOrg', 'setting-upper-org', 'setting-don-vi-cap-tren'], key: 'upperOrg' },
+            { ids: ['cfg-unit-name', 'unitName', 'setting-unit-name', 'setting-chi-bo', 'setting-branch'], key: 'unitName' },
+            { ids: ['cfg-location', 'location', 'setting-location', 'setting-dia-danh'], key: 'location' },
+            { ids: ['cfg-secretary', 'secretary', 'setting-secretary', 'setting-bi-thu'], key: 'secretary' },
+            { ids: ['cfg-treasurer', 'treasurer', 'setting-treasurer', 'setting-thu-quy'], key: 'treasurer' },
+            { ids: ['cfg-receiver-report', 'receiverReport', 'setting-receiver-report', 'setting-don-vi-nhan'], key: 'receiverReport' }
         ];
 
         fieldInputs.forEach(({ ids, key }) => {
@@ -1320,6 +1339,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 150);
     };
+
+    window.addEventListener('storage', () => {
+        if (document.getElementById('detail-report-mode')?.value === 'MONTHLY') {
+            window.renderSelectedDetailedReport();
+        }
+    });
 
     window.DetailedReportHelper = {
         isInitialBalanceTx,
