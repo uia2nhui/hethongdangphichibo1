@@ -293,47 +293,90 @@
             </div>
         </div>
 
-        <!-- TAB 6: MONTHLY ARREARS -->
-        <div id="tab-monthly-arrears" class="tab-content hidden space-y-4">
-            <div class="bg-gradient-to-r from-party-red to-red-700 text-white p-4 rounded-xl shadow flex flex-wrap justify-between items-center gap-3">
+        <!-- TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO TỪNG THÁNG -->
+        <div id="tab-monthly-arrears" class="tab-content hidden space-y-5">
+            <div class="bg-gradient-to-r from-party-red to-red-700 text-white p-5 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
                 <div>
-                    <h2 class="text-base font-bold uppercase"><i class="fa-solid fa-file-excel mr-1.5 text-party-yellow"></i> Theo Dõi & Truy Thu Theo Tháng</h2>
-                    <p class="text-xs text-yellow-100">Đối chiếu từng tháng & nhắc nộp thiếu</p>
+                    <h2 class="text-lg font-bold uppercase flex items-center">
+                        <i class="fa-solid fa-file-excel mr-2 text-party-yellow"></i> Sổ Theo Dõi & Truy Thu Đảng Phí Theo Tháng (Mẫu S01/ĐP)
+                    </h2>
+                    <p class="text-xs text-yellow-100 mt-1">
+                        Hỗ trợ nhập tay / đồng bộ các tháng T7, T8, T9... không có Excel & nạp Excel (.xlsx) từ T10/2026 • Đối chiếu trực tiếp với DS Đảng viên từng tháng
+                    </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input type="month" id="arrears-select-month" value="2026-11" onchange="renderArrearsDashboard()" class="text-gray-900 font-bold text-xs px-2.5 py-1.5 rounded-lg border border-white">
-                    <label class="bg-white hover:bg-yellow-50 text-party-red font-bold text-xs px-3 py-1.5 rounded-lg shadow cursor-pointer flex items-center">
-                        <i class="fa-solid fa-upload mr-1"></i> Nạp Excel
+                    <label class="text-xs font-bold uppercase">Kỳ tháng:</label>
+                    <input type="month" id="arrears-select-month" value="2026-10" onchange="renderArrearsDashboard()" class="text-gray-900 font-bold text-sm px-3 py-1.5 rounded-lg border border-white focus:outline-none">
+                    <button type="button" onclick="syncArrearsFromMembersPeriod()" class="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg shadow transition flex items-center" title="Điền nhanh mức đóng & thực nộp từ DS Đảng viên sang kỳ đang chọn">
+                        <i class="fa-solid fa-arrows-rotate mr-1.5"></i> Đồng bộ từ DS ĐV
+                    </button>
+                    <button type="button" onclick="openManualArrearsMonthModal()" class="bg-amber-400 hover:bg-amber-300 text-gray-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg shadow transition flex items-center">
+                        <i class="fa-solid fa-keyboard mr-1.5"></i> Nhập Tay Kỳ Này
+                    </button>
+                    <label class="bg-white hover:bg-yellow-50 text-party-red font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow cursor-pointer flex items-center transition">
+                        <i class="fa-solid fa-upload mr-1.5"></i> Upload Excel (.xlsx)
                         <input type="file" id="arrears-file-upload" accept=".xlsx,.xls" hidden onchange="handleArrearsExcelUpload(event)">
                     </label>
-                    <button type="button" onclick="resetArrearsData()" class="bg-red-900 hover:bg-black text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">Reset T10</button>
+                    <button type="button" onclick="resetArrearsData()" class="bg-red-900/80 hover:bg-black text-white text-xs font-semibold px-3 py-2 rounded-lg transition" title="Khôi phục dữ liệu mẫu Tháng 10/2026">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Mẫu T10
+                    </button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-gray-700"><p class="text-[11px] text-gray-500 font-semibold uppercase">Đảng Viên</p><h4 class="text-lg font-bold text-gray-800 mt-0.5" id="arr-stat-count">0 Đ/c</h4></div>
-                <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-blue-500"><p class="text-[11px] text-gray-500 font-semibold uppercase">Phải Nộp</p><h4 class="text-lg font-bold text-blue-600 mt-0.5" id="arr-stat-required">0 đ</h4></div>
-                <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-emerald-500"><p class="text-[11px] text-gray-500 font-semibold uppercase">Đã Nộp</p><h4 class="text-lg font-bold text-emerald-600 mt-0.5" id="arr-stat-paid">0 đ</h4></div>
-                <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-red-500"><p class="text-[11px] text-gray-500 font-semibold uppercase">Còn Thiếu</p><h4 class="text-lg font-bold text-red-600 mt-0.5" id="arr-stat-debt">0 đ</h4></div>
+            <div id="arrears-upload-notice" class="hidden bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2.5 rounded-xl text-xs"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-gray-700">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Đảng Viên Trong Kỳ</p>
+                    <h4 class="text-xl font-bold text-gray-800 mt-1" id="arr-stat-count">0 Đ/c</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Tổng Phải Nộp (Tháng + Truy Thu)</p>
+                    <h4 class="text-xl font-bold text-blue-600 mt-1" id="arr-stat-required">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Thực Tế Đã Nộp</p>
+                    <h4 class="text-xl font-bold text-emerald-600 mt-1" id="arr-stat-paid">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Còn Thiếu / Chưa Truy Thu Đủ</p>
+                    <h4 class="text-xl font-bold text-red-600 mt-1" id="arr-stat-debt">0 đ</h4>
+                </div>
             </div>
 
-            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-2 items-center justify-between">
-                <div class="flex flex-wrap items-center gap-2">
-                    <input type="text" id="arrears-search" onkeyup="renderArrearsDashboard()" placeholder="Tìm họ tên..." class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs w-52">
-                    <select id="arrears-filter-status" onchange="renderArrearsDashboard()" class="border border-gray-300 rounded-lg px-2 py-1.5 text-xs">
-                        <option value="ALL">-- Tất cả --</option>
-                        <option value="NO">Còn thiếu</option>
-                        <option value="DU">Đã nộp đủ</option>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-3 items-center justify-between">
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="arrears-search" onkeyup="renderArrearsDashboard()" placeholder="Tìm họ tên đảng viên..." class="pl-9 pr-3 py-2 w-full border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                    </div>
+                    <select id="arrears-filter-status" onchange="renderArrearsDashboard()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        <option value="ALL">-- Tất cả đảng viên trong kỳ --</option>
+                        <option value="NO">⚠️ Chưa nộp đủ / Chưa truy thu đủ</option>
+                        <option value="DU">✅ Đã nộp đủ mức tháng & truy thu</option>
                     </select>
                 </div>
-                <div class="text-xs text-gray-600">Kỳ đã nạp: <span id="arrears-loaded-periods" class="font-bold text-party-red">Tháng 10/2026</span></div>
+                <div class="text-xs text-gray-600">
+                    Các kỳ có dữ liệu: <span id="arrears-loaded-periods" class="font-bold text-party-red">Tháng 10/2026</span>
+                </div>
             </div>
 
             <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs text-gray-700">
-                        <thead class="bg-gray-100 text-gray-800 uppercase font-bold border-b">
-                            <tr><th class="px-3 py-2.5 text-center">STT</th><th class="px-3 py-2.5">Họ và Tên</th><th class="px-3 py-2.5 text-right">Mức Tháng</th><th class="px-3 py-2.5 text-right">File / Hệ Thống</th><th class="px-3 py-2.5 text-right">Thực Tế</th><th class="px-3 py-2.5 text-right">Truy Thu</th><th class="px-3 py-2.5 text-right">Tổng Phải Nộp</th><th class="px-3 py-2.5 text-right">Còn Thiếu</th><th class="px-3 py-2.5">Nhắc Nhở</th></tr>
+                    <table class="w-full text-left text-xs sm:text-sm text-gray-700">
+                        <thead class="bg-gray-100 text-gray-800 uppercase text-xs font-bold border-b border-gray-200">
+                            <tr>
+                                <th class="px-2.5 py-3 text-center w-12">STT</th>
+                                <th class="px-3 py-3">Họ và Tên Đảng Viên</th>
+                                <th class="px-2.5 py-3 text-right">Mức Tháng</th>
+                                <th class="px-2.5 py-3 text-right">DS ĐV (Kỳ Này)</th>
+                                <th class="px-2.5 py-3 text-right">Truy Thu Trước</th>
+                                <th class="px-2.5 py-3 text-right">Tổng Phải Nộp</th>
+                                <th class="px-2.5 py-3 text-right">Đã Nộp (Nhập/Sửa)</th>
+                                <th class="px-2.5 py-3 text-right">Còn Thiếu</th>
+                                <th class="px-3 py-3">Đối Chiếu & Nhắc Nhở</th>
+                                <th class="px-2.5 py-3 text-center w-28">Chi Tiết</th>
+                            </tr>
                         </thead>
                         <tbody id="arrears-table-body" class="divide-y divide-gray-200 bg-white"></tbody>
                     </table>
@@ -343,6 +386,72 @@
     </main>
 
     <div id="print-section" class="font-report"></div>
+
+    <!-- MODAL NHẬP TAY DỮ LIỆU CẢ KỲ THÁNG (T7, T8, T9...) -->
+    <div id="modal-arrears-manual-month" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-gray-900 px-5 py-3.5 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base" id="manual-month-modal-title">Nhập Tay Dữ Liệu Kỳ Tháng</h3>
+                <button type="button" onclick="closeManualArrearsMonthModal()" class="text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-grow text-xs">
+                <p class="text-gray-600 mb-3">
+                    Dùng cho các tháng không có file Excel (ví dụ <b>Tháng 07, 08, 09/2026</b>) hoặc bổ sung truy thu. Cột <b>DS ĐV</b> lấy từ tab <i>2. DS Đảng viên</i> để đối chiếu thiếu/đủ.
+                </p>
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-100 font-bold text-gray-800 border-b">
+                            <tr>
+                                <th class="px-2.5 py-2 text-center">STT</th>
+                                <th class="px-3 py-2">Họ và Tên</th>
+                                <th class="px-2.5 py-2 text-right">Mức Quy Định</th>
+                                <th class="px-2.5 py-2 text-right">Đã Nộp Tháng</th>
+                                <th class="px-2.5 py-2 text-right">Đã Nộp Truy Thu</th>
+                                <th class="px-2.5 py-2 text-right">DS ĐV Thực Nộp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manual-month-rows" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-5 py-3 border-t flex justify-end gap-2 text-xs">
+                <button type="button" onclick="closeManualArrearsMonthModal()" class="px-4 py-1.5 border rounded-lg">Hủy</button>
+                <button type="button" onclick="saveManualArrearsMonth()" class="px-4 py-1.5 bg-party-red text-white font-bold rounded-lg">Lưu Kỳ Tháng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHI TIẾT ĐÓNG ĐẢNG PHÍ TỪNG THÁNG CỦA 1 ĐẢNG VIÊN -->
+    <div id="modal-arrears-detail" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-party-red px-6 py-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg" id="arr-modal-title"><i class="fa-solid fa-user-check mr-2"></i> Chi Tiết Nộp Đảng Phí Theo Tháng</h3>
+                <button type="button" onclick="closeArrearsDetailModal()" class="text-white hover:text-yellow-200 text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto flex-grow text-xs sm:text-sm">
+                <div id="arr-modal-summary"></div>
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-center border-collapse">
+                        <thead class="bg-gray-100 font-bold text-gray-800 border-b">
+                            <tr>
+                                <th class="px-2.5 py-2 border-r">Kỳ Tháng</th>
+                                <th class="px-2.5 py-2 border-r text-right">Mức Quy Định</th>
+                                <th class="px-2.5 py-2 border-r text-right">Đã Nộp Tháng</th>
+                                <th class="px-2.5 py-2 border-r text-right">Đã Nộp Truy Thu</th>
+                                <th class="px-2.5 py-2 border-r text-right">DS ĐV Thực Nộp</th>
+                                <th class="px-2.5 py-2 border-r text-right">Còn Thiếu Kỳ</th>
+                                <th class="px-2.5 py-2">Đối Chiếu & Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="arr-modal-rows" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-3 border-t flex justify-end">
+                <button type="button" onclick="closeArrearsDetailModal()" class="px-5 py-2 bg-gray-800 text-white font-semibold rounded-lg text-sm hover:bg-black">Đóng</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL ĐẢNG VIÊN (CÓ MỨC GIẢM 20%, 30%, 50%, 70%, 100% & LÝ DO) -->
     <div id="modal-member" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
@@ -531,6 +640,7 @@
     <script>
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxdWq4VKcswjirhneyX6G8A5hgiY1dUGMW3ol64X0OegTG8Qkt6i-FWKWw0joQtE3N_/exec";
         const PREFIX_MAP = { INCOME: 'PT', EXPENSE: 'PC', RECEIPT: 'BN', INITIAL: 'TD' };
+        const ARREARS_TRACK_MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
         const DEFAULT_CONFIG = {
             upperOrg: "ĐẢNG ỦY PHƯỜNG QUY NHƠN TÂY",
             unitName: "CHI BỘ 1",
@@ -539,7 +649,7 @@
             treasurer: "HUỲNH THỊ MỸ OANH",
             receiverReport: "Văn phòng Đảng ủy Phường Quy Nhơn Tây"
         };
-     const SAMPLE_MEMBERS = [
+        const SAMPLE_MEMBERS = [
             { id: 'm-1', name: 'Hồ Văn Bằng', gender: 'NAM', dob: '25/05/1963', hometown: 'Xã Tuy Phước Bắc, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '052063016792', joinDate: '8/12/1995', officialDate: '8/12/1996', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 3517000, reductionPct: 0, feeRequired: 18000, feePaid: 18000, paymentMethod: 'TIEN_MAT', role: 'Bí thư', note: '', monthlyPayments: { "2026-07": { feeRequired: 18000, feePaid: 18000, paymentMethod: 'TIEN_MAT' }, "2026-08": { feeRequired: 40000, feePaid: 40000, paymentMethod: 'TIEN_MAT' } } },
             { id: 'm-2', name: 'Nguyễn Đức Tuệ', gender: 'NAM', dob: '02/08/1965', hometown: 'Xã Quang Lịch, Tỉnh Hưng Yên', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '034065011950', joinDate: '1/9/2000', officialDate: '1/9/2001', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 16000000, reductionPct: 0, feeRequired: 80000, feePaid: 80000, paymentMethod: 'TIEN_MAT', role: '', note: '', monthlyPayments: { "2026-07": { feeRequired: 80000, feePaid: 80000, paymentMethod: 'TIEN_MAT' }, "2026-08": { feeRequired: 80000, feePaid: 80000, paymentMethod: 'TIEN_MAT' } } },
             { id: 'm-3', name: 'Lê Đức Vũ', gender: 'NAM', dob: '10/01/1982', hometown: 'Xã Ân Hảo, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '052082018895', joinDate: '7/9/2022', officialDate: '7/9/2023', group: 'BHXH', jobLabel: 'Hưởng lương', income: 4680000, reductionPct: 0, feeRequired: 47000, feePaid: 47000, paymentMethod: 'TIEN_MAT', role: '', note: '', monthlyPayments: { "2026-07": { feeRequired: 47000, feePaid: 47000, paymentMethod: 'TIEN_MAT' }, "2026-08": { feeRequired: 50000, feePaid: 50000, paymentMethod: 'TIEN_MAT' } } },
@@ -653,7 +763,6 @@
             {"stt":71,"hoTen":"Phan Thị Hoàng Hạnh","mucThang":12000,"daNopThangNay":12000,"daNopTruyThu":0,"tuNguyen":0},{"stt":72,"hoTen":"TRẦN NGỌC LANG","mucThang":4000,"daNopThangNay":4000,"daNopTruyThu":0,"tuNguyen":0},{"stt":73,"hoTen":"TÔ TẤN NGHĨA","mucThang":10000,"daNopThangNay":10000,"daNopTruyThu":0,"tuNguyen":0},{"stt":74,"hoTen":"TRẦN NGỌC TÔN","mucThang":65000,"daNopThangNay":65000,"daNopTruyThu":0,"tuNguyen":0},{"stt":75,"hoTen":"ĐẶNG TRUNG SINH","mucThang":12000,"daNopThangNay":12000,"daNopTruyThu":0,"tuNguyen":0}
         ];
 
-
         let config = JSON.parse(localStorage.getItem('party_fee_config') || 'null') || { ...DEFAULT_CONFIG };
         let transactions = JSON.parse(localStorage.getItem('party_fee_transactions') || '[]');
         let members = JSON.parse(localStorage.getItem('party_fee_members') || 'null') || JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
@@ -710,7 +819,7 @@
             return isNaN(d.getTime()) ? String(dateStr) : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
         }
         function extractYear(raw) {
-            const m = String(raw || '').match(/\b((?:19|20)\d{2})\b/);
+            const m = String(raw || '').match(/((?:19|20)\d{2})/);
             return m ? m[1] : '';
         }
         function showToast(message, type = 'success') {
@@ -1289,7 +1398,7 @@
         function getNextVoucherNumber(type, dateStr) {
             const prefix = PREFIX_MAP[type] || 'CT';
             const yr = extractYear(dateStr) || String(new Date().getFullYear());
-            const re = new RegExp(`^${prefix}(\\d+)$`);
+            const re = new RegExp(`^${prefix}(\d+)$`);
             let maxN = 0;
             transactions.forEach(t => {
                 if (extractYear(t.date) === yr && t.type === type) {
@@ -1488,7 +1597,7 @@
             if (mode === 'MONTHLY') {
                 const map = new Map();
                 list.forEach(t => {
-                    const m = String(t.date || '').match(/\b((?:19|20)\d{2})[-/](\d{1,2})/);
+                    const m = String(t.date || '').match(/((?:19|20)\d{2})[-/](\d{1,2})/);
                     const key = m ? `${m[1]}-${String(parseInt(m[2],10)).padStart(2,'0')}` : '0000-00';
                     const label = m ? `T${parseInt(m[2],10)}/${m[1]}` : (t.date || 'Khác');
                     if (!map.has(key)) map.set(key, { key, label, ton: 0, thu: 0, chi: 0 });
@@ -1514,50 +1623,165 @@
         }
         function printDetailedPreview() { renderSelectedDetailedReport(); document.getElementById('print-section').innerHTML = document.getElementById('detailed-report-preview-area').innerHTML; window.print(); }
 
-        // ================= TRUY THU THEO THÁNG =================
-        function getRequiredForPeriod(name, period) {
+        // ================= TRUY THU THEO THÁNG (NHẬP TAY + ĐỒNG BỘ DS ĐV + IMPORT EXCEL) =================
+        function ensureArrearsRow(period, name) {
+            if (!monthlyArrearsData[period]) monthlyArrearsData[period] = [];
             const key = normName(name);
-            const row = (monthlyArrearsData[period] || []).find(r => normName(r.hoTen) === key);
-            if (row && Number(row.mucThang) > 0) return Number(row.mucThang);
-            const m = members.find(x => normName(x.name) === key);
-            return m ? getMemberMonthRecord(m, period).feeRequired : 0;
+            let row = monthlyArrearsData[period].find(r => normName(r.hoTen) === key);
+            if (!row) {
+                const m = members.find(x => normName(x.name) === key);
+                const rec = m ? getMemberMonthRecord(m, period) : { feeRequired: 0, feePaid: 0 };
+                row = {
+                    stt: monthlyArrearsData[period].length + 1,
+                    hoTen: m ? m.name : name,
+                    mucThang: rec.feeRequired || 0,
+                    daNopThangNay: rec.feePaid || 0,
+                    daNopTruyThu: 0,
+                    tuNguyen: 0
+                };
+                monthlyArrearsData[period].push(row);
+            }
+            return row;
         }
-        function getActualPaidForPeriod(name, period) {
+
+        function getMemberDsPaidForPeriod(name, period) {
             const m = members.find(x => normName(x.name) === normName(name));
-            return m ? getMemberMonthRecord(m, period).feePaid : 0;
+            if (!m) return 0;
+            return Number(getMemberMonthRecord(m, period).feePaid) || 0;
         }
-        function getFileOrSystemAmountForPeriod(name, period) {
+
+        function getMemberDsRequiredForPeriod(name, period) {
+            const m = members.find(x => normName(x.name) === normName(name));
+            if (!m) return 0;
+            return Number(getMemberMonthRecord(m, period).feeRequired) || 0;
+        }
+
+        function getRequiredForPeriod(name, period) {
             const row = (monthlyArrearsData[period] || []).find(r => normName(r.hoTen) === normName(name));
-            return row ? ((Number(row.daNopThangNay)||0) + (Number(row.daNopTruyThu)||0) + (Number(row.tuNguyen)||0)) : getActualPaidForPeriod(name, period);
+            if (row && Number(row.mucThang) > 0) return Number(row.mucThang);
+            return getMemberDsRequiredForPeriod(name, period);
+        }
+
+        function getActualPaidForPeriod(name, period) {
+            const row = (monthlyArrearsData[period] || []).find(r => normName(r.hoTen) === normName(name));
+            const dsPaid = getMemberDsPaidForPeriod(name, period);
+            const hasArrearsRow = Boolean(row);
+            const rowPaid = row ? ((Number(row.daNopThangNay) || 0) + (Number(row.daNopTruyThu) || 0) + (Number(row.tuNguyen) || 0)) : 0;
+            if (hasArrearsRow && rowPaid > 0) return Math.max(rowPaid, dsPaid);
+            if (dsPaid > 0) return dsPaid;
+            return rowPaid;
+        }
+
+        function updateArrearsInlineField(period, name, field, val) {
+            const row = ensureArrearsRow(period, name);
+            const num = Math.max(0, parseFloat(val) || 0);
+            row[field] = num;
+
+            const m = members.find(x => normName(x.name) === normName(name));
+            if (m && field === 'daNopThangNay') {
+                const curRec = getMemberMonthRecord(m, period);
+                m.monthlyPayments = {
+                    ...(m.monthlyPayments || {}),
+                    [period]: { ...curRec, feePaid: num }
+                };
+                if (period === (document.getElementById('member-active-month')?.value || '2026-10')) {
+                    m.feePaid = num;
+                }
+            }
+
+            saveStateToStorage();
+            renderArrearsDashboard();
+            renderMembersTable();
+        }
+
+        function syncArrearsFromMembersPeriod() {
+            const period = document.getElementById('arrears-select-month')?.value || '2026-07';
+            if (!Array.isArray(members) || !members.length) {
+                showToast("Chưa có dữ liệu ở DS Đảng viên!", "error");
+                return;
+            }
+
+            const existingRows = monthlyArrearsData[period] || [];
+            const syncedRows = members.map((m, idx) => {
+                const rec = getMemberMonthRecord(m, period);
+                const oldRow = existingRows.find(r => normName(r.hoTen) === normName(m.name));
+                return {
+                    stt: idx + 1,
+                    hoTen: m.name,
+                    mucThang: Number(rec.feeRequired) || 0,
+                    daNopThangNay: Number(rec.feePaid) || 0,
+                    daNopTruyThu: oldRow ? (Number(oldRow.daNopTruyThu) || 0) : 0,
+                    tuNguyen: oldRow ? (Number(oldRow.tuNguyen) || 0) : 0
+                };
+            });
+
+            monthlyArrearsData[period] = syncedRows;
+            saveStateToStorage();
+            renderArrearsDashboard();
+
+            const notice = document.getElementById('arrears-upload-notice');
+            if (notice) {
+                notice.classList.remove('hidden');
+                notice.textContent = `Đã đồng bộ ${syncedRows.length} đảng viên từ DS Đảng viên sang ${formatPeriodVN(period)}. Bạn có thể sửa trực tiếp ô "Đã Nộp" hoặc bấm "Từng tháng" để điều chỉnh phần thiếu/truy thu.`;
+            }
+            showToast(`Đã đồng bộ DS Đảng viên sang ${formatPeriodVN(period)}!`);
         }
 
         function renderArrearsDashboard() {
-            const period = document.getElementById('arrears-select-month')?.value || '2026-11';
+            const period = document.getElementById('arrears-select-month')?.value || '2026-10';
             const search = (document.getElementById('arrears-search')?.value || '').toLowerCase().trim();
             const statusF = document.getElementById('arrears-filter-status')?.value || 'ALL';
-            document.getElementById('arrears-loaded-periods').textContent = Object.keys(monthlyArrearsData).sort().map(formatPeriodVN).join(", ") || "Chưa có";
 
-            const periods = Array.from(new Set(["2026-10", period, ...Object.keys(monthlyArrearsData)])).sort();
-            const prevPeriods = periods.filter(p => p < period);
+            const loadedKeys = Object.keys(monthlyArrearsData).filter(k => (monthlyArrearsData[k] || []).length > 0).sort();
+            document.getElementById('arrears-loaded-periods').textContent = loadedKeys.length
+                ? loadedKeys.map(formatPeriodVN).join(", ")
+                : "Chưa có (nhập tay hoặc nạp Excel)";
+
+            const allPeriods = Array.from(new Set([...ARREARS_TRACK_MONTHS, period, ...Object.keys(monthlyArrearsData)])).sort();
+            const prevPeriods = allPeriods.filter(p => p < period);
+
             const nameMap = new Map();
             members.forEach(m => { if (m.name) nameMap.set(normName(m.name), m.name); });
-            (monthlyArrearsData[period] || []).forEach(r => { if (r.hoTen) nameMap.set(normName(r.hoTen), r.hoTen); });
+            Object.values(monthlyArrearsData).forEach(arr => {
+                (arr || []).forEach(r => { if (r.hoTen) nameMap.set(normName(r.hoTen), r.hoTen); });
+            });
 
             let list = Array.from(nameMap.values()).map(name => {
-                let priorDebt = 0, unpaidMonths = [];
+                let priorDebt = 0;
+                const unpaidMonths = [];
+
                 prevPeriods.forEach(p => {
                     const req = getRequiredForPeriod(name, p);
-                    const best = Math.max(getActualPaidForPeriod(name, p), getFileOrSystemAmountForPeriod(name, p));
-                    if (req > 0 && best < req) { priorDebt += (req - best); unpaidMonths.push(`${formatPeriodVN(p)} (thiếu ${formatMoney(req-best)}đ)`); }
+                    const paid = getActualPaidForPeriod(name, p);
+                    if (req > 0 && paid < req) {
+                        const diff = req - paid;
+                        priorDebt += diff;
+                        unpaidMonths.push(`${formatPeriodVN(p)} thiếu ${formatMoney(diff)}đ`);
+                    }
                 });
+
                 const curReq = getRequiredForPeriod(name, period);
-                const curActual = getActualPaidForPeriod(name, period);
-                const curFile = getFileOrSystemAmountForPeriod(name, period);
+                const dsPaid = getMemberDsPaidForPeriod(name, period);
+                const curRow = (monthlyArrearsData[period] || []).find(r => normName(r.hoTen) === normName(name));
+                const curPaid = getActualPaidForPeriod(name, period);
                 const totalRequired = curReq + priorDebt;
-                const remainingDebt = Math.max(0, totalRequired - (curActual + priorDebt));
+                const remainingDebt = Math.max(0, totalRequired - curPaid);
+
+                const diffVsDs = curPaid - dsPaid;
+                let dsCompareText = '';
+                if (dsPaid === 0 && curReq > 0) dsCompareText = 'DS ĐV chưa ghi nộp';
+                else if (diffVsDs < 0) dsCompareText = `Thấp hơn DS ĐV ${formatMoney(Math.abs(diffVsDs))}đ`;
+                else if (diffVsDs > 0) dsCompareText = `Cao hơn DS ĐV ${formatMoney(diffVsDs)}đ`;
+                else dsCompareText = 'Khớp DS ĐV';
+
                 const isOk = remainingDebt === 0 && unpaidMonths.length === 0;
-                const reminder = isOk ? "Đã nộp đủ" : `Thiếu ${formatMoney(remainingDebt)}đ${unpaidMonths.length ? ` • ${unpaidMonths.join(', ')}` : ''}`;
-                return { name, curReq, curFile, curActual, priorDebt, totalRequired, remainingDebt, isOk, reminder };
+                const reminder = isOk
+                    ? `Đủ (${dsCompareText})`
+                    : `Thiếu ${formatMoney(remainingDebt)}đ • ${dsCompareText}${unpaidMonths.length ? ` • Nợ cũ: ${unpaidMonths.join(', ')}` : ''}`;
+
+                return {
+                    name, curReq, dsPaid, priorDebt, totalRequired, curPaid, remainingDebt, isOk, reminder, hasExcelOrRow: Boolean(curRow)
+                };
             });
 
             if (search) list = list.filter(x => x.name.toLowerCase().includes(search));
@@ -1565,7 +1789,7 @@
             if (statusF === 'DU') list = list.filter(x => x.isOk);
 
             let sReq = 0, sPaid = 0, sDebt = 0;
-            list.forEach(x => { sReq += x.totalRequired; sPaid += (x.curActual + x.priorDebt); sDebt += x.remainingDebt; });
+            list.forEach(x => { sReq += x.totalRequired; sPaid += x.curPaid; sDebt += x.remainingDebt; });
             document.getElementById('arr-stat-count').textContent = `${list.length} Đ/c`;
             document.getElementById('arr-stat-required').textContent = `${formatMoney(sReq)} đ`;
             document.getElementById('arr-stat-paid').textContent = `${formatMoney(sPaid)} đ`;
@@ -1573,34 +1797,172 @@
 
             document.getElementById('arrears-table-body').innerHTML = list.length ? list.map((x, i) => `
                 <tr class="${x.isOk ? 'hover:bg-gray-50' : 'bg-red-50/50'}">
-                    <td class="px-3 py-2 text-center">${i+1}</td><td class="px-3 py-2 font-semibold">${x.name}</td>
-                    <td class="px-3 py-2 text-right">${formatMoney(x.curReq)}</td><td class="px-3 py-2 text-right text-blue-700">${formatMoney(x.curFile)}</td>
-                    <td class="px-3 py-2 text-right text-emerald-700 font-bold">${formatMoney(x.curActual)}</td><td class="px-3 py-2 text-right text-amber-700">${formatMoney(x.priorDebt)}</td>
-                    <td class="px-3 py-2 text-right font-bold">${formatMoney(x.totalRequired)}</td>
-                    <td class="px-3 py-2 text-right font-bold ${x.remainingDebt>0?'text-red-600':'text-emerald-600'}">${formatMoney(x.remainingDebt)}</td>
-                    <td class="px-3 py-2 ${x.isOk?'text-emerald-700':'text-red-700 font-semibold'}">${x.reminder}</td>
-                </tr>`).join('') : `<tr><td colspan="9" class="text-center py-5 text-gray-400">Không có dữ liệu.</td></tr>`;
+                    <td class="px-2.5 py-2 text-center">${i + 1}</td>
+                    <td class="px-3 py-2 font-semibold text-gray-900">
+                        ${x.name}
+                        ${!x.hasExcelOrRow ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Nhập tay</span>' : ''}
+                    </td>
+                    <td class="px-2.5 py-2 text-right">
+                        <input type="number" min="0" step="1000" value="${x.curReq}" onchange="updateArrearsInlineField('${period}','${x.name.replace(/'/g,"\'")}','mucThang',this.value)" class="w-20 border rounded px-1.5 py-0.5 text-right font-semibold">
+                    </td>
+                    <td class="px-2.5 py-2 text-right font-semibold text-blue-700">${formatMoney(x.dsPaid)}</td>
+                    <td class="px-2.5 py-2 text-right text-amber-700 font-semibold">${formatMoney(x.priorDebt)}</td>
+                    <td class="px-2.5 py-2 text-right font-bold">${formatMoney(x.totalRequired)}</td>
+                    <td class="px-2.5 py-2 text-right">
+                        <input type="number" min="0" step="1000" value="${x.curPaid}" onchange="updateArrearsInlineField('${period}','${x.name.replace(/'/g,"\'")}','daNopThangNay',this.value)" class="w-24 border border-emerald-300 rounded px-1.5 py-0.5 text-right font-bold text-emerald-700 bg-emerald-50/40">
+                    </td>
+                    <td class="px-2.5 py-2 text-right font-bold ${x.remainingDebt > 0 ? 'text-red-600' : 'text-emerald-600'}">${formatMoney(x.remainingDebt)}</td>
+                    <td class="px-3 py-2 text-xs ${x.isOk ? 'text-emerald-700' : 'text-red-700 font-semibold'}">${x.reminder}</td>
+                    <td class="px-2.5 py-2 text-center">
+                        <button type="button" onclick="openArrearsDetailModal('${x.name.replace(/'/g,"\'")}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2.5 py-1 rounded">
+                            Từng tháng
+                        </button>
+                    </td>
+                </tr>`).join('') : `<tr><td colspan="10" class="text-center py-6 text-gray-400">Không có dữ liệu.</td></tr>`;
         }
+
+        function openManualArrearsMonthModal() {
+            const period = document.getElementById('arrears-select-month')?.value || '2026-10';
+            document.getElementById('manual-month-modal-title').textContent = `Nhập Tay Dữ Liệu ${formatPeriodVN(period)}`;
+            document.getElementById('manual-month-rows').innerHTML = members.map((m, idx) => {
+                const row = (monthlyArrearsData[period] || []).find(r => normName(r.hoTen) === normName(m.name));
+                const dsRec = getMemberMonthRecord(m, period);
+                const mucThang = row ? (Number(row.mucThang) || 0) : (dsRec.feeRequired || 0);
+                const daNopThang = row ? (Number(row.daNopThangNay) || 0) : (dsRec.feePaid || 0);
+                const daNopTruyThu = row ? (Number(row.daNopTruyThu) || 0) : 0;
+
+                return `<tr data-name="${m.name.replace(/"/g, '&quot;')}">
+                    <td class="px-2.5 py-2 text-center text-gray-500">${idx + 1}</td>
+                    <td class="px-3 py-2 font-semibold">${m.name}</td>
+                    <td class="px-2.5 py-2 text-right"><input type="number" min="0" step="1000" value="${mucThang}" class="man-muc w-24 border rounded px-1.5 py-1 text-right"></td>
+                    <td class="px-2.5 py-2 text-right"><input type="number" min="0" step="1000" value="${daNopThang}" class="man-nop w-24 border rounded px-1.5 py-1 text-right font-bold text-emerald-700"></td>
+                    <td class="px-2.5 py-2 text-right"><input type="number" min="0" step="1000" value="${daNopTruyThu}" class="man-truythu w-24 border rounded px-1.5 py-1 text-right text-amber-700"></td>
+                    <td class="px-2.5 py-2 text-right font-semibold text-blue-700">${formatMoney(dsRec.feePaid)} đ</td>
+                </tr>`;
+            }).join('');
+            document.getElementById('modal-arrears-manual-month').classList.remove('hidden');
+        }
+
+        function closeManualArrearsMonthModal() { document.getElementById('modal-arrears-manual-month').classList.add('hidden'); }
+
+        function saveManualArrearsMonth() {
+            const period = document.getElementById('arrears-select-month')?.value || '2026-10';
+            const trList = Array.from(document.querySelectorAll('#manual-month-rows tr'));
+            const parsed = trList.map((tr, idx) => {
+                const hoTen = tr.getAttribute('data-name') || '';
+                const mucThang = parseFloat(tr.querySelector('.man-muc')?.value) || 0;
+                const daNopThangNay = parseFloat(tr.querySelector('.man-nop')?.value) || 0;
+                const daNopTruyThu = parseFloat(tr.querySelector('.man-truythu')?.value) || 0;
+
+                const m = members.find(x => normName(x.name) === normName(hoTen));
+                if (m) {
+                    const curRec = getMemberMonthRecord(m, period);
+                    m.monthlyPayments = { ...(m.monthlyPayments || {}), [period]: { ...curRec, feeRequired: mucThang, feePaid: daNopThangNay } };
+                    if (period === (document.getElementById('member-active-month')?.value || '2026-10')) {
+                        m.feeRequired = mucThang; m.feePaid = daNopThangNay;
+                    }
+                }
+                return { stt: idx + 1, hoTen, mucThang, daNopThangNay, daNopTruyThu, tuNguyen: 0 };
+            });
+
+            monthlyArrearsData[period] = parsed;
+            saveStateToStorage();
+            closeManualArrearsMonthModal();
+            renderArrearsDashboard();
+            renderMembersTable();
+            showToast(`Đã lưu dữ liệu ${formatPeriodVN(period)}!`);
+        }
+
+        function openArrearsDetailModal(name) {
+            const selectedPeriod = document.getElementById('arrears-select-month')?.value || '2026-10';
+            const periods = Array.from(new Set([...ARREARS_TRACK_MONTHS, selectedPeriod, ...Object.keys(monthlyArrearsData)])).sort();
+
+            let totalReq = 0, totalPaid = 0, totalDebt = 0;
+            const rowsHtml = periods.map(p => {
+                const row = (monthlyArrearsData[p] || []).find(r => normName(r.hoTen) === normName(name));
+                const dsPaid = getMemberDsPaidForPeriod(name, p);
+                const req = getRequiredForPeriod(name, p);
+                const nopThang = row ? (Number(row.daNopThangNay) || 0) : dsPaid;
+                const nopTruyThu = row ? (Number(row.daNopTruyThu) || 0) : 0;
+                const paid = Math.max(nopThang + nopTruyThu, dsPaid);
+                const thieu = Math.max(0, req - paid);
+
+                totalReq += req; totalPaid += paid; totalDebt += thieu;
+
+                let statusBadge = '<span class="text-gray-400 italic">Chưa có mức</span>';
+                if (req > 0 && thieu === 0) statusBadge = '<span class="text-emerald-700 font-bold">Đủ</span>';
+                else if (thieu > 0) statusBadge = `<span class="text-red-600 font-bold">Thiếu ${formatMoney(thieu)}đ</span>`;
+
+                return `<tr>
+                    <td class="px-2.5 py-2 border-r font-semibold">${formatPeriodVN(p)}</td>
+                    <td class="px-2.5 py-2 border-r text-right"><input type="number" min="0" step="1000" value="${req}" onchange="updateArrearsInlineField('${p}','${name.replace(/'/g,"\'")}','mucThang',this.value); openArrearsDetailModal('${name.replace(/'/g,"\'")}');" class="w-20 border rounded px-1 py-0.5 text-right"></td>
+                    <td class="px-2.5 py-2 border-r text-right"><input type="number" min="0" step="1000" value="${nopThang}" onchange="updateArrearsInlineField('${p}','${name.replace(/'/g,"\'")}','daNopThangNay',this.value); openArrearsDetailModal('${name.replace(/'/g,"\'")}');" class="w-20 border rounded px-1 py-0.5 text-right font-bold text-emerald-700"></td>
+                    <td class="px-2.5 py-2 border-r text-right"><input type="number" min="0" step="1000" value="${nopTruyThu}" onchange="updateArrearsInlineField('${p}','${name.replace(/'/g,"\'")}','daNopTruyThu',this.value); openArrearsDetailModal('${name.replace(/'/g,"\'")}');" class="w-20 border rounded px-1 py-0.5 text-right text-amber-700"></td>
+                    <td class="px-2.5 py-2 border-r text-right font-semibold text-blue-700">${formatMoney(dsPaid)} đ</td>
+                    <td class="px-2.5 py-2 border-r text-right font-bold ${thieu > 0 ? 'text-red-600' : 'text-emerald-700'}">${formatMoney(thieu)} đ</td>
+                    <td class="px-2.5 py-2">${statusBadge}</td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('arr-modal-title').innerHTML = `<i class="fa-solid fa-user-check mr-2"></i> ${name}`;
+            document.getElementById('arr-modal-summary').innerHTML = `
+                <div class="grid grid-cols-3 gap-3 bg-gray-50 p-3 rounded-lg border text-center">
+                    <div><div class="text-xs text-gray-500">Tổng Phải Nộp</div><div class="font-bold text-blue-700">${formatMoney(totalReq)} đ</div></div>
+                    <div><div class="text-xs text-gray-500">Tổng Đã Nộp</div><div class="font-bold text-emerald-700">${formatMoney(totalPaid)} đ</div></div>
+                    <div><div class="text-xs text-gray-500">Tổng Còn Thiếu</div><div class="font-bold ${totalDebt > 0 ? 'text-red-600' : 'text-emerald-700'}">${formatMoney(totalDebt)} đ</div></div>
+                </div>`;
+            document.getElementById('arr-modal-rows').innerHTML = rowsHtml;
+            document.getElementById('modal-arrears-detail').classList.remove('hidden');
+        }
+
+        function closeArrearsDetailModal() { document.getElementById('modal-arrears-detail').classList.add('hidden'); }
 
         function handleArrearsExcelUpload(ev) {
             const file = ev.target.files[0]; if (!file) return;
-            const period = document.getElementById('arrears-select-month')?.value || '2026-11';
+            const period = document.getElementById('arrears-select-month')?.value || '2026-10';
             const reader = new FileReader();
             reader.onload = e => {
                 const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
                 const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
                 const parsed = [];
+                let matchedDs = 0, diffCount = 0;
+
                 rows.forEach((r, idx) => {
                     const keys = Object.keys(r);
                     const nameKey = keys.find(k => /tên|name/i.test(k)) || keys[1] || keys[0];
                     const hoTen = String(r[nameKey] || '').trim();
                     if (!hoTen || /^(tổng|stt|họ và tên)$/i.test(hoTen)) return;
-                    const numByKey = pat => { const k = keys.find(key => pat.test(key)); return k ? (parseFloat(String(r[k]).replace(/[^\d.-]/g, '')) || 0) : 0; };
+                    const numByKey = pat => {
+                        const k = keys.find(key => pat.test(key));
+                        return k ? (parseFloat(String(r[k]).replace(/[^\d.-]/g, '')) || 0) : 0;
+                    };
                     const mucThang = numByKey(/mức|phải nộp|quy định/i);
                     const daNopThangNay = numByKey(/thực nộp|đã nộp|nộp tháng/i) || mucThang;
-                    parsed.push({ stt: idx + 1, hoTen, mucThang, daNopThangNay, daNopTruyThu: numByKey(/truy thu/i), tuNguyen: numByKey(/tự nguyện/i) });
+                    const daNopTruyThu = numByKey(/truy thu/i);
+                    const tuNguyen = numByKey(/tự nguyện/i);
+
+                    const m = members.find(x => normName(x.name) === normName(hoTen));
+                    if (m) {
+                        matchedDs++;
+                        const dsPaid = getMemberDsPaidForPeriod(hoTen, period);
+                        const excelPaid = daNopThangNay + daNopTruyThu + tuNguyen;
+                        if (Math.abs(dsPaid - excelPaid) > 0) diffCount++;
+                    }
+
+                    parsed.push({ stt: idx + 1, hoTen, mucThang, daNopThangNay, daNopTruyThu, tuNguyen });
                 });
-                if (parsed.length) { monthlyArrearsData[period] = parsed; saveStateToStorage(); renderArrearsDashboard(); showToast(`Đã nạp Excel ${formatPeriodVN(period)}!`); }
+
+                if (parsed.length) {
+                    monthlyArrearsData[period] = parsed;
+                    saveStateToStorage();
+                    renderArrearsDashboard();
+                    const notice = document.getElementById('arrears-upload-notice');
+                    if (notice) {
+                        notice.classList.remove('hidden');
+                        notice.textContent = `Đã nạp ${parsed.length} dòng cho ${formatPeriodVN(period)} • Khớp ${matchedDs} đảng viên với DS Đảng viên • Có ${diffCount} trường hợp chênh lệch giữa Excel và DS Đảng viên.`;
+                    }
+                    showToast(`Đã nạp Excel ${formatPeriodVN(period)}!`);
+                }
                 ev.target.value = '';
             };
             reader.readAsArrayBuffer(file);
@@ -1642,7 +2004,8 @@
         }
 
         function downloadSelfHtmlFile() {
-            const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const html = "<!DOCTYPE html>
+" + document.documentElement.outerHTML;
             const blob = new Blob([html], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
