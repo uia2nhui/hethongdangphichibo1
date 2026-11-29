@@ -381,7 +381,6 @@
 <!-- SCRIPT TỰ ĐỘNG TÍNH SỐ PHIẾU & CẢNH BÁO TRÙNG LẶP -->
 <script>
 const VoucherHelper = (() => {
-    // Đặt true nếu muốn tự thêm tiền tố PT/PC/BN/TD; đặt false để đánh số tiếp nối theo Sheet (VD: 34 -> 35)
     const USE_PREFIX = true;
 
     const PREFIX_MAP = {
@@ -398,6 +397,42 @@ const VoucherHelper = (() => {
         if (s === 'receipt' || s.includes('biên nhận')) return 'RECEIPT';
         if (s === 'initial' || s.includes('tồn')) return 'INITIAL';
         return String(rawType || '').trim().toUpperCase();
+    }
+
+    function extractVoucherNo(item) {
+        if (!item || typeof item !== 'object') return '';
+        return String(
+            item.voucherNo ??
+            item.voucherNumber ??
+            item.soCT ??
+            item.so_ct ??
+            item.voucher ??
+            item['Số Chứng Từ'] ??
+            ''
+        ).trim();
+    }
+
+    function extractType(item) {
+        if (!item || typeof item !== 'object') return '';
+        return normalizeType(
+            item.type ??
+            item.loaiPhieu ??
+            item.loai_phieu ??
+            item['Loại Phiếu'] ??
+            ''
+        );
+    }
+
+    function extractReason(item) {
+        if (!item || typeof item !== 'object') return '';
+        return String(
+            item.reason ??
+            item.content ??
+            item.noiDung ??
+            item.noi_dung ??
+            item['Nội Dung Chi Tiết'] ??
+            ''
+        ).trim();
     }
 
     function getFields() {
@@ -431,18 +466,28 @@ const VoucherHelper = (() => {
         let maxNum = 0;
 
         list.forEach(item => {
-            const itemType = normalizeType(item.type || item.loaiPhieu);
-            const rawNo = String(item.voucherNo || item.voucherNumber || item.soCT || '').trim();
+            const itemType = extractType(item);
+            const rawNo = extractVoucherNo(item).toUpperCase();
             if (!rawNo) return;
 
-            const matchesType = !USE_PREFIX || itemType === targetType;
-            if (!matchesType) return;
-
-            const match = rawNo.toUpperCase().match(/(\d+)$/);
-            if (match) {
-                const num = parseInt(match[1], 10);
-                if (!isNaN(num) && num > maxNum) {
-                    maxNum = num;
+            if (USE_PREFIX) {
+                // Chỉ tính các phiếu cùng loại và có tiền tố đúng (VD: PT001..PT004)
+                if (itemType === targetType && rawNo.startsWith(prefix)) {
+                    const match = rawNo.slice(prefix.length).match(/(\d+)$/);
+                    if (match) {
+                        const num = parseInt(match[1], 10);
+                        if (!isNaN(num) && num > maxNum) {
+                            maxNum = num;
+                        }
+                    }
+                }
+            } else {
+                const match = rawNo.match(/(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (!isNaN(num) && num > maxNum) {
+                        maxNum = num;
+                    }
                 }
             }
         });
@@ -458,14 +503,12 @@ const VoucherHelper = (() => {
 
         const dupVoucher = cleanVoucher ? list.find(t => {
             if (editingId && String(t.id) === String(editingId)) return false;
-            const v = String(t.voucherNo || t.voucherNumber || t.soCT || '').trim().toLowerCase();
-            return v === cleanVoucher;
+            return extractVoucherNo(t).toLowerCase() === cleanVoucher;
         }) : null;
 
         const dupContent = cleanReason.length > 3 ? list.find(t => {
             if (editingId && String(t.id) === String(editingId)) return false;
-            const c = String(t.reason || t.content || t.noiDung || '').trim().toLowerCase();
-            return c === cleanReason;
+            return extractReason(t).toLowerCase() === cleanReason;
         }) : null;
 
         return {
@@ -494,7 +537,7 @@ const VoucherHelper = (() => {
         }
         if (res.isContentDup) {
             const d = res.contentItem.date ? formatDateVN(res.contentItem.date) : '';
-            const vNo = res.contentItem.voucherNo || res.contentItem.voucherNumber || '-';
+            const vNo = extractVoucherNo(res.contentItem) || '-';
             msgs.push(`<strong>Trùng Nội Dung:</strong> Nội dung giống hệt phiếu <b>${vNo}</b>${d ? ` (${d})` : ''}.`);
         }
 
@@ -531,7 +574,7 @@ const VoucherHelper = (() => {
 
         if (res.isContentDup) {
             const d = res.contentItem.date ? formatDateVN(res.contentItem.date) : '';
-            const vNo = res.contentItem.voucherNo || res.contentItem.voucherNumber || '-';
+            const vNo = extractVoucherNo(res.contentItem) || '-';
             const proceed = confirm(
                 `CẢNH BÁO TRÙNG NỘI DUNG:\n` +
                 `Nội dung "${reasonVal}" đã có ở phiếu ${vNo}${d ? ` (Ngày ${d})` : ''}.\n\n` +
