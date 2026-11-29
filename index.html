@@ -47,25 +47,25 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-sm shadow-md transition flex items-center border border-blue-400">
+                    <button type="button" onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-sm shadow-md transition flex items-center border border-blue-400">
                         <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i> NẠP DATA TỪ GOOGLE SHEET
                     </button>
-                    <button onclick="downloadSelfHtmlFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg text-sm shadow-md transition flex items-center border border-emerald-400">
+                    <button type="button" onclick="downloadSelfHtmlFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg text-sm shadow-md transition flex items-center border border-emerald-400">
                         <i class="fa-solid fa-download mr-1.5"></i> TẢI WEBAPP (.HTML)
                     </button>
-                    <button onclick="openSettingsModal()" class="px-3 py-2 rounded-lg text-sm font-medium bg-red-900 hover:bg-black transition">
+                    <button type="button" onclick="openSettingsModal()" class="px-3 py-2 rounded-lg text-sm font-medium bg-red-900 hover:bg-black transition">
                         <i class="fa-solid fa-gear mr-1"></i> Cài Đặt
                     </button>
                 </div>
             </div>
 
             <div class="flex space-x-1 border-t border-red-700 pt-2 overflow-x-auto">
-                <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition bg-white text-party-red whitespace-nowrap" id="btn-tab-dashboard"><i class="fa-solid fa-chart-line mr-1.5"></i> 1. Tổng Quan & Nhập Liệu</button>
-                <button onclick="switchTab('members')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-members"><i class="fa-solid fa-users mr-1.5"></i> 2. DS Đảng Viên Nộp ĐP</button>
-                <button onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-transactions"><i class="fa-solid fa-list-check mr-1.5"></i> 3. Danh Sách Phiếu</button>
-                <button onclick="switchTab('reports-standard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-reports-standard"><i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> 4. Báo Cáo Mẫu</button>
-                <button onclick="switchTab('reports-detail')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-reports-detail"><i class="fa-solid fa-file-lines mr-1.5"></i> 5. Báo Cáo Thu-Chi-Tồn</button>
-                <button onclick="switchTab('monthly-arrears')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-monthly-arrears"><i class="fa-solid fa-calendar-check mr-1.5 text-party-yellow"></i> 6. Truy Thu Theo Tháng</button>
+                <button type="button" onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition bg-white text-party-red whitespace-nowrap" id="btn-tab-dashboard"><i class="fa-solid fa-chart-line mr-1.5"></i> 1. Tổng Quan & Nhập Liệu</button>
+                <button type="button" onclick="switchTab('members')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-members"><i class="fa-solid fa-users mr-1.5"></i> 2. DS Đảng Viên Nộp ĐP</button>
+                <button type="button" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-transactions"><i class="fa-solid fa-list-check mr-1.5"></i> 3. Danh Sách Phiếu</button>
+                <button type="button" onclick="switchTab('reports-standard')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-reports-standard"><i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> 4. Báo Cáo Mẫu</button>
+                <button type="button" onclick="switchTab('reports-detail')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-reports-detail"><i class="fa-solid fa-file-lines mr-1.5"></i> 5. Báo Cáo Thu-Chi-Tồn</button>
+                <button type="button" onclick="switchTab('monthly-arrears')" class="tab-btn px-4 py-2 rounded-t-lg text-sm font-semibold hover:bg-red-800 transition text-white whitespace-nowrap" id="btn-tab-monthly-arrears"><i class="fa-solid fa-calendar-check mr-1.5 text-party-yellow"></i> 6. Truy Thu Theo Tháng</button>
             </div>
         </div>
     </header>
@@ -98,17 +98,17 @@
                     <span class="text-xs text-gray-500">Tự quy đổi tiền ra chữ & đồng bộ Google Sheet</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <button onclick="openTransactionModalWithAutoNumber('INCOME')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-plus-circle mr-2 text-lg"></i> Tạo Phiếu Thu</button>
-                    <button onclick="openTransactionModalWithAutoNumber('EXPENSE')" class="bg-red-600 hover:bg-red-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-minus-circle mr-2 text-lg"></i> Tạo Phiếu Chi</button>
-                    <button onclick="openTransactionModalWithAutoNumber('RECEIPT')" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-receipt mr-2 text-lg"></i> Tạo Biên Nhận</button>
-                    <button onclick="openTransactionModalWithAutoNumber('INITIAL')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-box-archive mr-2 text-lg"></i> Nhập Tồn Đầu</button>
+                    <button type="button" onclick="openTransactionModalWithAutoNumber('INCOME')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-plus-circle mr-2 text-lg"></i> Tạo Phiếu Thu</button>
+                    <button type="button" onclick="openTransactionModalWithAutoNumber('EXPENSE')" class="bg-red-600 hover:bg-red-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-minus-circle mr-2 text-lg"></i> Tạo Phiếu Chi</button>
+                    <button type="button" onclick="openTransactionModalWithAutoNumber('RECEIPT')" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-receipt mr-2 text-lg"></i> Tạo Biên Nhận</button>
+                    <button type="button" onclick="openTransactionModalWithAutoNumber('INITIAL')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold p-3 rounded-lg text-sm transition shadow flex items-center justify-center"><i class="fa-solid fa-box-archive mr-2 text-lg"></i> Nhập Tồn Đầu</button>
                 </div>
             </div>
 
             <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
                 <div class="p-5 border-b border-gray-100 flex justify-between items-center">
                     <h2 class="font-bold text-gray-800 text-base"><i class="fa-solid fa-clock-rotate-left mr-2 text-party-red"></i> Giao Dịch Gần Đây</h2>
-                    <button onclick="switchTab('transactions')" class="text-sm font-medium text-party-red hover:underline">Xem tất cả <i class="fa-solid fa-angle-right ml-1"></i></button>
+                    <button type="button" onclick="switchTab('transactions')" class="text-sm font-medium text-party-red hover:underline">Xem tất cả <i class="fa-solid fa-angle-right ml-1"></i></button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
@@ -124,32 +124,102 @@
         <!-- TAB 2: MEMBERS -->
         <div id="tab-members" class="tab-content hidden space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-party-red"><p class="text-xs text-gray-500 font-semibold uppercase">Tổng Đảng Viên</p><h4 class="text-xl font-bold text-gray-800 mt-1" id="mem-stat-total">0 Đ/c</h4></div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500"><p class="text-xs text-gray-500 font-semibold uppercase">Phải Thu / Tháng</p><h4 class="text-xl font-bold text-emerald-600 mt-1" id="mem-stat-required">0 đ</h4></div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500"><p class="text-xs text-gray-500 font-semibold uppercase">Thực Nộp Tháng</p><h4 class="text-xl font-bold text-amber-600 mt-1" id="mem-stat-paid">0 đ</h4></div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500"><p class="text-xs text-gray-500 font-semibold uppercase">Chuyển Khoản</p><h4 class="text-xl font-bold text-blue-600 mt-1" id="mem-stat-transfer">0 đ</h4></div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500"><p class="text-xs text-gray-500 font-semibold uppercase">Tiền Mặt</p><h4 class="text-xl font-bold text-purple-600 mt-1" id="mem-stat-cash">0 đ</h4></div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-party-red">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Tổng Đảng Viên</p>
+                    <h4 class="text-xl font-bold text-gray-800 mt-1" id="mem-stat-total">0 Đ/c</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Tổng Phải Thu / Tháng</p>
+                    <h4 class="text-xl font-bold text-emerald-600 mt-1" id="mem-stat-required">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Thực Nộp Tháng Đang Chọn</p>
+                    <h4 class="text-xl font-bold text-amber-600 mt-1" id="mem-stat-paid">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Nộp Chuyển Khoản</p>
+                    <h4 class="text-xl font-bold text-blue-600 mt-1" id="mem-stat-transfer">0 đ</h4>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Nộp Tiền Mặt</p>
+                    <h4 class="text-xl font-bold text-purple-600 mt-1" id="mem-stat-cash">0 đ</h4>
+                </div>
             </div>
 
             <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-3 items-center justify-between">
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                     <div class="flex items-center space-x-1.5 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg">
-                        <label for="member-active-month" class="text-xs font-bold text-party-red uppercase">Kỳ tháng:</label>
+                        <label for="member-active-month" class="text-xs font-bold text-party-red uppercase whitespace-nowrap">Kỳ tháng:</label>
                         <input type="month" id="member-active-month" value="2026-10" onchange="renderMembersTable()" class="bg-transparent text-sm font-bold text-gray-900 focus:outline-none">
                     </div>
-                    <input type="text" id="member-search" onkeyup="renderMembersTable()" placeholder="Tìm tên, thẻ, quê quán..." class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-56">
-                    <select id="member-filter-group" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    <div class="relative w-full sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="member-search" onkeyup="renderMembersTable()" placeholder="Tìm tên, SĐT, địa chỉ, thẻ..." class="pl-9 pr-3 py-2 w-full border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                    </div>
+                    <select id="member-filter-group" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
                         <option value="ALL">-- Tất cả đối tượng --</option>
-                        <option value="BHXH">Hưởng lương BHXH</option>
-                        <option value="RETIRED">Hưu trí</option>
-                        <option value="WORKING_AGE_NO_BHXH">Chưa nghỉ hưu, ko BHXH</option>
-                        <option value="EXEMPT">Miễn đóng</option>
+                        <option value="BHXH">1. Hưởng lương đóng BHXH (1%)</option>
+                        <option value="RETIRED">2. Hưởng lương hưu (0,5%)</option>
+                        <option value="WORKING_AGE_NO_BHXH">3. Chưa nghỉ hưu, ko BHXH (0,3% LTV)</option>
+                        <option value="RETIREMENT_AGE_NO_PENSION">4. Đủ tuổi hưu, ko lương hưu (0,2% LTV)</option>
+                        <option value="STUDENT">5. Học sinh, sinh viên (5.000đ)</option>
+                        <option value="REDUCED">6. Được giảm mức đóng</option>
+                        <option value="EXEMPT">7. Miễn đóng đảng phí</option>
+                    </select>
+                    <select id="member-filter-payment" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        <option value="ALL">-- Hình thức nộp --</option>
+                        <option value="TIEN_MAT">Tiền mặt</option>
+                        <option value="CHUYEN_KHOAN">Chuyển khoản</option>
+                        <option value="CHUA_NOP">Chưa nộp / Miễn</option>
                     </select>
                 </div>
+
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="createBatchIncomeFromMembers()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg"><i class="fa-solid fa-file-import mr-1.5"></i> Lập Phiếu Thu</button>
-                    <button onclick="printMembersList()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg"><i class="fa-solid fa-print mr-1.5"></i> In Danh Sách</button>
-                    <button onclick="openMemberModal()" class="bg-party-red hover:bg-red-800 text-white text-sm font-bold px-4 py-2 rounded-lg"><i class="fa-solid fa-user-plus mr-1.5"></i> Thêm ĐV</button>
+                    <button type="button" onclick="openFeeRatesModal()" class="bg-gray-800 hover:bg-black text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center">
+                        <i class="fa-solid fa-sliders mr-1.5 text-yellow-400"></i> Sửa Mức Đóng / LTV
+                    </button>
+                    <button type="button" onclick="createBatchIncomeFromMembers()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center">
+                        <i class="fa-solid fa-file-import mr-1.5"></i> Lập Phiếu Thu Tháng
+                    </button>
+                    <button type="button" onclick="printMembersList()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center">
+                        <i class="fa-solid fa-print mr-1.5"></i> In Danh Sách
+                    </button>
+                    <button type="button" onclick="openMemberModal()" class="bg-party-red hover:bg-red-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow flex items-center">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Thêm Đảng Viên
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chi tiết đảng viên -->
+            <div id="member-detail-panel" class="hidden bg-white rounded-xl shadow-md border-2 border-party-red p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-party-red tracking-wider"><i class="fa-solid fa-id-card mr-1"></i> Hồ Sơ Chi Tiết Đảng Viên</span>
+                        <h3 id="detail-panel-member-name" class="text-lg font-bold text-gray-900 mt-0.5"></h3>
+                        <p id="detail-panel-member-meta" class="text-xs text-gray-600 mt-0.5"></p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button type="button" onclick="editMemberFromDetailPanel()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i> Chỉnh sửa hồ sơ
+                        </button>
+                        <button type="button" onclick="closeMemberDetailPanel()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-eye-slash mr-1"></i> Ẩn chi tiết
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50/60">
+                        <h4 class="text-xs font-bold uppercase text-gray-800 mb-2.5 flex items-center">
+                            <i class="fa-solid fa-calendar-days mr-1.5 text-emerald-600"></i> Lịch Sử Đóng Đảng Phí Theo Tháng (Chỉnh sửa trực tiếp)
+                        </h4>
+                        <div id="detail-panel-monthly-history" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+                    <div class="border border-red-200 rounded-lg p-3.5 bg-red-50/40">
+                        <h4 class="text-xs font-bold uppercase text-red-800 mb-2.5 flex items-center">
+                            <i class="fa-solid fa-hand-holding-heart mr-1.5 text-party-red"></i> Phiếu Chi Có Tên Đảng Viên (Thăm Đau / Gia Đình Có Người Mất...)
+                        </h4>
+                        <div id="detail-panel-expense-vouchers" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
                 </div>
             </div>
 
@@ -158,9 +228,30 @@
                     <table class="w-full member-table text-left border-collapse">
                         <thead class="bg-gray-100 text-gray-800 font-bold text-center">
                             <tr>
-                                <th rowspan="2">STT</th><th rowspan="2">Họ và Tên</th><th colspan="2">Ngày sinh</th><th rowspan="2">Quê quán</th><th rowspan="2">SĐT</th><th rowspan="2">Địa chỉ</th><th rowspan="2">Số thẻ ĐV</th><th colspan="2">Ngày vào Đảng</th><th rowspan="2">Tuổi Đảng</th><th rowspan="2">Đối tượng</th><th rowspan="2" class="text-right">Thu nhập</th><th rowspan="2" class="text-right">Phải đóng</th><th rowspan="2" class="text-right">Thực nộp</th><th rowspan="2">Hình thức</th><th rowspan="2">Chức vụ</th><th rowspan="2">Ghi chú</th><th rowspan="2" class="no-print">Thao tác</th>
+                                <th rowspan="2" class="w-10">STT</th>
+                                <th rowspan="2" class="min-w-[160px]">Họ và Tên</th>
+                                <th colspan="2">Ngày tháng năm sinh</th>
+                                <th rowspan="2" class="min-w-[150px]">Quê quán</th>
+                                <th rowspan="2" class="w-28">Số điện thoại</th>
+                                <th rowspan="2" class="min-w-[165px]">Địa chỉ</th>
+                                <th rowspan="2" class="w-28">Số thẻ ĐV</th>
+                                <th colspan="2">Ngày vào Đảng</th>
+                                <th rowspan="2" class="w-16">Năm tuổi Đảng</th>
+                                <th rowspan="2" class="min-w-[150px]">Đối tượng / Nghề nghiệp</th>
+                                <th rowspan="2" class="w-28 text-right">Thu nhập tính ĐP</th>
+                                <th rowspan="2" class="w-28 text-right">Số tiền phải đóng</th>
+                                <th rowspan="2" class="w-28 text-right">Số tiền nộp</th>
+                                <th rowspan="2" class="w-28">Hình thức nộp</th>
+                                <th rowspan="2" class="w-24">Chức vụ</th>
+                                <th rowspan="2" class="min-w-[140px]">Ghi chú</th>
+                                <th rowspan="2" class="w-28 no-print">Thao tác</th>
                             </tr>
-                            <tr class="bg-gray-50 text-xs"><th>Nam</th><th>Nữ</th><th>Kết nạp</th><th>Chính thức</th></tr>
+                            <tr class="bg-gray-50 text-xs">
+                                <th class="w-24">Nam</th>
+                                <th class="w-24">Nữ</th>
+                                <th class="w-24">Kết nạp</th>
+                                <th class="w-24">Chính thức</th>
+                            </tr>
                         </thead>
                         <tbody id="members-table-body" class="divide-y divide-gray-200 bg-white"></tbody>
                     </table>
@@ -187,8 +278,8 @@
                     <input type="month" id="filter-month" onchange="filterTransactions()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="resetFilters()" class="px-3 py-2 text-sm text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg">Xóa Lọc</button>
-                    <button onclick="openTransactionModalWithAutoNumber('INCOME')" class="bg-party-red hover:bg-red-800 text-white text-sm font-medium px-4 py-2 rounded-lg">+ Tạo Phiếu</button>
+                    <button type="button" onclick="resetFilters()" class="px-3 py-2 text-sm text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg">Xóa Lọc</button>
+                    <button type="button" onclick="openTransactionModalWithAutoNumber('INCOME')" class="bg-party-red hover:bg-red-800 text-white text-sm font-medium px-4 py-2 rounded-lg">+ Tạo Phiếu</button>
                 </div>
             </div>
             <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
@@ -209,7 +300,7 @@
                 <h2 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-table-cells text-party-red mr-2"></i> Báo Cáo Thu, Nộp Đảng Phí</h2>
                 <div class="flex flex-wrap gap-3 items-center">
                     <input type="month" id="report-period-month" value="2026-08" onchange="updateStandardReportView()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
-                    <button onclick="printStandardReport()" class="bg-party-red hover:bg-red-800 text-white font-bold px-4 py-2 rounded-lg text-sm shadow"><i class="fa-solid fa-print mr-2"></i> In Báo Cáo (A4)</button>
+                    <button type="button" onclick="printStandardReport()" class="bg-party-red hover:bg-red-800 text-white font-bold px-4 py-2 rounded-lg text-sm shadow"><i class="fa-solid fa-print mr-2"></i> In Báo Cáo (A4)</button>
                 </div>
             </div>
             <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-200 overflow-x-auto">
@@ -250,7 +341,7 @@
                         <i class="fa-solid fa-upload mr-1.5"></i> Upload Excel (.xlsx)
                         <input type="file" id="arrears-file-upload" accept=".xlsx,.xls" hidden onchange="handleArrearsExcelUpload(event)">
                     </label>
-                    <button onclick="resetArrearsData()" class="bg-red-900/80 hover:bg-black text-white text-xs font-semibold px-3 py-2 rounded-lg">Reset Mẫu T10</button>
+                    <button type="button" onclick="resetArrearsData()" class="bg-red-900/80 hover:bg-black text-white text-xs font-semibold px-3 py-2 rounded-lg">Reset Mẫu T10</button>
                 </div>
             </div>
 
@@ -293,7 +384,7 @@
         <div class="bg-white rounded-xl shadow-2xl max-w-xl w-full mx-4 overflow-hidden">
             <div class="bg-party-red px-6 py-4 text-white flex justify-between items-center">
                 <h3 class="font-bold text-lg" id="member-modal-title">Thêm / Sửa Đảng Viên</h3>
-                <button onclick="closeMemberModal()" class="text-white text-xl font-bold">&times;</button>
+                <button type="button" onclick="closeMemberModal()" class="text-white text-xl font-bold">&times;</button>
             </div>
             <form id="form-member" onsubmit="saveMember(event)" class="p-6 space-y-3">
                 <input type="hidden" id="mem-id">
@@ -312,6 +403,10 @@
                     <div><label class="block text-xs font-semibold uppercase mb-1">Quê quán</label><input type="text" id="mem-hometown" class="w-full border rounded-lg p-2 text-sm"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
+                    <div><label class="block text-xs font-semibold uppercase mb-1">SĐT</label><input type="text" id="mem-phone" class="w-full border rounded-lg p-2 text-sm"></div>
+                    <div class="col-span-2"><label class="block text-xs font-semibold uppercase mb-1">Địa chỉ</label><input type="text" id="mem-address" class="w-full border rounded-lg p-2 text-sm"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
                     <div><label class="block text-xs font-semibold uppercase mb-1">Thu nhập</label><input type="number" id="mem-income" value="0" class="w-full border rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-semibold uppercase mb-1">Phải đóng</label><input type="number" id="mem-fee-required" value="0" class="w-full border rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-semibold uppercase mb-1">Thực nộp</label><input type="number" id="mem-fee-paid" value="0" class="w-full border rounded-lg p-2 text-sm"></div>
@@ -324,11 +419,36 @@
         </div>
     </div>
 
+    <div id="modal-fee-rates" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden">
+            <div class="bg-gray-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-sliders mr-2 text-yellow-400"></i> Cấu Hình Mức Đóng / LTV</h3>
+                <button type="button" onclick="closeFeeRatesModal()" class="text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Mức Lương Tối Thiểu Vùng (LTV - VNĐ)</label>
+                    <input type="number" id="cfg-ltv" step="1000" class="w-full border rounded-lg p-2 font-bold" value="4410000">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold uppercase mb-1">BHXH (%)</label><input type="number" id="cfg-rate-bhxh" step="0.1" class="w-full border rounded-lg p-2" value="1"></div>
+                    <div><label class="block text-xs font-semibold uppercase mb-1">Hưu trí (%)</label><input type="number" id="cfg-rate-retired" step="0.1" class="w-full border rounded-lg p-2" value="0.5"></div>
+                    <div><label class="block text-xs font-semibold uppercase mb-1">Chưa nghỉ hưu, ko BHXH (% LTV)</label><input type="number" id="cfg-rate-no-bhxh" step="0.1" class="w-full border rounded-lg p-2" value="0.3"></div>
+                    <div><label class="block text-xs font-semibold uppercase mb-1">Học sinh, sinh viên (đ)</label><input type="number" id="cfg-rate-student" step="1000" class="w-full border rounded-lg p-2" value="5000"></div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t">
+                    <button type="button" onclick="closeFeeRatesModal()" class="px-4 py-2 border rounded-lg">Đóng</button>
+                    <button type="button" onclick="saveFeeRates()" class="px-5 py-2 bg-party-red text-white font-semibold rounded-lg">Áp dụng & Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="modal-transaction" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
         <div class="bg-white rounded-xl shadow-2xl max-w-xl w-full mx-4 overflow-hidden max-h-[90vh] flex flex-col">
             <div class="bg-party-red px-6 py-4 text-white flex justify-between items-center">
                 <h3 class="font-bold text-lg" id="modal-title">Thêm Giao Dịch</h3>
-                <button onclick="closeTransactionModal()" class="text-white text-xl font-bold">&times;</button>
+                <button type="button" onclick="closeTransactionModal()" class="text-white text-xl font-bold">&times;</button>
             </div>
             <form id="form-transaction" onsubmit="saveTransaction(event)" class="p-6 space-y-3 overflow-y-auto">
                 <input type="hidden" id="tx-id">
@@ -363,14 +483,14 @@
         <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden">
             <div class="bg-gray-800 text-white px-6 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-lg">Xem & In Phiếu</h3>
-                <button onclick="closeVoucherModal()" class="text-white text-xl font-bold">&times;</button>
+                <button type="button" onclick="closeVoucherModal()" class="text-white text-xl font-bold">&times;</button>
             </div>
             <div class="p-6 overflow-y-auto flex-grow bg-gray-100 flex flex-col items-center">
                 <div id="voucher-preview-card" class="bg-white p-10 shadow-md w-full max-w-[210mm] font-report border text-black"></div>
             </div>
             <div class="bg-white px-6 py-4 border-t flex justify-end gap-2">
-                <button onclick="closeVoucherModal()" class="px-4 py-2 border rounded-lg text-sm">Đóng</button>
-                <button onclick="printVoucherDocument()" class="px-5 py-2 bg-blue-600 text-white font-semibold rounded-lg text-sm"><i class="fa-solid fa-print mr-2"></i> In Phiếu</button>
+                <button type="button" onclick="closeVoucherModal()" class="px-4 py-2 border rounded-lg text-sm">Đóng</button>
+                <button type="button" onclick="printVoucherDocument()" class="px-5 py-2 bg-blue-600 text-white font-semibold rounded-lg text-sm"><i class="fa-solid fa-print mr-2"></i> In Phiếu</button>
             </div>
         </div>
     </div>
@@ -379,7 +499,7 @@
         <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden">
             <div class="bg-gray-900 text-white px-6 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-lg"><i class="fa-solid fa-gear mr-2"></i> Cài Đặt Chung</h3>
-                <button onclick="closeSettingsModal()" class="text-white text-xl font-bold">&times;</button>
+                <button type="button" onclick="closeSettingsModal()" class="text-white text-xl font-bold">&times;</button>
             </div>
             <form id="form-settings" onsubmit="saveSettings(event)" class="p-6 space-y-3">
                 <div><label class="block text-xs font-semibold uppercase mb-1">Đơn vị cấp trên</label><input type="text" id="cfg-upper-org" class="w-full border rounded-lg p-2 text-sm" required></div>
@@ -416,7 +536,6 @@
             receiverReport: "Văn phòng Đảng ủy Phường Quy Nhơn Tây"
         };
 
-        // DÁN MẢNG SAMPLE_MEMBERS CŨ VÀO ĐÂY NẾU CẦN THAY ĐỔI:
         const SAMPLE_MEMBERS = [
             { id: 'm-1', name: 'Hồ Văn Bằng', gender: 'NAM', dob: '25/05/1963', hometown: 'Xã Tuy Phước Bắc, Tỉnh Gia Lai', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '052063016792', joinDate: '8/12/1995', officialDate: '8/12/1996', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 3517000, reductionPct: 0, feeRequired: 18000, feePaid: 18000, paymentMethod: 'TIEN_MAT', role: 'Bí thư', note: '', monthlyPayments: { "2026-07": { feeRequired: 18000, feePaid: 18000, paymentMethod: 'TIEN_MAT' }, "2026-08": { feeRequired: 40000, feePaid: 40000, paymentMethod: 'TIEN_MAT' } } },
             { id: 'm-2', name: 'Nguyễn Đức Tuệ', gender: 'NAM', dob: '02/08/1965', hometown: 'Xã Quang Lịch, Tỉnh Hưng Yên', phone: '', address: 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai', cardNo: '034065011950', joinDate: '1/9/2000', officialDate: '1/9/2001', group: 'RETIRED', jobLabel: 'Hưu Trí', income: 16000000, reductionPct: 0, feeRequired: 80000, feePaid: 80000, paymentMethod: 'TIEN_MAT', role: '', note: '', monthlyPayments: { "2026-07": { feeRequired: 80000, feePaid: 80000, paymentMethod: 'TIEN_MAT' }, "2026-08": { feeRequired: 80000, feePaid: 80000, paymentMethod: 'TIEN_MAT' } } },
@@ -532,12 +651,14 @@
         ];
 
 
-
         let config = JSON.parse(localStorage.getItem('party_fee_config') || 'null') || { ...DEFAULT_CONFIG };
-        // DÁN MẢNG TRANSACTIONS CŨ VÀO ĐÂY NẾU CẦN:
         let transactions = JSON.parse(localStorage.getItem('party_fee_transactions') || '[]');
         let members = JSON.parse(localStorage.getItem('party_fee_members') || 'null') || JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
         let monthlyArrearsData = JSON.parse(localStorage.getItem('party_fee_monthly_arrears') || 'null') || { "2026-10": SEED_ARREARS_T10 };
+        let feeRates = JSON.parse(localStorage.getItem('party_fee_rates') || 'null') || {
+            ltv: 4410000, bhxh: 1, retired: 0.5, noBhxh: 0.3, noPension: 0.2, student: 5000
+        };
+        let activeDetailMemberId = null;
 
         function saveStateToStorage() {
             try {
@@ -545,6 +666,7 @@
                 localStorage.setItem('party_fee_transactions', JSON.stringify(transactions));
                 localStorage.setItem('party_fee_members', JSON.stringify(members));
                 localStorage.setItem('party_fee_monthly_arrears', JSON.stringify(monthlyArrearsData));
+                localStorage.setItem('party_fee_rates', JSON.stringify(feeRates));
             } catch (_) {}
         }
 
@@ -560,13 +682,13 @@
         function refreshAllViews() {
             renderDashboard();
             renderMembersTable();
+            renderMemberDetailPanel();
             renderTransactionsTable();
             updateStandardReportView();
             renderSelectedDetailedReport();
             renderArrearsDashboard();
         }
 
-        // ================= TIÊU ĐỀ & CHÂN KÝ 2 CỘT DÙNG CHUNG =================
         function renderReportHeader(rightText = '') {
             return `<div class="flex justify-between items-start text-xs font-bold uppercase mb-2"><div>${config.upperOrg}<br>${config.unitName}</div><div class="text-right font-normal normal-case">${rightText}</div></div>`;
         }
@@ -658,7 +780,7 @@
             refreshAllViews();
         }
 
-        // ================= ĐẢNG VIÊN =================
+        // ================= ĐẢNG VIÊN & CHI TIẾT =================
         function getMemberMonthRecord(m, period) {
             const r = m.monthlyPayments?.[period];
             return r ? { feeRequired: Number(r.feeRequired ?? m.feeRequired) || 0, feePaid: Number(r.feePaid ?? 0) || 0, paymentMethod: r.paymentMethod || m.paymentMethod || 'TIEN_MAT' }
@@ -671,10 +793,141 @@
             return (!isNaN(y) && y > 1900) ? Math.max(0, new Date().getFullYear() - y) : 0;
         }
 
+        function openFeeRatesModal() {
+            document.getElementById('cfg-ltv').value = feeRates.ltv;
+            document.getElementById('cfg-rate-bhxh').value = feeRates.bhxh;
+            document.getElementById('cfg-rate-retired').value = feeRates.retired;
+            document.getElementById('cfg-rate-no-bhxh').value = feeRates.noBhxh;
+            document.getElementById('cfg-rate-student').value = feeRates.student;
+            document.getElementById('modal-fee-rates').classList.remove('hidden');
+        }
+        function closeFeeRatesModal() { document.getElementById('modal-fee-rates').classList.add('hidden'); }
+
+        function saveFeeRates() {
+            feeRates = {
+                ltv: Number(document.getElementById('cfg-ltv').value) || 0,
+                bhxh: Number(document.getElementById('cfg-rate-bhxh').value) || 0,
+                retired: Number(document.getElementById('cfg-rate-retired').value) || 0,
+                noBhxh: Number(document.getElementById('cfg-rate-no-bhxh').value) || 0,
+                noPension: Number(feeRates.noPension) || 0.2,
+                student: Number(document.getElementById('cfg-rate-student').value) || 0
+            };
+            saveStateToStorage();
+            closeFeeRatesModal();
+            renderMembersTable();
+            showToast("Đã cập nhật mức đóng / LTV!");
+        }
+
+        function openMemberDetailPanel(memberId) {
+            activeDetailMemberId = memberId;
+            renderMemberDetailPanel();
+            document.getElementById('member-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeMemberDetailPanel() {
+            activeDetailMemberId = null;
+            document.getElementById('member-detail-panel')?.classList.add('hidden');
+        }
+
+        function editMemberFromDetailPanel() {
+            if (activeDetailMemberId) openMemberModal(activeDetailMemberId);
+        }
+
+        function updateMemberMonthlyField(memberId, period, field, rawValue) {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+            const current = getMemberMonthRecord(member, period);
+            const nextRecord = {
+                feeRequired: field === 'feeRequired' ? Math.max(0, Number(rawValue) || 0) : current.feeRequired,
+                feePaid: field === 'feePaid' ? Math.max(0, Number(rawValue) || 0) : current.feePaid,
+                paymentMethod: field === 'paymentMethod' ? rawValue : current.paymentMethod
+            };
+            member.monthlyPayments = { ...(member.monthlyPayments || {}), [period]: nextRecord };
+
+            const selectedMonth = document.getElementById('member-active-month')?.value || '2026-10';
+            if (period === selectedMonth) {
+                member.feeRequired = nextRecord.feeRequired;
+                member.feePaid = nextRecord.feePaid;
+                member.paymentMethod = nextRecord.paymentMethod;
+            }
+
+            saveStateToStorage();
+            renderMembersTable();
+            renderMemberDetailPanel();
+            renderArrearsDashboard();
+        }
+
+        function renderMemberDetailPanel() {
+            const panel = document.getElementById('member-detail-panel');
+            if (!panel) return;
+            const member = members.find(m => m.id === activeDetailMemberId);
+            if (!member) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            document.getElementById('detail-panel-member-name').textContent =
+                `${member.name}${member.role ? ` — ${member.role}` : ''}`;
+            document.getElementById('detail-panel-member-meta').textContent =
+                `Số thẻ ĐV: ${member.cardNo || 'Chưa có'} | Sinh: ${member.dob || '-'} | SĐT: ${member.phone || '-'} | Quê quán: ${member.hometown || '-'} | Địa chỉ: ${member.address || '-'}`;
+
+            const periods = Array.from(new Set([
+                '2026-07', '2026-08', '2026-09', '2026-10', '2026-11',
+                ...Object.keys(member.monthlyPayments || {})
+            ])).sort();
+
+            document.getElementById('detail-panel-monthly-history').innerHTML = periods.map(p => {
+                const rec = getMemberMonthRecord(member, p);
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs">
+                        <span class="font-bold text-gray-800 min-w-[84px]">${formatPeriodVN(p)}</span>
+                        <label class="flex items-center gap-1 text-gray-600">
+                            Phải đóng:
+                            <input type="number" step="1000" min="0" value="${rec.feeRequired}"
+                                onchange="updateMemberMonthlyField('${member.id}','${p}','feeRequired',this.value)"
+                                class="w-24 border rounded px-1.5 py-1 text-right font-semibold text-gray-900">
+                        </label>
+                        <label class="flex items-center gap-1 text-gray-600">
+                            Thực nộp:
+                            <input type="number" step="1000" min="0" value="${rec.feePaid}"
+                                onchange="updateMemberMonthlyField('${member.id}','${p}','feePaid',this.value)"
+                                class="w-24 border rounded px-1.5 py-1 text-right font-bold text-emerald-700">
+                        </label>
+                        <select onchange="updateMemberMonthlyField('${member.id}','${p}','paymentMethod',this.value)"
+                            class="border rounded px-1.5 py-1 bg-white">
+                            <option value="TIEN_MAT" ${rec.paymentMethod === 'TIEN_MAT' ? 'selected' : ''}>Tiền mặt</option>
+                            <option value="CHUYEN_KHOAN" ${rec.paymentMethod === 'CHUYEN_KHOAN' ? 'selected' : ''}>Chuyển khoản</option>
+                        </select>
+                    </div>`;
+            }).join('');
+
+            const targetName = normName(member.name);
+            const expenseList = transactions.filter(t =>
+                t.type === 'EXPENSE' &&
+                (normName(t.person).includes(targetName) || normName(t.reason).includes(targetName))
+            );
+
+            document.getElementById('detail-panel-expense-vouchers').innerHTML = expenseList.length
+                ? expenseList.map(t => `
+                    <div class="flex items-center justify-between gap-2 bg-white border border-red-200 rounded-lg px-3 py-2 text-xs">
+                        <div>
+                            <div class="font-bold text-gray-900">${t.voucherNo || 'PC'} • ${formatDateVN(t.date)}</div>
+                            <div class="text-gray-600">${t.reason || ''}</div>
+                        </div>
+                        <div class="text-right whitespace-nowrap">
+                            <div class="font-bold text-red-600">${formatMoney(t.amount)} đ</div>
+                            <button type="button" onclick="previewVoucher('${t.id}')" class="text-blue-600 hover:underline mt-0.5">Xem phiếu</button>
+                        </div>
+                    </div>`).join('')
+                : `<div class="text-xs text-gray-500 italic py-3">Chưa có phiếu chi nào có tên đồng chí ${member.name}.</div>`;
+        }
+
         function renderMembersTable() {
             const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
             const search = (document.getElementById('member-search')?.value || '').toLowerCase().trim();
             const groupFilter = document.getElementById('member-filter-group')?.value || 'ALL';
+            const paymentFilter = document.getElementById('member-filter-payment')?.value || 'ALL';
 
             let totalReq = 0, totalPaid = 0, totalTransfer = 0, totalCash = 0;
             members.forEach(m => {
@@ -691,8 +944,15 @@
             document.getElementById('mem-stat-cash').textContent = `${formatMoney(totalCash)} đ`;
 
             const filtered = members.filter(m => {
-                const matchSearch = !search || [m.name, m.cardNo, m.hometown, m.note].some(f => String(f || '').toLowerCase().includes(search));
-                return matchSearch && (groupFilter === 'ALL' || m.group === groupFilter);
+                const rec = getMemberMonthRecord(m, activeMonth);
+                const matchSearch = !search || [m.name, m.cardNo, m.hometown, m.phone, m.address, m.note].some(f => String(f || '').toLowerCase().includes(search));
+                const matchGroup = groupFilter === 'ALL' || m.group === groupFilter;
+                const matchPayment =
+                    paymentFilter === 'ALL' ||
+                    (paymentFilter === 'TIEN_MAT' && rec.paymentMethod === 'TIEN_MAT' && rec.feePaid > 0) ||
+                    (paymentFilter === 'CHUYEN_KHOAN' && rec.paymentMethod === 'CHUYEN_KHOAN' && rec.feePaid > 0) ||
+                    (paymentFilter === 'CHUA_NOP' && rec.feePaid <= 0);
+                return matchSearch && matchGroup && matchPayment;
             });
 
             const tbody = document.getElementById('members-table-body');
@@ -704,7 +964,8 @@
                 sumInc += Number(m.income) || 0; sumReq += rec.feeRequired; sumPaid += rec.feePaid;
                 return `
                     <tr class="hover:bg-gray-50">
-                        <td class="text-center">${i+1}</td><td class="font-semibold">${m.name}</td>
+                        <td class="text-center">${i+1}</td>
+                        <td class="font-semibold cursor-pointer text-party-red hover:underline" onclick="openMemberDetailPanel('${m.id}')" title="Xem hồ sơ chi tiết đảng viên">${m.name}</td>
                         <td class="text-center">${m.gender==='NAM'?(m.dob||''):''}</td><td class="text-center">${m.gender==='NU'?(m.dob||''):''}</td>
                         <td>${m.hometown||''}</td><td>${m.phone||''}</td><td>${m.address||''}</td><td class="text-center font-mono text-xs">${m.cardNo||''}</td>
                         <td class="text-center">${m.joinDate||''}</td><td class="text-center">${m.officialDate||''}</td><td class="text-center font-semibold">${computePartyAge(m.joinDate)}</td>
@@ -713,8 +974,9 @@
                         <td class="text-center text-xs">${rec.paymentMethod==='CHUYEN_KHOAN'?'CK':(rec.paymentMethod==='TIEN_MAT'?'TM':'-')}</td>
                         <td class="text-center text-xs font-semibold text-party-red">${m.role||''}</td><td class="text-xs">${m.note||''}</td>
                         <td class="text-center whitespace-nowrap no-print">
-                            <button onclick="openMemberModal('${m.id}')" class="text-amber-600 p-1"><i class="fa-solid fa-pen-to-square"></i></button>
-                            <button onclick="deleteMember('${m.id}')" class="text-red-600 p-1"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" onclick="openMemberDetailPanel('${m.id}')" class="text-blue-600 p-1" title="Chi tiết"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" onclick="openMemberModal('${m.id}')" class="text-amber-600 p-1" title="Sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" onclick="deleteMember('${m.id}')" class="text-red-600 p-1" title="Xóa"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>`;
             }).join('') + `<tr class="bg-amber-50 font-bold"><td colspan="12" class="text-center uppercase py-2">TỔNG CỘNG (${filtered.length} Đ/C)</td><td class="text-right">${formatMoney(sumInc)}</td><td class="text-right text-red-700">${formatMoney(sumReq)}</td><td class="text-right text-emerald-700">${formatMoney(sumPaid)}</td><td colspan="4"></td></tr>`;
@@ -735,6 +997,8 @@
                 document.getElementById('mem-join-date').value = m.joinDate || '';
                 document.getElementById('mem-official-date').value = m.officialDate || '';
                 document.getElementById('mem-hometown').value = m.hometown || '';
+                document.getElementById('mem-phone').value = m.phone || '';
+                document.getElementById('mem-address').value = m.address || '';
                 document.getElementById('mem-income').value = m.income || 0;
                 document.getElementById('mem-fee-required').value = m.feeRequired || 0;
                 document.getElementById('mem-fee-paid').value = m.feePaid || 0;
@@ -760,7 +1024,8 @@
                 joinDate: document.getElementById('mem-join-date').value.trim(),
                 officialDate: document.getElementById('mem-official-date').value.trim(),
                 hometown: document.getElementById('mem-hometown').value.trim(),
-                address: existing?.address || 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai',
+                phone: document.getElementById('mem-phone').value.trim(),
+                address: document.getElementById('mem-address').value.trim() || existing?.address || 'Khu phố 1, phường Quy Nhơn Tây, Gia Lai',
                 group: existing?.group || 'WORKING_AGE_NO_BHXH',
                 jobLabel: existing?.jobLabel || 'LĐTĐ',
                 paymentMethod: existing?.paymentMethod || 'TIEN_MAT',
@@ -777,6 +1042,7 @@
         function deleteMember(id) {
             if (!confirm("Xóa đảng viên này?")) return;
             members = members.filter(x => x.id !== id);
+            if (activeDetailMemberId === id) closeMemberDetailPanel();
             saveStateToStorage(); refreshAllViews(); showToast("Đã xóa!");
         }
 
@@ -831,7 +1097,7 @@
         }
 
         function sendGoogleSheetAction(action, transaction) {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
                 let iframe = document.getElementById("gs-sync-frame");
                 if (!iframe) { iframe = document.createElement("iframe"); iframe.name = iframe.id = "gs-sync-frame"; iframe.style.display = "none"; document.body.appendChild(iframe); }
                 const nonce = "sync-" + Date.now();
@@ -876,7 +1142,7 @@
                     <td class="px-4 py-3 font-medium">${t.person}</td><td class="px-4 py-3 truncate max-w-xs">${t.reason}</td>
                     <td class="px-4 py-3 text-right font-bold ${t.type==='INCOME'||t.type==='INITIAL'?'text-emerald-600':'text-red-600'}">${formatMoney(t.amount)}</td>
                     <td class="px-4 py-3 text-center">${t.imageUrl?`<a href="${t.imageUrl}" target="_blank" class="text-party-red text-xs font-semibold">Xem</a>`:'-'}</td>
-                    <td class="px-4 py-3 text-center"><button onclick="previewVoucher('${t.id}')" class="text-blue-600 text-xs font-semibold"><i class="fa-solid fa-print"></i></button></td>
+                    <td class="px-4 py-3 text-center"><button type="button" onclick="previewVoucher('${t.id}')" class="text-blue-600 text-xs font-semibold"><i class="fa-solid fa-print"></i></button></td>
                 </tr>`).join('') : `<tr><td colspan="8" class="text-center py-6 text-gray-400">Chưa có giao dịch.</td></tr>`;
         }
 
@@ -889,9 +1155,9 @@
                     <td class="px-4 py-3 max-w-xs truncate">${t.reason}</td><td class="px-4 py-3 text-right font-bold ${t.type==='INCOME'||t.type==='INITIAL'?'text-emerald-600':'text-red-600'}">${formatMoney(t.amount)}</td>
                     <td class="px-4 py-3 text-center">${t.imageUrl?`<a href="${t.imageUrl}" target="_blank" class="text-party-red text-xs"><i class="fa-solid fa-image"></i></a>`:'-'}</td>
                     <td class="px-4 py-3 text-center whitespace-nowrap">
-                        <button onclick="previewVoucher('${t.id}')" class="text-blue-600 p-1"><i class="fa-solid fa-print"></i></button>
-                        <button onclick="editTransaction('${t.id}')" class="text-amber-600 p-1"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button onclick="deleteTransaction('${t.id}')" class="text-red-600 p-1"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="previewVoucher('${t.id}')" class="text-blue-600 p-1"><i class="fa-solid fa-print"></i></button>
+                        <button type="button" onclick="editTransaction('${t.id}')" class="text-amber-600 p-1"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button type="button" onclick="deleteTransaction('${t.id}')" class="text-red-600 p-1"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>`).join('') : `<tr><td colspan="10" class="text-center py-6 text-gray-400">Không có giao dịch phù hợp.</td></tr>`;
         }
