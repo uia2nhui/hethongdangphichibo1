@@ -687,7 +687,130 @@ const VoucherHelper = (() => {
             formEl.addEventListener('submit', function(e) {
                 if (!validateBeforeSave()) {
                     e.preventDefault();
-                    e.
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+        }
+    }
+
+    return {
+        getTransactionsList,
+        normalizeType,
+        extractDateString,
+        extractYear,
+        extractVoucherNo,
+        extractType,
+        extractPerson,
+        extractReason,
+        getNextVoucherNumber,
+        updateWarningUI,
+        validateBeforeSave,
+        bindEvents
+    };
+})();
+
+function populateYearFilterOptions() {
+    const yearSelect = document.getElementById('filter-year');
+    if (!yearSelect) return;
+
+    const currentVal = yearSelect.value || 'ALL';
+    const years = new Set(['2025', '2026', '2027', String(new Date().getFullYear())]);
+    const list = VoucherHelper.getTransactionsList();
+
+    list.forEach(t => {
+        const y = VoucherHelper.extractYear(VoucherHelper.extractDateString(t));
+        if (/^\d{4}$/.test(y)) years.add(y);
+    });
+
+    const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+    yearSelect.innerHTML =
+        `<option value="ALL">-- Tất cả các năm --</option>` +
+        sortedYears.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
+
+    yearSelect.value = Array.from(yearSelect.options).some(o => o.value === currentVal)
+        ? currentVal
+        : 'ALL';
+}
+
+function filterTransactions() {
+    const search = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    const typeFilter = document.getElementById('filter-type')?.value || 'ALL';
+    const yearFilter = document.getElementById('filter-year')?.value || 'ALL';
+    const monthFilter = document.getElementById('filter-month')?.value || '';
+    const list = VoucherHelper.getTransactionsList();
+
+    const filtered = list.filter(t => {
+        const person = VoucherHelper.extractPerson(t).toLowerCase();
+        const reason = VoucherHelper.extractReason(t).toLowerCase();
+        const voucherNo = VoucherHelper.extractVoucherNo(t).toLowerCase();
+        const rawDate = VoucherHelper.extractDateString(t);
+        const itemYear = VoucherHelper.extractYear(rawDate);
+        const itemType = VoucherHelper.extractType(t);
+
+        const matchesSearch =
+            !search ||
+            person.includes(search) ||
+            reason.includes(search) ||
+            voucherNo.includes(search);
+
+        const matchesType = (typeFilter === 'ALL') || (itemType === typeFilter);
+        const matchesYear = (yearFilter === 'ALL') || (itemYear === yearFilter);
+
+        let matchesMonth = true;
+        if (monthFilter) {
+            const [mYear, mMonth] = monthFilter.split('-');
+            matchesMonth =
+                rawDate.startsWith(monthFilter) ||
+                rawDate.includes(`/${mMonth}/${mYear}`) ||
+                rawDate.includes(`-${mMonth}-${mYear}`);
+        }
+
+        return matchesSearch && matchesType && matchesYear && matchesMonth;
+    });
+
+    if (typeof renderTransactionsTable === 'function') {
+        renderTransactionsTable(filtered);
+    }
+}
+
+window.filterTransactions = filterTransactions;
+
+function resetFilters() {
+    const searchEl = document.getElementById('search-input');
+    const typeEl = document.getElementById('filter-type');
+    const yearEl = document.getElementById('filter-year');
+    const monthEl = document.getElementById('filter-month');
+
+    if (searchEl) searchEl.value = '';
+    if (typeEl) typeEl.value = 'ALL';
+    if (yearEl) yearEl.value = 'ALL';
+    if (monthEl) monthEl.value = '';
+
+    filterTransactions();
+}
+
+function openTransactionModalWithAutoNumber(defaultType = 'INCOME') {
+    if (typeof openTransactionModal === 'function') {
+        openTransactionModal(defaultType);
+    }
+    VoucherHelper.bindEvents();
+    setTimeout(() => {
+        const typeEl = document.getElementById('tx-type');
+        const dateEl = document.getElementById('tx-date');
+        const voucherEl = document.getElementById('tx-voucher-no');
+        const activeType = (typeEl && typeEl.value) ? typeEl.value : defaultType;
+        if (voucherEl) {
+            voucherEl.value = VoucherHelper.getNextVoucherNumber(activeType, dateEl ? dateEl.value : '');
+        }
+        VoucherHelper.updateWarningUI();
+    }, 0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    VoucherHelper.bindEvents();
+    populateYearFilterOptions();
+});
+</script>
         <!-- TAB 4: STANDARD REPORT -->
         <div id="tab-reports-standard" class="tab-content hidden space-y-6">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
