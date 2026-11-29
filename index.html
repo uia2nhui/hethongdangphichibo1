@@ -828,23 +828,323 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
 
-        <!-- TAB 5: DETAILED REPORT -->
-        <div id="tab-reports-detail" class="tab-content hidden space-y-6">
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
-                <div>
-                    <h2 class="text-lg font-bold text-gray-800 flex items-center"><i class="fa-solid fa-file-invoice text-blue-600 mr-2"></i> Báo Cáo Chi Tiết Sổ Thu - Chi - Tồn Quỹ</h2>
-                </div>
-                <div class="flex flex-wrap gap-3 items-center">
-                    <input type="date" id="detail-from-date" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
-                    <input type="date" id="detail-to-date" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
-                    <button onclick="updateDetailedReportView()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-filter mr-1"></i> Xem Báo Cáo</button>
-                    <button onclick="printDetailedReport()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-sm shadow-md flex items-center transition"><i class="fa-solid fa-print mr-2"></i> Print In Báo Cáo Chi Tiết</button>
-                </div>
-            </div>
-            <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-200 overflow-x-auto">
-                <div id="detailed-report-preview-area" class="max-w-[210mm] mx-auto font-report bg-white text-black p-4"></div>
-            </div>
+     <!-- TAB 5: DETAILED REPORT -->
+<div id="tab-reports-detail" class="tab-content hidden space-y-6">
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <h2 class="text-lg font-bold text-gray-800 flex items-center">
+                <i class="fa-solid fa-file-invoice text-blue-600 mr-2"></i> Báo Cáo Chi Tiết Sổ Thu - Chi - Tồn Quỹ
+            </h2>
         </div>
+        <div class="flex flex-wrap gap-2.5 items-center">
+            <input type="date" id="detail-from-date" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+            <input type="date" id="detail-to-date" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+
+            <select id="detail-report-mode" onchange="switchDetailedReportMode(this.value)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium bg-gray-50">
+                <option value="DETAIL">1. Báo Cáo Chi Tiết Từng Phiếu</option>
+                <option value="MONTHLY">2. Báo Cáo Tổng Hợp Theo Tháng (T7, T8...)</option>
+            </select>
+
+            <button onclick="renderSelectedDetailedReport()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-3 py-2 rounded-lg text-sm transition">
+                <i class="fa-solid fa-filter mr-1"></i> Xem Báo Cáo
+            </button>
+
+            <button onclick="printReportByMode('DETAIL')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg text-sm shadow-sm flex items-center transition">
+                <i class="fa-solid fa-print mr-1.5"></i> In Chi Tiết
+            </button>
+
+            <button onclick="printReportByMode('MONTHLY')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg text-sm shadow-sm flex items-center transition">
+                <i class="fa-solid fa-table-list mr-1.5"></i> In Tổng Hợp Tháng
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-200 overflow-x-auto">
+        <div id="detailed-report-preview-area" class="max-w-[210mm] mx-auto font-report bg-white text-black p-4"></div>
+    </div>
+</div>
+
+<script>
+(function setupDualDetailedReports() {
+    function getAllTx() {
+        if (typeof transactions !== 'undefined' && Array.isArray(transactions)) return transactions;
+        if (Array.isArray(window.transactions)) return window.transactions;
+        return [];
+    }
+
+    function parseAmt(v) {
+        if (typeof v === 'number') return isNaN(v) ? 0 : v;
+        const n = parseFloat(String(v || '0').replace(/[^\d.-]/g, ''));
+        return isNaN(n) ? 0 : n;
+    }
+
+    function fmtMoney(n) {
+        if (typeof formatCurrency === 'function') return formatCurrency(n);
+        return Number(n || 0).toLocaleString('vi-VN');
+    }
+
+    function getRawDate(tx) {
+        return String(tx.date || tx.ngayLap || tx.ngayChungTu || '').trim();
+    }
+
+    // Nhận diện giao dịch Tồn đầu / Chuyển sang để tách khỏi phần Thu trong kỳ
+    function isInitialBalanceTx(tx) {
+        if (!tx || typeof tx !== 'object') return false;
+        const rawType = String(tx.type || tx.loaiPhieu || '').trim().toUpperCase();
+        const voucher = String(tx.voucherNo || tx.soCT || '').trim().toUpperCase();
+        const reason = String(tx.reason || tx.noiDung || '').trim().toLowerCase();
+
+        if (rawType === 'INITIAL' || rawType.includes('TỒN') || rawType.includes('CHUYỂN SANG')) {
+            return true;
+        }
+        if (voucher.startsWith('TD')) {
+            return true;
+        }
+        if (reason.includes('tồn') && (reason.includes('chuyển sang') || reason.includes('đầu năm') || reason.includes('tháng đầu'))) {
+            return true;
+        }
+        return false;
+    }
+
+    function parseMonthInfo(rawDate) {
+        if (!rawDate) return { key: '0000-00', label: 'Không rõ tháng' };
+
+        let m = rawDate.match(/\b((?:19|20)\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) {
+            const y = m[1];
+            const mo = String(parseInt(m[2], 10)).padStart(2, '0');
+            return { key: `${y}-${mo}`, label: `T${parseInt(mo, 10)}/${y}` };
+        }
+
+        m = rawDate.match(/\b(\d{1,2})[-/](\d{1,2})[-/]((?:19|20)\d{2})\b/);
+        if (m) {
+            const mo = String(parseInt(m[2], 10)).padStart(2, '0');
+            const y = m[3];
+            return { key: `${y}-${mo}`, label: `T${parseInt(mo, 10)}/${y}` };
+        }
+
+        return { key: '0000-00', label: rawDate };
+    }
+
+    function getFilteredRangeTransactions() {
+        const fromVal = document.getElementById('detail-from-date')?.value || '';
+        const toVal = document.getElementById('detail-to-date')?.value || '';
+
+        return getAllTx().filter(tx => {
+            const d = getRawDate(tx).slice(0, 10);
+            if (!d) return true;
+            if (fromVal && d < fromVal) return false;
+            if (toVal && d > toVal) return false;
+            return true;
+        });
+    }
+
+    function calculateBreakdownSummary(list) {
+        const rows = Array.isArray(list) ? list : [];
+        let tonDau = 0;
+        let tongThu = 0;
+        let tongChi = 0;
+
+        rows.forEach(tx => {
+            const amt = parseAmt(tx.amount ?? tx.soTien ?? tx['Số Tiền (VNĐ)']);
+            const rawType = String(tx.type || tx.loaiPhieu || '').trim().toUpperCase();
+
+            if (isInitialBalanceTx(tx)) {
+                tonDau += amt;
+            } else if (rawType === 'EXPENSE' || rawType.includes('CHI')) {
+                tongChi += amt;
+            } else {
+                tongThu += amt;
+            }
+        });
+
+        const conLai = tonDau + tongThu - tongChi;
+        return { tonDau, tongThu, tongChi, conLai };
+    }
+
+    function renderSummaryCardHTML(summary) {
+        return `
+            <div id="detailed-summary-breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm print:grid-cols-4">
+                <div class="bg-white p-3 rounded border border-amber-200">
+                    <div class="text-amber-700 font-semibold uppercase text-[11px]">1. Tồn đầu / Chuyển sang</div>
+                    <div class="text-base sm:text-lg font-bold text-amber-800 mt-0.5">${fmtMoney(summary.tonDau)} đ</div>
+                </div>
+                <div class="bg-white p-3 rounded border border-emerald-200">
+                    <div class="text-emerald-700 font-semibold uppercase text-[11px]">2. Tổng thu trong kỳ</div>
+                    <div class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">${fmtMoney(summary.tongThu)} đ</div>
+                </div>
+                <div class="bg-white p-3 rounded border border-rose-200">
+                    <div class="text-rose-700 font-semibold uppercase text-[11px]">3. Tổng chi trong kỳ</div>
+                    <div class="text-base sm:text-lg font-bold text-rose-700 mt-0.5">${fmtMoney(summary.tongChi)} đ</div>
+                </div>
+                <div class="bg-white p-3 rounded border border-blue-200">
+                    <div class="text-blue-700 font-semibold uppercase text-[11px]">4. Còn lại (Tồn quỹ)</div>
+                    <div class="text-base sm:text-lg font-bold text-blue-800 mt-0.5">${fmtMoney(summary.conLai)} đ</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function buildMonthlySummaryHTML(rows) {
+        const monthMap = new Map();
+
+        rows.forEach(tx => {
+            const info = parseMonthInfo(getRawDate(tx));
+            if (!monthMap.has(info.key)) {
+                monthMap.set(info.key, {
+                    key: info.key,
+                    label: info.label,
+                    ton: 0,
+                    thu: 0,
+                    chi: 0
+                });
+            }
+            const bucket = monthMap.get(info.key);
+            const amt = parseAmt(tx.amount ?? tx.soTien ?? tx['Số Tiền (VNĐ)']);
+            const rawType = String(tx.type || tx.loaiPhieu || '').trim().toUpperCase();
+
+            if (isInitialBalanceTx(tx)) {
+                bucket.ton += amt;
+            } else if (rawType === 'EXPENSE' || rawType.includes('CHI')) {
+                bucket.chi += amt;
+            } else {
+                bucket.thu += amt;
+            }
+        });
+
+        const sortedMonths = Array.from(monthMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+
+        let grandTon = 0;
+        let grandThu = 0;
+        let grandChi = 0;
+        let runningBalance = 0;
+
+        const bodyRowsHTML = sortedMonths.length > 0
+            ? sortedMonths.map((m, idx) => {
+                grandTon += m.ton;
+                grandThu += m.thu;
+                grandChi += m.chi;
+                runningBalance += (m.ton + m.thu - m.chi);
+
+                return `
+                    <tr class="border-b border-gray-300">
+                        <td class="px-3 py-2.5 text-center border-r border-gray-300">${idx + 1}</td>
+                        <td class="px-3 py-2.5 font-bold border-r border-gray-300">${m.label}</td>
+                        <td class="px-3 py-2.5 text-right border-r border-gray-300 text-amber-800">${m.ton ? fmtMoney(m.ton) : '-'}</td>
+                        <td class="px-3 py-2.5 text-right border-r border-gray-300 text-emerald-700">${m.thu ? fmtMoney(m.thu) : '-'}</td>
+                        <td class="px-3 py-2.5 text-right border-r border-gray-300 text-rose-700 font-semibold">${m.chi ? fmtMoney(m.chi) : '-'}</td>
+                        <td class="px-3 py-2.5 text-right font-bold text-gray-900">${fmtMoney(runningBalance)}</td>
+                    </tr>
+                `;
+            }).join('')
+            : `
+                <tr>
+                    <td colspan="6" class="px-4 py-6 text-center text-gray-500">Không có dữ liệu trong khoảng thời gian đã chọn.</td>
+                </tr>
+            `;
+
+        const totalConLai = grandTon + grandThu - grandChi;
+
+        return `
+            <div id="monthly-summary-report-block" class="space-y-4">
+                <div class="text-center border-b border-gray-300 pb-3">
+                    <h3 class="text-base sm:text-lg font-bold uppercase text-gray-900">
+                        Báo Cáo Tổng Hợp Thu - Chi - Tồn Theo Tháng
+                    </h3>
+                    <p class="text-xs text-gray-600 mt-1">
+                        Tồn đầu / Chuyển sang: <strong>${fmtMoney(grandTon)} đ</strong> |
+                        Tổng thu: <strong>${fmtMoney(grandThu)} đ</strong> |
+                        Tổng chi: <strong>${fmtMoney(grandChi)} đ</strong> |
+                        Còn lại: <strong>${fmtMoney(totalConLai)} đ</strong>
+                    </p>
+                </div>
+
+                <table class="w-full text-xs sm:text-sm border-collapse border border-gray-400">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-900 font-bold">
+                            <th class="px-3 py-2 border border-gray-400 text-center w-12">STT</th>
+                            <th class="px-3 py-2 border border-gray-400 text-left">Tháng</th>
+                            <th class="px-3 py-2 border border-gray-400 text-right">Tồn (Chuyển sang)</th>
+                            <th class="px-3 py-2 border border-gray-400 text-right">Tổng Thu</th>
+                            <th class="px-3 py-2 border border-gray-400 text-right">Tổng Chi</th>
+                            <th class="px-3 py-2 border border-gray-400 text-right">Còn Lại (Lũy kế)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bodyRowsHTML}
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-gray-200 font-bold text-gray-900 border-t-2 border-gray-500">
+                            <td colspan="2" class="px-3 py-2.5 border border-gray-400 text-right uppercase">Tổng Cộng</td>
+                            <td class="px-3 py-2.5 border border-gray-400 text-right text-amber-900">${fmtMoney(grandTon)}</td>
+                            <td class="px-3 py-2.5 border border-gray-400 text-right text-emerald-800">${fmtMoney(grandThu)}</td>
+                            <td class="px-3 py-2.5 border border-gray-400 text-right text-rose-800">${fmtMoney(grandChi)}</td>
+                            <td class="px-3 py-2.5 border border-gray-400 text-right text-blue-900">${fmtMoney(totalConLai)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        `;
+    }
+
+    if (typeof window.updateDetailedReportView === 'function') {
+        const origUpdateView = window.updateDetailedReportView;
+        window.updateDetailedReportView = function(...args) {
+            const result = origUpdateView.apply(this, args);
+            const previewArea = document.getElementById('detailed-report-preview-area');
+            if (!previewArea) return result;
+
+            const rangedList = getFilteredRangeTransactions();
+            const summary = calculateBreakdownSummary(rangedList);
+            const existingCard = previewArea.querySelector('#detailed-summary-breakdown');
+            if (existingCard) existingCard.remove();
+
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = renderSummaryCardHTML(summary);
+            previewArea.prepend(wrapper.firstElementChild);
+
+            return result;
+        };
+    }
+
+    window.renderSelectedDetailedReport = function() {
+        const mode = document.getElementById('detail-report-mode')?.value || 'DETAIL';
+        const previewArea = document.getElementById('detailed-report-preview-area');
+        if (!previewArea) return;
+
+        if (mode === 'MONTHLY') {
+            previewArea.innerHTML = buildMonthlySummaryHTML(getFilteredRangeTransactions());
+            return;
+        }
+
+        if (typeof window.updateDetailedReportView === 'function') {
+            window.updateDetailedReportView();
+        }
+    };
+
+    window.switchDetailedReportMode = function(mode) {
+        const selectEl = document.getElementById('detail-report-mode');
+        if (selectEl && mode) selectEl.value = mode;
+        window.renderSelectedDetailedReport();
+    };
+
+    window.printReportByMode = function(mode) {
+        window.switchDetailedReportMode(mode);
+        setTimeout(() => {
+            if (mode === 'DETAIL' && typeof window.printDetailedReport === 'function') {
+                window.printDetailedReport();
+            } else {
+                window.print();
+            }
+        }, 80);
+    };
+
+    window.DetailedReportHelper = {
+        isInitialBalanceTx,
+        calculateBreakdownSummary
+    };
+})();
+</script>
 
         <!-- TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO TỪNG THÁNG -->
         <div id="tab-monthly-arrears" class="tab-content hidden space-y-5">
