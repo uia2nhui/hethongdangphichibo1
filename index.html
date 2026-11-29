@@ -381,7 +381,6 @@
 <!-- SCRIPT TỰ ĐỘNG TÍNH SỐ PHIẾU & CẢNH BÁO TRÙNG LẶP -->
 <script>
 const VoucherHelper = (() => {
-    // Tiền tố cho từng loại phiếu
     const PREFIX_MAP = {
         'INCOME': 'PT',
         'EXPENSE': 'PC',
@@ -389,42 +388,15 @@ const VoucherHelper = (() => {
         'INITIAL': 'TD'
     };
 
-    // Lấy danh sách giao dịch từ biến toàn cục (nếu có) hoặc đọc trực tiếp từ bảng HTML
-    function getAllTransactions() {
-        if (typeof transactions !== 'undefined' && Array.isArray(transactions)) {
-            return transactions;
-        }
-        const rows = document.querySelectorAll('#full-transactions-table tr');
-        const list = [];
-        rows.forEach(tr => {
-            const cells = tr.querySelectorAll('td');
-            if (cells.length >= 7) {
-                const typeText = cells[3].innerText.trim();
-                let type = 'INCOME';
-                if (typeText.includes('Chi')) type = 'EXPENSE';
-                else if (typeText.includes('Biên Nhận')) type = 'RECEIPT';
-                else if (typeText.includes('Tồn Đầu') || typeText.includes('Chuyển')) type = 'INITIAL';
-
-                list.push({
-                    voucherNumber: cells[1].innerText.trim(),
-                    date: cells[2].innerText.trim(),
-                    type: type,
-                    content: cells[6].innerText.trim()
-                });
-            }
-        });
-        return list;
+    function getFields() {
+        return {
+            typeEl: document.getElementById('tx-type'),
+            voucherEl: document.getElementById('tx-voucher-no'),
+            contentEl: document.getElementById('tx-reason'),
+            idEl: document.getElementById('tx-id')
+        };
     }
 
-    // Tự động tìm ô nhập liệu trong Modal (hỗ trợ nhiều kiểu đặt ID/Name phổ biến)
-    function findModalFields() {
-        const typeEl = document.querySelector('#modal-type, #transaction-type, [name="type"], [name="loaiPhieu"]');
-        const voucherEl = document.querySelector('#modal-voucher-number, #voucher-number, #so-ct, [name="voucherNumber"], [name="soCT"]');
-        const contentEl = document.querySelector('#modal-content, #transaction-content, #noi-dung, [name="content"], [name="noiDung"]');
-        return { typeEl, voucherEl, contentEl };
-    }
-
-    // Tạo khung cảnh báo màu vàng ngay dưới ô Nội dung trong Modal
     function ensureWarningBox(contentEl) {
         let box = document.getElementById('voucher-duplicate-warning');
         if (!box && contentEl && contentEl.parentElement) {
@@ -440,17 +412,14 @@ const VoucherHelper = (() => {
         return box;
     }
 
-    // Tính số chứng từ tiếp theo (VD: PT001 -> PT002)
     function getNextVoucherNumber(type = 'INCOME') {
         const prefix = PREFIX_MAP[type] || 'CT';
-        const list = getAllTransactions();
+        const list = Array.isArray(window.transactions) ? window.transactions : [];
         let maxNum = 0;
 
         list.forEach(item => {
-            const itemType = item.type || item.loaiPhieu;
-            const voucherNo = String(item.voucherNumber || item.soCT || item.voucher || '').trim().toUpperCase();
-            if (itemType === type && voucherNo) {
-                const match = voucherNo.match(/(\d+)$/);
+            if (item.type === type && item.voucherNo) {
+                const match = String(item.voucherNo).trim().toUpperCase().match(/(\d+)$/);
                 if (match) {
                     const num = parseInt(match[1], 10);
                     if (!isNaN(num) && num > maxNum) {
@@ -463,22 +432,19 @@ const VoucherHelper = (() => {
         return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
     }
 
-    // Kiểm tra trùng lặp số phiếu & nội dung
-    function checkDuplicate(voucherNumber, content, editingId = null) {
-        const cleanVoucher = String(voucherNumber || '').trim().toLowerCase();
-        const cleanContent = String(content || '').trim().toLowerCase();
-        const list = getAllTransactions();
+    function checkDuplicate(voucherNo, reason, editingId = '') {
+        const cleanVoucher = String(voucherNo || '').trim().toLowerCase();
+        const cleanReason = String(reason || '').trim().toLowerCase();
+        const list = Array.isArray(window.transactions) ? window.transactions : [];
 
         const dupVoucher = cleanVoucher ? list.find(t => {
-            if (editingId && t.id === editingId) return false;
-            const v = String(t.voucherNumber || t.soCT || t.voucher || '').trim().toLowerCase();
-            return v === cleanVoucher;
+            if (editingId && String(t.id) === String(editingId)) return false;
+            return String(t.voucherNo || '').trim().toLowerCase() === cleanVoucher;
         }) : null;
 
-        const dupContent = cleanContent.length > 3 ? list.find(t => {
-            if (editingId && t.id === editingId) return false;
-            const c = String(t.content || t.noiDung || '').trim().toLowerCase();
-            return c === cleanContent;
+        const dupContent = cleanReason.length > 3 ? list.find(t => {
+            if (editingId && String(t.id) === String(editingId)) return false;
+            return String(t.reason || '').trim().toLowerCase() === cleanReason;
         }) : null;
 
         return {
@@ -489,27 +455,25 @@ const VoucherHelper = (() => {
         };
     }
 
-    // Hiển thị cảnh báo trực quan khi đang nhập
     function updateWarningUI() {
-        const { voucherEl, contentEl } = findModalFields();
+        const { voucherEl, contentEl, idEl } = getFields();
         if (!voucherEl || !contentEl) return;
 
         const box = ensureWarningBox(contentEl);
         const textEl = document.getElementById('voucher-duplicate-warning-text');
         if (!box || !textEl) return;
 
-        const editingId = (typeof currentEditingId !== 'undefined') ? currentEditingId : null;
+        const editingId = idEl ? idEl.value : '';
         const res = checkDuplicate(voucherEl.value, contentEl.value, editingId);
         const msgs = [];
 
         if (res.isVoucherDup) {
-            const d = res.voucherItem.date || res.voucherItem.ngayLap || '';
+            const d = res.voucherItem.date ? formatDateVN(res.voucherItem.date) : '';
             msgs.push(`<strong>Trùng Số CT:</strong> Số phiếu <b>${voucherEl.value}</b> đã tồn tại${d ? ` (Ngày: ${d})` : ''}.`);
         }
         if (res.isContentDup) {
-            const vNo = res.contentItem.voucherNumber || res.contentItem.soCT || 'phiếu cũ';
-            const d = res.contentItem.date || res.contentItem.ngayLap || '';
-            msgs.push(`<strong>Trùng Nội Dung:</strong> Nội dung giống hệt phiếu <b>${vNo}</b>${d ? ` (${d})` : ''}.`);
+            const d = res.contentItem.date ? formatDateVN(res.contentItem.date) : '';
+            msgs.push(`<strong>Trùng Nội Dung:</strong> Nội dung giống hệt phiếu <b>${res.contentItem.voucherNo || '-'}</b>${d ? ` (${d})` : ''}.`);
         }
 
         if (msgs.length > 0) {
@@ -521,16 +485,51 @@ const VoucherHelper = (() => {
         }
     }
 
-    // Tự động gắn sự kiện vào các ô input và bọc hàm lưu phiếu hiện có
+    function validateBeforeSave() {
+        const { typeEl, voucherEl, contentEl, idEl } = getFields();
+        if (!voucherEl) return true;
+
+        const typeVal = typeEl ? typeEl.value : 'INCOME';
+        const voucherVal = voucherEl.value.trim();
+        const reasonVal = contentEl ? contentEl.value.trim() : '';
+        const editingId = idEl ? idEl.value : '';
+
+        const res = checkDuplicate(voucherVal, reasonVal, editingId);
+
+        if (res.isVoucherDup) {
+            const suggested = getNextVoucherNumber(typeVal);
+            alert(
+                `LỖI TRÙNG SỐ PHIẾU:\n` +
+                `Số chứng từ "${voucherVal}" đã tồn tại! Vui lòng đổi sang số khác (Gợi ý: ${suggested}).`
+            );
+            voucherEl.focus();
+            updateWarningUI();
+            return false;
+        }
+
+        if (res.isContentDup) {
+            const d = res.contentItem.date ? formatDateVN(res.contentItem.date) : '';
+            const proceed = confirm(
+                `CẢNH BÁO TRÙNG NỘI DUNG:\n` +
+                `Nội dung "${reasonVal}" đã có ở phiếu ${res.contentItem.voucherNo || '-'}${d ? ` (Ngày ${d})` : ''}.\n\n` +
+                `Bạn có chắc chắn muốn lưu phiếu này không?`
+            );
+            if (!proceed) return false;
+        }
+
+        return true;
+    }
+
     function bindEvents() {
-        const { typeEl, voucherEl, contentEl } = findModalFields();
+        const { typeEl, voucherEl, contentEl } = getFields();
+        ensureWarningBox(contentEl);
 
         if (typeEl && !typeEl.dataset.voucherBound) {
             typeEl.dataset.voucherBound = 'true';
             typeEl.addEventListener('change', () => {
-                const editingId = (typeof currentEditingId !== 'undefined') ? currentEditingId : null;
-                if (!editingId && voucherEl) {
-                    voucherEl.value = getNextVoucherNumber(typeEl.value);
+                const { idEl, voucherEl: vEl } = getFields();
+                if (vEl && (!idEl || !idEl.value)) {
+                    vEl.value = getNextVoucherNumber(typeEl.value);
                 }
                 updateWarningUI();
             });
@@ -546,49 +545,16 @@ const VoucherHelper = (() => {
             contentEl.addEventListener('input', updateWarningUI);
         }
 
-        // Tự động chèn bước kiểm tra vào hàm saveTransaction() nếu có trong code tổng
-        if (typeof window.saveTransaction === 'function' && !window.saveTransaction._wrapped) {
-            const originalSave = window.saveTransaction;
-            window.saveTransaction = function(...args) {
-                if (!validateBeforeSave()) return;
-                return originalSave.apply(this, args);
-            };
-            window.saveTransaction._wrapped = true;
+        const formEl = document.getElementById('form-transaction');
+        if (formEl && !formEl.dataset.voucherSubmitBound) {
+            formEl.dataset.voucherSubmitBound = 'true';
+            formEl.addEventListener('submit', function(e) {
+                if (!validateBeforeSave()) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
+            }, true);
         }
-    }
-
-    // Hàm kiểm tra chặn lưu khi trùng
-    function validateBeforeSave() {
-        const { typeEl, voucherEl, contentEl } = findModalFields();
-        if (!voucherEl) return true;
-
-        const typeVal = typeEl ? typeEl.value : 'INCOME';
-        const voucherVal = voucherEl.value.trim();
-        const contentVal = contentEl ? contentEl.value.trim() : '';
-        const editingId = (typeof currentEditingId !== 'undefined') ? currentEditingId : null;
-
-        const res = checkDuplicate(voucherVal, contentVal, editingId);
-
-        if (res.isVoucherDup) {
-            const suggested = getNextVoucherNumber(typeVal);
-            alert(`LỖI TRÙNG SỐ PHIẾU:\nSố chứng từ "${voucherVal}" đã tồn tại! Vui lòng đổi sang số khác (Gợi ý: ${suggested}).`);
-            voucherEl.focus();
-            updateWarningUI();
-            return false;
-        }
-
-        if (res.isContentDup) {
-            const vNo = res.contentItem.voucherNumber || res.contentItem.soCT || 'phiếu trước';
-            const d = res.contentItem.date || res.contentItem.ngayLap || '';
-            const proceed = confirm(
-                `CẢNH BÁO TRÙNG NỘI DUNG:\n` +
-                `Nội dung "${contentVal}" đã có ở phiếu ${vNo}${d ? ` (Ngày ${d})` : ''}.\n\n` +
-                `Bạn có chắc chắn muốn lưu phiếu này không?`
-            );
-            if (!proceed) return false;
-        }
-
-        return true;
     }
 
     document.addEventListener('DOMContentLoaded', bindEvents);
@@ -601,19 +567,16 @@ const VoucherHelper = (() => {
     };
 })();
 
-// Hàm trung gian gọi khi bấm nút "Tạo Phiếu Mới"
 function openTransactionModalWithAutoNumber(defaultType = 'INCOME') {
     if (typeof openTransactionModal === 'function') {
         openTransactionModal(defaultType);
     }
-    setTimeout(() => {
-        VoucherHelper.bindEvents();
-        const voucherEl = document.querySelector('#modal-voucher-number, #voucher-number, #so-ct, [name="voucherNumber"], [name="soCT"]');
-        if (voucherEl) {
-            voucherEl.value = VoucherHelper.getNextVoucherNumber(defaultType);
-        }
-        VoucherHelper.updateWarningUI();
-    }, 50);
+    VoucherHelper.bindEvents();
+    const voucherEl = document.getElementById('tx-voucher-no');
+    if (voucherEl) {
+        voucherEl.value = VoucherHelper.getNextVoucherNumber(defaultType);
+    }
+    VoucherHelper.updateWarningUI();
 }
 </script>
         <!-- TAB 4: STANDARD REPORT -->
