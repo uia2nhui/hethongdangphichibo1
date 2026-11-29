@@ -325,7 +325,7 @@
             </div>
         </div>
 
-<!-- TAB 3: TRANSACTION MANAGEMENT -->
+<!-- <!-- TAB 3: TRANSACTION MANAGEMENT -->
 <div id="tab-transactions" class="tab-content hidden space-y-5">
     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-4 items-center justify-between">
         <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
@@ -339,6 +339,12 @@
                 <option value="EXPENSE">Phiếu Chi</option>
                 <option value="RECEIPT">Giấy Biên Nhận Tiền</option>
                 <option value="INITIAL">Tồn Đầu / Chuyển Sang</option>
+            </select>
+            <select id="filter-year" onchange="filterTransactions()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="ALL">-- Tất cả các năm --</option>
+                <option value="2026">Năm 2026</option>
+                <option value="2027">Năm 2027</option>
+                <option value="2025">Năm 2025</option>
             </select>
             <input type="month" id="filter-month" onchange="filterTransactions()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
         </div>
@@ -378,11 +384,71 @@
     </div>
 </div>
 
-<!-- SCRIPT TỰ ĐỘNG TÍNH SỐ PHIẾU & CẢNH BÁO TRÙNG LẶP -->
+<!-- SCRIPT LỌC THEO NĂM & TỰ ĐỘNG TÍNH SỐ PHIẾU RESET THEO NĂM -->
 <script>
-const VoucherHelper = (() => {
-    const USE_PREFIX = true;
+function populateYearFilterOptions() {
+    const yearSelect = document.getElementById('filter-year');
+    if (!yearSelect) return;
 
+    const currentVal = yearSelect.value || 'ALL';
+    const years = new Set(['2025', '2026', '2027', String(new Date().getFullYear())]);
+    const list = Array.isArray(window.transactions) ? window.transactions : [];
+
+    list.forEach(t => {
+        const y = VoucherHelper.extractYear(t && (t.date || t.ngayLap || t.ngayChungTu));
+        if (/^\d{4}$/.test(y)) years.add(y);
+    });
+
+    const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+    yearSelect.innerHTML = `<option value="ALL">-- Tất cả các năm --</option>` +
+        sortedYears.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
+
+    yearSelect.value = Array.from(yearSelect.options).some(o => o.value === currentVal) ? currentVal : 'ALL';
+}
+
+function filterTransactions() {
+    const search = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    const typeFilter = document.getElementById('filter-type')?.value || 'ALL';
+    const yearFilter = document.getElementById('filter-year')?.value || 'ALL';
+    const monthFilter = document.getElementById('filter-month')?.value || '';
+    const list = Array.isArray(window.transactions) ? window.transactions : [];
+
+    const filtered = list.filter(t => {
+        const person = String(t.person || '').toLowerCase();
+        const reason = String(t.reason || '').toLowerCase();
+        const voucherNo = String(t.voucherNo || '').toLowerCase();
+        const itemYear = VoucherHelper.extractYear(t.date || t.ngayLap || t.ngayChungTu);
+
+        const matchesSearch = !search || person.includes(search) || reason.includes(search) || voucherNo.includes(search);
+        const matchesType = (typeFilter === 'ALL') || (VoucherHelper.normalizeType(t.type) === typeFilter);
+        const matchesYear = (yearFilter === 'ALL') || (itemYear === yearFilter);
+        const matchesMonth = !monthFilter || (t.date && String(t.date).startsWith(monthFilter));
+
+        return matchesSearch && matchesType && matchesYear && matchesMonth;
+    });
+
+    if (typeof renderTransactionsTable === 'function') {
+        renderTransactionsTable(filtered);
+    }
+}
+
+function resetFilters() {
+    const searchEl = document.getElementById('search-input');
+    const typeEl = document.getElementById('filter-type');
+    const yearEl = document.getElementById('filter-year');
+    const monthEl = document.getElementById('filter-month');
+
+    if (searchEl) searchEl.value = '';
+    if (typeEl) typeEl.value = 'ALL';
+    if (yearEl) yearEl.value = 'ALL';
+    if (monthEl) monthEl.value = '';
+
+    if (typeof renderTransactionsTable === 'function') {
+        renderTransactionsTable(window.transactions || []);
+    }
+}
+
+const VoucherHelper = (() => {
     const PREFIX_MAP = {
         'INCOME': 'PT',
         'EXPENSE': 'PC',
@@ -399,6 +465,15 @@ const VoucherHelper = (() => {
         return String(rawType || '').trim().toUpperCase();
     }
 
+    function extractYear(dateInput) {
+        const raw = String(dateInput || '').trim();
+        const isoMatch = raw.match(/^(\d{4})[-/]/);
+        if (isoMatch) return isoMatch[1];
+        const vnMatch = raw.match(/(\d{4})$/);
+        if (vnMatch) return vnMatch[1];
+        return String(new Date().getFullYear());
+    }
+
     function extractVoucherNo(item) {
         if (!item || typeof item !== 'object') return '';
         return String(
@@ -409,7 +484,7 @@ const VoucherHelper = (() => {
             item.voucher ??
             item['Số Chứng Từ'] ??
             ''
-        ).trim();
+        ).trim().toUpperCase();
     }
 
     function extractType(item) {
@@ -438,6 +513,7 @@ const VoucherHelper = (() => {
     function getFields() {
         return {
             typeEl: document.getElementById('tx-type'),
+            dateEl: document.getElementById('tx-date'),
             voucherEl: document.getElementById('tx-voucher-no'),
             contentEl: document.getElementById('tx-reason'),
             idEl: document.getElementById('tx-id')
@@ -459,51 +535,47 @@ const VoucherHelper = (() => {
         return box;
     }
 
-    function getNextVoucherNumber(type = 'INCOME') {
+    function getNextVoucherNumber(type = 'INCOME', dateOrYear = null) {
         const targetType = normalizeType(type);
         const prefix = PREFIX_MAP[targetType] || 'CT';
+        const { dateEl } = getFields();
+        const targetYear = extractYear(dateOrYear || (dateEl ? dateEl.value : ''));
         const list = Array.isArray(window.transactions) ? window.transactions : [];
         let maxNum = 0;
 
-        list.forEach(item => {
-            const itemType = extractType(item);
-            const rawNo = extractVoucherNo(item).toUpperCase();
-            if (!rawNo) return;
+        // Chỉ tính theo đúng mã tiền tố chuẩn (PT001, PC001...) trong cùng năm
+        const exactPattern = new RegExp(`^${prefix}(\\d+)$`);
 
-            if (USE_PREFIX) {
-                // Chỉ tính các phiếu cùng loại và có tiền tố đúng (VD: PT001..PT004)
-                if (itemType === targetType && rawNo.startsWith(prefix)) {
-                    const match = rawNo.slice(prefix.length).match(/(\d+)$/);
-                    if (match) {
-                        const num = parseInt(match[1], 10);
-                        if (!isNaN(num) && num > maxNum) {
-                            maxNum = num;
-                        }
-                    }
-                }
-            } else {
-                const match = rawNo.match(/(\d+)$/);
-                if (match) {
-                    const num = parseInt(match[1], 10);
-                    if (!isNaN(num) && num > maxNum) {
-                        maxNum = num;
-                    }
+        list.forEach(item => {
+            const itemYear = extractYear(item.date || item.ngayLap || item.ngayChungTu);
+            if (itemYear !== targetYear) return;
+
+            const itemType = extractType(item);
+            const rawNo = extractVoucherNo(item);
+            if (!rawNo || itemType !== targetType) return;
+
+            const match = rawNo.match(exactPattern);
+            if (match) {
+                const num = parseInt(match[1], 10);
+                if (!isNaN(num) && num > maxNum) {
+                    maxNum = num;
                 }
             }
         });
 
-        const nextVal = maxNum + 1;
-        return USE_PREFIX ? `${prefix}${String(nextVal).padStart(3, '0')}` : String(nextVal);
+        return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
     }
 
-    function checkDuplicate(voucherNo, reason, editingId = '') {
-        const cleanVoucher = String(voucherNo || '').trim().toLowerCase();
+    function checkDuplicate(voucherNo, reason, year, editingId = '') {
+        const cleanVoucher = String(voucherNo || '').trim().toUpperCase();
         const cleanReason = String(reason || '').trim().toLowerCase();
+        const targetYear = extractYear(year);
         const list = Array.isArray(window.transactions) ? window.transactions : [];
 
         const dupVoucher = cleanVoucher ? list.find(t => {
             if (editingId && String(t.id) === String(editingId)) return false;
-            return extractVoucherNo(t).toLowerCase() === cleanVoucher;
+            const itemYear = extractYear(t.date || t.ngayLap || t.ngayChungTu);
+            return itemYear === targetYear && extractVoucherNo(t) === cleanVoucher;
         }) : null;
 
         const dupContent = cleanReason.length > 3 ? list.find(t => {
@@ -520,7 +592,7 @@ const VoucherHelper = (() => {
     }
 
     function updateWarningUI() {
-        const { voucherEl, contentEl, idEl } = getFields();
+        const { dateEl, voucherEl, contentEl, idEl } = getFields();
         if (!voucherEl || !contentEl) return;
 
         const box = ensureWarningBox(contentEl);
@@ -528,12 +600,13 @@ const VoucherHelper = (() => {
         if (!box || !textEl) return;
 
         const editingId = idEl ? idEl.value : '';
-        const res = checkDuplicate(voucherEl.value, contentEl.value, editingId);
+        const yearVal = dateEl ? dateEl.value : '';
+        const res = checkDuplicate(voucherEl.value, contentEl.value, yearVal, editingId);
         const msgs = [];
 
         if (res.isVoucherDup) {
             const d = res.voucherItem.date ? formatDateVN(res.voucherItem.date) : '';
-            msgs.push(`<strong>Trùng Số CT:</strong> Số phiếu <b>${voucherEl.value}</b> đã tồn tại${d ? ` (Ngày: ${d})` : ''}.`);
+            msgs.push(`<strong>Trùng Số CT trong năm:</strong> Số phiếu <b>${voucherEl.value}</b> đã tồn tại${d ? ` (Ngày: ${d})` : ''}.`);
         }
         if (res.isContentDup) {
             const d = res.contentItem.date ? formatDateVN(res.contentItem.date) : '';
@@ -551,20 +624,22 @@ const VoucherHelper = (() => {
     }
 
     function validateBeforeSave() {
-        const { typeEl, voucherEl, contentEl, idEl } = getFields();
+        const { typeEl, dateEl, voucherEl, contentEl, idEl } = getFields();
         if (!voucherEl) return true;
 
         const typeVal = typeEl ? typeEl.value : 'INCOME';
-        const voucherVal = voucherEl.value.trim();
+        const dateVal = dateEl ? dateEl.value : '';
+        const voucherVal = voucherEl.value.trim().toUpperCase();
+        voucherEl.value = voucherVal;
         const reasonVal = contentEl ? contentEl.value.trim() : '';
         const editingId = idEl ? idEl.value : '';
 
-        const res = checkDuplicate(voucherVal, reasonVal, editingId);
+        const res = checkDuplicate(voucherVal, reasonVal, dateVal, editingId);
 
         if (res.isVoucherDup) {
-            const suggested = getNextVoucherNumber(typeVal);
+            const suggested = getNextVoucherNumber(typeVal, dateVal);
             alert(
-                `LỖI TRÙNG SỐ PHIẾU:\n` +
+                `LỖI TRÙNG SỐ PHIẾU TRONG NĂM:\n` +
                 `Số chứng từ "${voucherVal}" đã tồn tại! Vui lòng đổi sang số khác (Gợi ý: ${suggested}).`
             );
             voucherEl.focus();
@@ -586,19 +661,26 @@ const VoucherHelper = (() => {
         return true;
     }
 
+    function refreshAutoVoucherIfCreating() {
+        const { typeEl, dateEl, voucherEl, idEl } = getFields();
+        if (voucherEl && (!idEl || !idEl.value) && typeEl) {
+            voucherEl.value = getNextVoucherNumber(typeEl.value, dateEl ? dateEl.value : '');
+        }
+        updateWarningUI();
+    }
+
     function bindEvents() {
-        const { typeEl, voucherEl, contentEl } = getFields();
+        const { typeEl, dateEl, voucherEl, contentEl } = getFields();
         ensureWarningBox(contentEl);
 
         if (typeEl && !typeEl.dataset.voucherBound) {
             typeEl.dataset.voucherBound = 'true';
-            typeEl.addEventListener('change', () => {
-                const { idEl, voucherEl: vEl } = getFields();
-                if (vEl && (!idEl || !idEl.value)) {
-                    vEl.value = getNextVoucherNumber(typeEl.value);
-                }
-                updateWarningUI();
-            });
+            typeEl.addEventListener('change', refreshAutoVoucherIfCreating);
+        }
+
+        if (dateEl && !dateEl.dataset.voucherDateBound) {
+            dateEl.dataset.voucherDateBound = 'true';
+            dateEl.addEventListener('change', refreshAutoVoucherIfCreating);
         }
 
         if (voucherEl && !voucherEl.dataset.voucherBound) {
@@ -623,9 +705,14 @@ const VoucherHelper = (() => {
         }
     }
 
-    document.addEventListener('DOMContentLoaded', bindEvents);
+    document.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        populateYearFilterOptions();
+    });
 
     return {
+        normalizeType,
+        extractYear,
         getNextVoucherNumber,
         updateWarningUI,
         validateBeforeSave,
@@ -638,9 +725,10 @@ function openTransactionModalWithAutoNumber(defaultType = 'INCOME') {
         openTransactionModal(defaultType);
     }
     VoucherHelper.bindEvents();
+    const dateEl = document.getElementById('tx-date');
     const voucherEl = document.getElementById('tx-voucher-no');
     if (voucherEl) {
-        voucherEl.value = VoucherHelper.getNextVoucherNumber(defaultType);
+        voucherEl.value = VoucherHelper.getNextVoucherNumber(defaultType, dateEl ? dateEl.value : '');
     }
     VoucherHelper.updateWarningUI();
 }
