@@ -1519,22 +1519,8 @@
                         <thead><tr class="text-center font-bold bg-gray-100"><th rowspan="2">STT</th><th rowspan="2">Họ và Tên</th><th colspan="2">Ngày tháng năm sinh</th><th rowspan="2">Quê quán</th><th rowspan="2">Số ĐT</th><th rowspan="2">Địa chỉ</th><th rowspan="2">Số thẻ ĐV</th><th colspan="2">Ngày vào Đảng</th><th rowspan="2">Tuổi Đảng</th><th rowspan="2">Nghề nghiệp / Đối tượng</th><th rowspan="2">Thu nhập tính ĐP</th><th rowspan="2">Số tiền phải đóng</th><th rowspan="2">Số tiền nộp</th><th rowspan="2">Hình thức nộp</th><th rowspan="2">Chức vụ</th><th rowspan="2">Ghi chú</th></tr><tr class="text-center font-bold bg-gray-100"><th>Nam</th><th>Nữ</th><th>Kết nạp</th><th>Chính thức</th></tr></thead>
                         <tbody>${rows}<tr class="font-bold bg-gray-50"><td colspan="12" class="text-center uppercase">TỔNG CỘNG (${members.length} ĐẢNG VIÊN)</td><td class="text-right">${formatMoney(sumIncome)}</td><td class="text-right">${formatMoney(sumReq)}</td><td class="text-right">${formatMoney(sumPaid)}</td><td colspan="3" class="text-[10px]">TM: ${formatMoney(sumCash)} | CK: ${formatMoney(sumTransfer)}</td></tr></tbody>
 </table>
-<div class="grid grid-cols-2 text-center mt-6 text-xs">
-    <div>
-        <div class="font-bold uppercase">THỦ QUỸ</div>
-        <div class="h-16"></div>
-        <div class="font-bold uppercase">${config.treasurer}</div>
-    </div>
-    <div>
-        <div class="italic mb-1">${config.location}, ngày ${String(now.getDate()).padStart(2,'0')} tháng ${String(now.getMonth()+1).padStart(2,'0')} năm ${now.getFullYear()}</div>
-        <div class="font-bold uppercase leading-snug">
-            <div>T/M CHI BỘ 1</div>
-            <div>BÍ THƯ</div>
-        </div>
-        <div class="h-14"></div>
-        <div class="font-bold uppercase">${config.secretary}</div>
-    </div>
-</div>
+<div class="grid grid-cols-2 text-center mt-6 text-xs"><div><div class="font-bold uppercase">THỦ QUỸ</div><div class="h-16"></div><div class="font-bold uppercase">${config.treasurer}</div></div><div><div class="italic mb-1">${config.location}, ngày ${String(now.getDate()).padStart(2,'0')} tháng ${String(now.getMonth()+1).padStart(2,'0')} năm ${now.getFullYear()}</div><div class="font-bold uppercase">T/M CHI ỦY - BÍ THƯ</div><div class="h-14"></div><div class="font-bold uppercase">${config.secretary}</div></div></div>
+</div>`;
             window.print();
         }
 
