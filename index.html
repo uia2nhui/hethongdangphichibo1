@@ -828,7 +828,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
 
-     <!-- TAB 5: DETAILED REPORT -->
+  <!-- TAB 5: DETAILED REPORT -->
 <div id="tab-reports-detail" class="tab-content hidden space-y-6">
     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-4">
         <div>
@@ -1130,8 +1130,91 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.printReportByMode = function(mode) {
         window.switchDetailedReportMode(mode);
+
+        if (mode === 'MONTHLY') {
+            const previewArea = document.getElementById('detailed-report-preview-area');
+            if (!previewArea) {
+                window.print();
+                return;
+            }
+
+            const printWin = window.open('', '_blank', 'width=900,height=700');
+            if (!printWin) {
+                setTimeout(() => window.print(), 100);
+                return;
+            }
+
+            printWin.document.open();
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html lang="vi">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Báo Cáo Tổng Hợp Thu - Chi - Tồn Theo Tháng</title>
+                    <style>
+                        body {
+                            font-family: "Times New Roman", Times, serif;
+                            color: #111827;
+                            margin: 20px;
+                            background: #fff;
+                        }
+                        h3 {
+                            text-align: center;
+                            text-transform: uppercase;
+                            font-size: 18px;
+                            margin: 0 0 6px 0;
+                        }
+                        p {
+                            text-align: center;
+                            font-size: 13px;
+                            color: #374151;
+                            margin: 0 0 16px 0;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 13px;
+                        }
+                        th, td {
+                            border: 1px solid #4b5563;
+                            padding: 8px 10px;
+                        }
+                        th {
+                            background-color: #f3f4f6;
+                            font-weight: bold;
+                        }
+                        tfoot tr {
+                            background-color: #e5e7eb;
+                            font-weight: bold;
+                        }
+                        .text-center { text-align: center; }
+                        .text-right { text-align: right; }
+                        .font-bold { font-weight: bold; }
+                        .font-semibold { font-weight: 600; }
+                        @media print {
+                            body { margin: 10mm; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${previewArea.innerHTML}
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.print();
+                                window.close();
+                            }, 150);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+            return;
+        }
+
         setTimeout(() => {
-            if (mode === 'DETAIL' && typeof window.printDetailedReport === 'function') {
+            if (typeof window.printDetailedReport === 'function') {
                 window.printDetailedReport();
             } else {
                 window.print();
@@ -1145,7 +1228,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 })();
 </script>
-
         <!-- TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO TỪNG THÁNG -->
         <div id="tab-monthly-arrears" class="tab-content hidden space-y-5">
             <!-- Thanh điều khiển Upload file Excel từng tháng -->
