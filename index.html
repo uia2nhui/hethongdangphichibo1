@@ -1341,6 +1341,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     <label class="text-xs font-bold uppercase">Kỳ tháng:</label>
+                    <input type="month" id="arrears-se
+        <!-- TAB 6: THEO DÕI & TRUY THU ĐẢNG PHÍ THEO TỪNG THÁNG -->
+        <div id="tab-monthly-arrears" class="tab-content hidden space-y-5">
+            <!-- Thanh điều khiển Upload file Excel từng tháng -->
+            <div class="bg-gradient-to-r from-party-red to-red-700 text-white p-5 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold uppercase flex items-center">
+                        <i class="fa-solid fa-file-excel mr-2 text-party-yellow"></i> Sổ Theo Dõi & Truy Thu Đảng Phí Theo Tháng (Mẫu S01/ĐP)
+                    </h2>
+                    <p class="text-xs text-yellow-100 mt-1">Khi import file Excel hệ thống sẽ hiển thị tiền trên hệ thống & đối chiếu từng tháng với Tab Thực Tế (nhắc nộp thiếu bao nhiêu, chưa nộp bao nhiêu tháng)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="text-xs font-bold uppercase">Kỳ tháng:</label>
                     <input type="month" id="arrears-select-month" value="2026-11" onchange="renderArrearsDashboard()" class="text-gray-900 font-bold text-sm px-3 py-1.5 rounded-lg border border-white focus:outline-none">
                     <label class="bg-white hover:bg-yellow-50 text-party-red font-bold text-sm px-3.5 py-2 rounded-lg shadow cursor-pointer flex items-center transition">
                         <i class="fa-solid fa-upload mr-1.5"></i> Upload Excel (.xlsx) Kỳ Này
