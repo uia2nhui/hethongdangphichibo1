@@ -1261,7 +1261,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.printMonthlySummaryDirect = function() {
         window.switchDetailedReportMode('MONTHLY');
-        const htmlContent = buildMonthlySummaryHTML(getFilteredRangeTransactions());
+        const previewArea = document.getElementById('detailed-report-preview-area');
+        const htmlContent = previewArea && previewArea.innerHTML.trim()
+            ? previewArea.innerHTML
+            : buildMonthlySummaryHTML(getFilteredRangeTransactions());
 
         const printWindow = window.open('', '_blank', 'width=960,height=720');
         if (printWindow) {
@@ -1302,8 +1305,14 @@ document.addEventListener('DOMContentLoaded', () => {
                             page-break-inside: avoid;
                             break-inside: avoid;
                         }
+                        .grid > div {
+                            min-width: 0;
+                        }
+                        .grid > div > div:first-child > div,
                         .grid > div > div:last-child {
                             white-space: nowrap;
+                        }
+                        .grid > div > div:last-child {
                             padding-top: 44px;
                         }
                     </style>
