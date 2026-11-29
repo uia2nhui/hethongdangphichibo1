@@ -2854,19 +2854,82 @@ document.addEventListener('DOMContentLoaded', () => {
             `).join('');
         }
 
-        function filterTransactions() {
-            const search = document.getElementById('search-input').value.toLowerCase().trim();
-            const typeFilter = document.getElementById('filter-type').value;
-            const monthFilter = document.getElementById('filter-month').value;
-            const filtered = transactions.filter(t => {
-                const matchesSearch = t.person.toLowerCase().includes(search) || t.reason.toLowerCase().includes(search) || (t.voucherNo && t.voucherNo.toLowerCase().includes(search));
-                const matchesType = (typeFilter === 'ALL') || (t.type === typeFilter);
-                let matchesMonth = true;
-                if (monthFilter) matchesMonth = t.date.startsWith(monthFilter);
-                return matchesSearch && matchesType && matchesMonth;
-            });
-            renderTransactionsTable(filtered);
+     function filterTransactions() {
+    const search = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    const typeFilter = document.getElementById('filter-type')?.value || 'ALL';
+    const yearFilter = document.getElementById('filter-year')?.value || 'ALL';
+    const monthFilter = document.getElementById('filter-month')?.value || '';
+
+    const list = (typeof transactions !== 'undefined' && Array.isArray(transactions))
+        ? transactions
+        : (Array.isArray(window.transactions) ? window.transactions : []);
+
+    const filtered = list.filter(t => {
+        const person = String(t.person || '').toLowerCase();
+        const reason = String(t.reason || '').toLowerCase();
+        const voucherNo = String(t.voucherNo || '').toLowerCase();
+        const rawDate = String(t.date || '').trim();
+
+        const matchesSearch =
+            !search ||
+            person.includes(search) ||
+            reason.includes(search) ||
+            voucherNo.includes(search);
+
+        const matchesType = (typeFilter === 'ALL') || (t.type === typeFilter);
+
+        let matchesYear = true;
+        if (yearFilter !== 'ALL') {
+            matchesYear =
+                rawDate.startsWith(yearFilter + '-') ||
+                rawDate.startsWith(yearFilter + '/') ||
+                rawDate.endsWith('/' + yearFilter) ||
+                rawDate.endsWith('-' + yearFilter);
         }
+
+        let matchesMonth = true;
+        if (monthFilter) {
+            const [mYear, mMonth] = monthFilter.split('-');
+            matchesMonth =
+                rawDate.startsWith(monthFilter) ||
+                rawDate.includes(`/${mMonth}/${mYear}`) ||
+                rawDate.includes(`-${mMonth}-${mYear}`);
+        }
+
+        return matchesSearch && matchesType && matchesYear && matchesMonth;
+    });
+
+    if (filtered.length === 0) {
+        const tbody = document.getElementById('full-transactions-table');
+        if (tbody) {
+            const typeSelect = document.getElementById('filter-type');
+            const yearSelect = document.getElementById('filter-year');
+
+            const typeLabel = (typeFilter !== 'ALL' && typeSelect && typeSelect.selectedIndex >= 0)
+                ? typeSelect.options[typeSelect.selectedIndex].text.toLowerCase()
+                : 'giao dịch';
+
+            const yearLabel = (yearFilter !== 'ALL')
+                ? ` trong năm ${yearFilter}`
+                : '';
+
+            const monthLabel = monthFilter
+                ? ` (tháng ${monthFilter})`
+                : '';
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="px-4 py-8 text-center text-gray-500 text-sm">
+                        Hiện chưa có <strong>${typeLabel}</strong> nào${yearLabel}${monthLabel}.
+                    </td>
+                </tr>
+            `;
+        }
+        return;
+    }
+
+    renderTransactionsTable(filtered);
+}
 
         function resetFilters() {
             document.getElementById('search-input').value = '';
