@@ -13,7 +13,7 @@
             theme: {
                 extend: {
                     colors: {
-                        party: { red: '#da251d'saveTransaction, yellow: '#ffde00', dark: '#990000', gold: '#d4af37' }
+                        party: { red: '#da251d', yellow: '#ffde00', dark: '#990000', gold: '#d4af37' }
                     }
                 }
             }
@@ -1392,7 +1392,7 @@
                 address: (document.getElementById('tx-address')?.value || '').trim(),
                 reason: (document.getElementById('tx-reason')?.value || '').trim(),
                 amount: Number(document.getElementById('tx-amount')?.value) || 0,
-                imageUrl: document.getElementById('tx-image-url')?.value || ''
+                imageUrl: document.getElementById('tx-image-base64')?.value || document.getElementById('tx-image-url')?.value || ''
             };
 
             const idx = transactions.findIndex(x => x.id === obj.id);
@@ -1402,7 +1402,7 @@
             saveStateToStorage();
             refreshAllViews();
             showToast(idx >= 0 ? "Đã cập nhật phiếu!" : "Đã lưu phiếu mới!");
-            if (typeof closeModal === 'function') closeModal('modal-tx');
+            closeTransactionModal();
             await sendGoogleSheetAction(idx >= 0 ? "UPDATE" : "CREATE", obj);
         }
 
@@ -1933,7 +1933,168 @@
             showToast("Đã xuất file Excel Mẫu B01/ĐP!");
         }
 
-        có dữ liệu</td></tr>'}<tr class="font-bold bg-gray-100"><td colspan="5" class="text-center">TỔNG CỘNG (TỒN: ${formatMoney(ton+thu-chi)} Đ)</td><td class="text-right">${formatMoney(thu)}</td><td class="text-right">${formatMoney(chi)}</td></tr></tbody></table>${renderReportSignature()}</div>`;
+        function editTransaction(id) {
+            const tx = transactions.find(x => x.id === id);
+            if (!tx) return;
+            document.getElementById('form-transaction').reset();
+            document.getElementById('tx-id').value = tx.id;
+            document.getElementById('tx-type').value = tx.type || 'INCOME';
+            document.getElementById('tx-voucher-no').value = tx.voucherNo || '';
+            document.getElementById('tx-date').value = tx.date || '';
+            document.getElementById('tx-amount').value = tx.amount || 0;
+            document.getElementById('tx-person').value = tx.person || '';
+            document.getElementById('tx-address').value = tx.address || '';
+            document.getElementById('tx-reason').value = tx.reason || '';
+            document.getElementById('tx-image-url').value = (tx.imageUrl && !tx.imageUrl.startsWith('data:')) ? tx.imageUrl : '';
+            document.getElementById('tx-image-base64').value = (tx.imageUrl && tx.imageUrl.startsWith('data:')) ? tx.imageUrl : '';
+            updateWordsPreview();
+            updateVoucherWarningUI();
+            document.getElementById('modal-transaction').classList.remove('hidden');
+        }
+
+        async function deleteTransaction(id) {
+            const tx = transactions.find(x => x.id === id);
+            if (!tx || !confirm("Xóa phiếu này?")) return;
+            transactions = transactions.filter(x => x.id !== id);
+            saveStateToStorage();
+            refreshAllViews();
+            showToast("Đã xóa phiếu!");
+            await sendGoogleSheetAction("DELETE", tx);
+        }
+
+        function previewVoucher(id) {
+            const tx = transactions.find(x => x.id === id);
+            if (!tx) return;
+            const title = ({ INCOME: 'PHIẾU THU', EXPENSE: 'PHIẾU CHI', RECEIPT: 'GIẤY BIÊN NHẬN TIỀN', INITIAL: 'PHIẾU TỒN QUỸ' })[tx.type] || 'CHỨNG TỪ';
+            const [y, m, day] = String(tx.date || '').split('-').map(Number);
+            const dateStr = (y && m && day)
+                ? `Ngày ${String(day).padStart(2, '0')} tháng ${String(m).padStart(2, '0')} năm ${y}`
+                : formatDateVN(tx.date);
+            let html = `<div class="text-black">${renderReportHeader(`Số CT: <b>${tx.voucherNo || '......'}</b>`)}<div class="text-center my-4"><h2 class="text-2xl font-bold uppercase">${title}</h2><p class="italic text-sm">${dateStr}</p></div><div class="space-y-2 text-sm mt-6"><p><b>Người giao dịch:</b> ${tx.person}</p><p><b>Địa chỉ / Đơn vị:</b> ${tx.address || '...'}</p><p><b>Nội dung:</b> ${tx.reason}</p><p><b>Số tiền:</b> <b>${formatMoney(tx.amount)} VNĐ</b></p><p><b>Bằng chữ:</b> <span class="italic font-bold">${numberToVietnameseWords(tx.amount)}</span></p></div>${renderReportSignature(dateStr)}</div>`;
+            if (tx.imageUrl) html += `<div class="page-break text-center mt-8"><img src="${tx.imageUrl}" class="max-w-full max-h-[220mm] mx-auto border"></div>`;
+            document.getElementById('voucher-preview-card').innerHTML = html;
+            document.getElementById('modal-voucher-print').classList.remove('hidden');
+        }
+
+        function closeVoucherModal() {
+            document.getElementById('modal-voucher-print').classList.add('hidden');
+        }
+
+        function printVoucherDocument() {
+            const card = document.getElementById('voucher-preview-card');
+            if (!card) return;
+            executePrintHtml(card.innerHTML, '@page { size: A4 portrait; margin: 12mm; }');
+        }
+
+        function renderSelectedDetailedReport() {
+            const fromDate = document.getElementById('detail-from-date')?.value || '';
+            const toDate = document.getElementById('detail-to-date')?.value || '';
+            const mode = document.getElementById('detail-report-mode')?.value || 'DETAIL';
+            const area = document.getElementById('detailed-report-preview-area');
+            if (!area) return;
+
+            const sorted = [...transactions].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+            let ton = 0, thu = 0, chi = 0;
+            const filtered = [];
+
+            sorted.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                const d = String(t.date || '');
+                if (fromDate && d && d < fromDate) {
+                    if (t.type === 'INITIAL' || t.type === 'INCOME') ton += amt;
+                    else ton -= amt;
+                    return;
+                }
+                if (toDate && d && d > toDate) return;
+                if (t.type === 'INITIAL') {
+                    ton += amt;
+                } else {
+                    filtered.push(t);
+                }
+            });
+
+            let rowsHtml = '';
+            if (mode === 'MONTHLY') {
+                const byMonth = new Map();
+                filtered.forEach(t => {
+                    const p = String(t.date || '').slice(0, 7) || 'Khác';
+                    if (!byMonth.has(p)) byMonth.set(p, { period: p, thu: 0, chi: 0, count: 0 });
+                    const g = byMonth.get(p);
+                    const amt = Number(t.amount) || 0;
+                    if (t.type === 'INCOME') g.thu += amt;
+                    else g.chi += amt;
+                    g.count += 1;
+                });
+                let idx = 0;
+                byMonth.forEach(g => {
+                    idx++;
+                    thu += g.thu;
+                    chi += g.chi;
+                    rowsHtml += `<tr>
+                        <td class="text-center">${idx}</td>
+                        <td class="text-center font-semibold">${formatPeriodVN(g.period)}</td>
+                        <td class="text-center">-</td>
+                        <td>Tổng hợp giao dịch ${formatPeriodVN(g.period)} (${g.count} phiếu)</td>
+                        <td>${config.unitName}</td>
+                        <td class="text-right font-semibold text-emerald-700">${formatMoney(g.thu)}</td>
+                        <td class="text-right font-semibold text-red-700">${formatMoney(g.chi)}</td>
+                    </tr>`;
+                });
+            } else {
+                rowsHtml = filtered.map((t, i) => {
+                    const amt = Number(t.amount) || 0;
+                    const isInc = t.type === 'INCOME';
+                    if (isInc) thu += amt; else chi += amt;
+                    return `<tr>
+                        <td class="text-center">${i + 1}</td>
+                        <td class="text-center whitespace-nowrap">${formatDateVN(t.date)}</td>
+                        <td class="text-center font-semibold">${t.voucherNo || '-'}</td>
+                        <td>${t.reason || ''}</td>
+                        <td>${t.person || ''}</td>
+                        <td class="text-right font-semibold">${isInc ? formatMoney(amt) : ''}</td>
+                        <td class="text-right font-semibold">${!isInc ? formatMoney(amt) : ''}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            const rangeLabel = (fromDate || toDate)
+                ? `Từ ngày ${fromDate ? formatDateVN(fromDate) : '...'} đến ngày ${toDate ? formatDateVN(toDate) : '...'}`
+                : 'Toàn bộ thời gian';
+
+            area.innerHTML = `<div class="text-black">
+                ${renderReportHeader(`Tồn đầu kỳ: <b>${formatMoney(ton)} đ</b>`)}
+                <div class="text-center my-3">
+                    <h2 class="text-lg font-bold uppercase">SỔ TỔNG HỢP THU - CHI - TỒN QUỸ ĐẢNG PHÍ</h2>
+                    <p class="italic text-xs">${rangeLabel}</p>
+                </div>
+                <table class="w-full report-table border-collapse border border-black text-[11.5px]">
+                    <thead>
+                        <tr class="text-center font-bold bg-gray-100">
+                            <th class="w-10">STT</th>
+                            <th class="w-24">Ngày / Kỳ</th>
+                            <th class="w-20">Số CT</th>
+                            <th>Nội dung</th>
+                            <th class="w-36">Người giao dịch</th>
+                            <th class="w-28">Thu (đ)</th>
+                            <th class="w-28">Chi (đ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-gray-50 font-semibold">
+                            <td colspan="5" class="text-right">Số dư tồn đầu kỳ:</td>
+                            <td class="text-right">${formatMoney(ton)}</td>
+                            <td class="text-right">-</td>
+                        </tr>
+                        ${rowsHtml || '<tr><td colspan="7" class="text-center italic py-3">Không có dữ liệu</td></tr>'}
+                        <tr class="font-bold bg-gray-100">
+                            <td colspan="5" class="text-center">TỔNG CỘNG (TỒN CUỐI: ${formatMoney(ton + thu - chi)} Đ)</td>
+                            <td class="text-right">${formatMoney(thu)}</td>
+                            <td class="text-right">${formatMoney(chi)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                ${renderReportSignature()}
+            </div>`;
         }
         function printDetailedPreview() { renderSelectedDetailedReport(); document.getElementById('print-section').innerHTML = document.getElementById('detailed-report-preview-area').innerHTML; window.print(); }
 
