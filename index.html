@@ -13,7 +13,7 @@
             theme: {
                 extend: {
                     colors: {
-                        party: { red: '#da251d', yellow: '#ffde00', dark: '#990000', gold: '#d4af37' }
+                        party: { red: '#da251d'saveTransaction, yellow: '#ffde00', dark: '#990000', gold: '#d4af37' }
                     }
                 }
             }
@@ -1380,19 +1380,37 @@
             document.getElementById('tx-words-preview').textContent = numberToVietnameseWords(parseFloat(document.getElementById('tx-amount').value) || 0);
         }
 
-        async function saveTransaction(e) {
+      async function saveTransaction(e) {
             e.preventDefault();
-            const id = document.getElementById('tx-id').value;
+            const id = document.getElementById('tx-id')?.value || '';
             const obj = {
                 id: id || ('tx-' + Date.now()),
-                type: document.getElementById('tx-type').value,
-                voucherNo: document.getElementById('tx-voucher-no').value.trim().toUpperCase(),
-                date: document.getElementById('tx-date').value,let b01CustomByPeriod = JSON.parse(localStorage.getItem('party_fee_b01_custom') || '{}');
+                type: document.getElementById('tx-type')?.value || 'INCOME',
+                voucherNo: (document.getElementById('tx-voucher-no')?.value || '').trim().toUpperCase(),
+                date: document.getElementById('tx-date')?.value || '',
+                person: (document.getElementById('tx-person')?.value || '').trim(),
+                address: (document.getElementById('tx-address')?.value || '').trim(),
+                reason: (document.getElementById('tx-reason')?.value || '').trim(),
+                amount: Number(document.getElementById('tx-amount')?.value) || 0,
+                imageUrl: document.getElementById('tx-image-url')?.value || ''
+            };
+
+            const idx = transactions.findIndex(x => x.id === obj.id);
+            if (idx >= 0) transactions[idx] = obj;
+            else transactions.unshift(obj);
+
+            saveStateToStorage();
+            refreshAllViews();
+            showToast(idx >= 0 ? "Đã cập nhật phiếu!" : "Đã lưu phiếu mới!");
+            if (typeof closeModal === 'function') closeModal('modal-tx');
+            await sendGoogleSheetAction(idx >= 0 ? "UPDATE" : "CREATE", obj);
+        }
+
+        let b01CustomByPeriod = JSON.parse(localStorage.getItem('party_fee_b01_custom') || '{}');
 
         function saveB01CustomState() {
             try { localStorage.setItem('party_fee_b01_custom', JSON.stringify(b01CustomByPeriod)); } catch (_) {}
         }
-
         function computeQuarterMonths(periodStr) {
             const [yStr, mStr] = (periodStr || '2026-11').split('-');
             const yr = parseInt(yStr, 10) || 2026;
