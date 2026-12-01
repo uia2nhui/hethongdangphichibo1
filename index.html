@@ -50,7 +50,14 @@
                     <button type="button" onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center">
                         <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Nạp Sheet
                     </button>
-                    <button type="button" onclick="downloadSelfHtmlFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center">
+                    <button type="button" onclick="exportBackupJson()" class="bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Sao lưu toàn bộ dữ liệu ra file JSON">
+                        <i class="fa-solid fa-file-export mr-1"></i> Sao lưu JSON
+                    </button>
+                    <label class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center cursor-pointer" title="Khôi phục dữ liệu từ file JSON">
+                        <i class="fa-solid fa-file-import mr-1"></i> Nạp JSON
+                        <input type="file" accept=".json" hidden onchange="importBackupJson(event)">
+                    </label>
+                    <button type="button" onclick="downloadSelfHtmlFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Tải file HTML kèm dữ liệu mới nhất">
                         <i class="fa-solid fa-download mr-1"></i> Tải .HTML
                     </button>
                     <button type="button" onclick="openSettingsModal()" class="bg-red-900 hover:bg-black text-white font-medium px-2.5 py-1.5 rounded-lg text-xs transition">
@@ -752,11 +759,20 @@
             {"stt":71,"hoTen":"Phan Thị Hoàng Hạnh","mucThang":12000,"daNopThangNay":12000,"daNopTruyThu":0,"tuNguyen":0},{"stt":72,"hoTen":"TRẦN NGỌC LANG","mucThang":4000,"daNopThangNay":4000,"daNopTruyThu":0,"tuNguyen":0},{"stt":73,"hoTen":"TÔ TẤN NGHĨA","mucThang":10000,"daNopThangNay":10000,"daNopTruyThu":0,"tuNguyen":0},{"stt":74,"hoTen":"TRẦN NGỌC TÔN","mucThang":65000,"daNopThangNay":65000,"daNopTruyThu":0,"tuNguyen":0},{"stt":75,"hoTen":"ĐẶNG TRUNG SINH","mucThang":12000,"daNopThangNay":12000,"daNopTruyThu":0,"tuNguyen":0}
         ];
 
-        let config = JSON.parse(localStorage.getItem('party_fee_config') || 'null') || { ...DEFAULT_CONFIG };
-        let transactions = JSON.parse(localStorage.getItem('party_fee_transactions') || '[]');
-        let members = JSON.parse(localStorage.getItem('party_fee_members') || 'null') || JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
-        let monthlyArrearsData = JSON.parse(localStorage.getItem('party_fee_monthly_arrears') || 'null') || { "2026-10": SEED_ARREARS_T10 };
-        let feeRates = JSON.parse(localStorage.getItem('party_fee_rates') || 'null') || {
+        function getEmbeddedAppState() {
+            try {
+                const el = document.getElementById('embedded-app-state');
+                if (el && el.textContent.trim()) return JSON.parse(el.textContent);
+            } catch (e) { console.warn('Không đọc được embedded state:', e); }
+            return null;
+        }
+        const __EMBEDDED_STATE__ = getEmbeddedAppState();
+
+        let config = JSON.parse(localStorage.getItem('party_fee_config') || 'null') || (__EMBEDDED_STATE__?.config) || { ...DEFAULT_CONFIG };
+        let transactions = JSON.parse(localStorage.getItem('party_fee_transactions') || 'null') || (__EMBEDDED_STATE__?.transactions) || [];
+        let members = JSON.parse(localStorage.getItem('party_fee_members') || 'null') || (__EMBEDDED_STATE__?.members) || JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
+        let monthlyArrearsData = JSON.parse(localStorage.getItem('party_fee_monthly_arrears') || 'null') || (__EMBEDDED_STATE__?.monthlyArrearsData) || { "2026-10": SEED_ARREARS_T10 };
+        let feeRates = JSON.parse(localStorage.getItem('party_fee_rates') || 'null') || (__EMBEDDED_STATE__?.feeRates) || {
             minWage: 4140000, bhxhPct: 1.0, retiredPct: 0.5, workingNoBhxhPct: 0.3, retireAgeNoPensionPct: 0.2, studentFixed: 5000, reducedBasePct: 1.0
         };
         let selectedDetailMemberId = null;
@@ -768,7 +784,12 @@
                 localStorage.setItem('party_fee_members', JSON.stringify(members));
                 localStorage.setItem('party_fee_monthly_arrears', JSON.stringify(monthlyArrearsData));
                 localStorage.setItem('party_fee_rates', JSON.stringify(feeRates));
-            } catch (_) {}
+                return true;
+            } catch (err) {
+                console.error('Lỗi lưu localStorage:', err);
+                showToast('Cảnh báo: Bộ nhớ trình duyệt đầy hoặc bị chặn! Hãy dùng nút "Sao lưu JSON" hoặc "Tải .HTML" để lưu dữ liệu.', 'error');
+                return false;
+            }
         }
 
         window.onload = function() {
@@ -777,7 +798,9 @@
             document.getElementById('detail-to-date').value = now.toISOString().split('T')[0];
             updateHeaderDisplay();
             refreshAllViews();
-            fetchDataFromGoogleSheet();
+            if (!transactions.length) {
+                fetchDataFromGoogleSheet(true);
+            }
         };
 
         function refreshAllViews() {
@@ -1288,12 +1311,20 @@
         }
 
         // ================= CHỨNG TỪ & GOOGLE SHEET =================
-        function fetchDataFromGoogleSheet() {
+        function fetchDataFromGoogleSheet(isInitial = false) {
+            if (!isInitial && transactions.length > 0) {
+                if (!confirm("Nạp dữ liệu từ Google Sheet sẽ ghi đè danh sách phiếu hiện tại trên máy. Tiếp tục?")) return;
+            }
             const cbName = "__sheetCb_" + Date.now();
             const script = document.createElement("script");
             window[cbName] = function(data) {
                 delete window[cbName]; script.remove();
-                if (Array.isArray(data)) { transactions = data; saveStateToStorage(); refreshAllViews(); showToast(`Đã nạp ${data.length} phiếu từ Sheet!`); }
+                if (Array.isArray(data) && (data.length > 0 || !isInitial)) {
+                    transactions = data;
+                    saveStateToStorage();
+                    refreshAllViews();
+                    showToast(`Đã nạp ${data.length} phiếu từ Sheet!`);
+                }
             };
             script.src = `${GOOGLE_SHEET_API_URL}?callback=${encodeURIComponent(cbName)}&t=${Date.now()}`;
             document.head.appendChild(script);
@@ -1446,7 +1477,28 @@
         function handleImageUpload(ev) {
             const file = ev.target.files[0]; if (!file) return;
             const reader = new FileReader();
-            reader.onload = e => { document.getElementById('tx-image-base64').value = e.target.result; document.getElementById('tx-image-url').value = ''; };
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 900;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    document.getElementById('tx-image-base64').value = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('tx-image-url').value = '';
+                    showToast('Đã nén ảnh chứng từ để tiết kiệm bộ nhớ!');
+                };
+                img.onerror = () => {
+                    document.getElementById('tx-image-base64').value = e.target.result;
+                    document.getElementById('tx-image-url').value = '';
+                };
+                img.src = e.target.result;
+            };
             reader.readAsDataURL(file);
         }
 
@@ -1469,18 +1521,19 @@
                 imageUrl: document.getElementById('tx-image-base64')?.value || document.getElementById('tx-image-url')?.value || ''
             };
 
-            const idx = transactions.findIndex(x => x.id === obj.id);
+            const idx = transactions.findIndex(x => String(x.id) === String(obj.id));
             if (idx >= 0) transactions[idx] = obj;
             else transactions.unshift(obj);
 
             saveStateToStorage();
             refreshAllViews();
+            filterTransactions();
             showToast(idx >= 0 ? "Đã cập nhật phiếu!" : "Đã lưu phiếu mới!");
             closeTransactionModal();
             await sendGoogleSheetAction(idx >= 0 ? "UPDATE" : "CREATE", obj);
         }
 
-        let b01CustomByPeriod = JSON.parse(localStorage.getItem('party_fee_b01_custom') || '{}');
+        let b01CustomByPeriod = JSON.parse(localStorage.getItem('party_fee_b01_custom') || 'null') || (__EMBEDDED_STATE__?.b01CustomByPeriod) || {};
 
         function saveB01CustomState() {
             try { localStorage.setItem('party_fee_b01_custom', JSON.stringify(b01CustomByPeriod)); } catch (_) {}
@@ -2437,7 +2490,7 @@
         }
 
         function previewVoucher(id) {
-            const t = transactions.find(x => x.id === id); if (!t) return;
+            const t = transactions.find(x => String(x.id) === String(id)); if (!t) return;
             document.getElementById('voucher-preview-card').innerHTML = buildVoucherHtml(t);
             document.getElementById('modal-voucher-print').classList.remove('hidden');
         }
@@ -2448,7 +2501,7 @@
         }
 
         function editTransaction(id) {
-            const t = transactions.find(x => x.id === id); if (!t) return;
+            const t = transactions.find(x => String(x.id) === String(id)); if (!t) return;
             openTransactionModalWithAutoNumber(t.type);
             document.getElementById('tx-id').value = t.id;
             document.getElementById('tx-voucher-no').value = t.voucherNo || '';
@@ -2463,22 +2516,89 @@
         }
 
         async function deleteTransaction(id) {
-            const t = transactions.find(x => x.id === id);
+            const t = transactions.find(x => String(x.id) === String(id));
             if (!t || !confirm(`Xóa phiếu ${t.voucherNo || ''} (${t.person})?`)) return;
-            transactions = transactions.filter(x => x.id !== id);
+            transactions = transactions.filter(x => String(x.id) !== String(id));
             saveStateToStorage(); refreshAllViews(); showToast("Đã xóa phiếu!");
             await sendGoogleSheetAction("DELETE", t);
         }
 
+        function exportBackupJson() {
+            const backup = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                config,
+                transactions,
+                members,
+                monthlyArrearsData,
+                feeRates,
+                b01CustomByPeriod
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Sao_Luu_Dang_Phi_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+            showToast("Đã xuất file sao lưu .JSON!");
+        }
+
+        function importBackupJson(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.config) config = { ...DEFAULT_CONFIG, ...data.config };
+                    if (Array.isArray(data.transactions)) transactions = data.transactions;
+                    if (Array.isArray(data.members)) members = data.members;
+                    if (data.monthlyArrearsData && typeof data.monthlyArrearsData === 'object') monthlyArrearsData = data.monthlyArrearsData;
+                    if (data.feeRates && typeof data.feeRates === 'object') feeRates = { ...feeRates, ...data.feeRates };
+                    if (data.b01CustomByPeriod && typeof data.b01CustomByPeriod === 'object') b01CustomByPeriod = data.b01CustomByPeriod;
+                    saveStateToStorage();
+                    saveB01CustomState();
+                    updateHeaderDisplay();
+                    refreshAllViews();
+                    showToast("Đã khôi phục toàn bộ dữ liệu từ file .JSON!");
+                } catch (err) {
+                    console.error(err);
+                    showToast("File sao lưu JSON không hợp lệ!", "error");
+                }
+            };
+            reader.readAsText(file, "utf-8");
+            ev.target.value = "";
+        }
+
         function downloadSelfHtmlFile() {
             const clone = document.documentElement.cloneNode(true);
-            clone.querySelectorAll('#print-section, #dashboard-recent-table, #members-table-body, #full-transactions-table, #arrears-table-body, #standard-report-preview-area, #detailed-report-preview-area, #year-reconcile-tbody').forEach(el => { el.innerHTML = ''; });
+            clone.querySelectorAll('#print-section, #dashboard-recent-table, #members-table-body, #full-transactions-table, #arrears-table-body, #standard-report-preview-area, #detailed-report-preview-area, #year-reconcile-tbody, #year-reconcile-kpis, #year-reconcile-summary-text').forEach(el => { el.innerHTML = ''; });
+            clone.querySelectorAll('#modal-member, #modal-fee-rates, #modal-transaction, #modal-voucher-print, #modal-settings, #toast, #member-detail-panel').forEach(el => el.classList.add('hidden'));
+
+            const embeddedPayload = JSON.stringify({
+                config,
+                transactions,
+                members,
+                monthlyArrearsData,
+                feeRates,
+                b01CustomByPeriod
+            }).replace(/<\/script/gi, '<\\/script');
+
+            const oldEmbedded = clone.querySelector('#embedded-app-state');
+            if (oldEmbedded) oldEmbedded.remove();
+
+            const stateScript = clone.ownerDocument.createElement('script');
+            stateScript.id = 'embedded-app-state';
+            stateScript.type = 'application/json';
+            stateScript.textContent = embeddedPayload;
+            clone.querySelector('body').insertBefore(stateScript, clone.querySelector('body').firstChild);
+
             const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url; a.download = "Quan_Ly_Dang_Phi_Chi_Bo.html";
             document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-            showToast("Đã tải file .HTML!");
+            showToast("Đã tải file .HTML kèm toàn bộ dữ liệu đã sửa!");
         }
     </script>
 </body>
