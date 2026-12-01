@@ -47,8 +47,11 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center">
+                    <button type="button" onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Tải toàn bộ dữ liệu từ Google Sheet về">
                         <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Nạp Sheet
+                    </button>
+                    <button type="button" onclick="syncFullStateToGoogleSheet(true)" class="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Đẩy toàn bộ dữ liệu hiện tại lên Google Sheet">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Lưu Sheet
                     </button>
                     <button type="button" onclick="exportBackupJson()" class="bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Sao lưu toàn bộ dữ liệu ra file JSON">
                         <i class="fa-solid fa-file-export mr-1"></i> Sao lưu JSON
@@ -621,6 +624,7 @@
                     <div><label class="block font-semibold uppercase mb-1">Thủ quỹ</label><input type="text" id="cfg-treasurer" class="w-full border rounded-lg p-1.5" required></div>
                 </div>
                 <div><label class="block font-semibold uppercase mb-1">Nơi nhận báo cáo</label><input type="text" id="cfg-receiver-report" class="w-full border rounded-lg p-1.5" required></div>
+                <div><label class="block font-semibold uppercase mb-1 text-blue-700">Link Google Apps Script (Đồng bộ Sheet)</label><input type="url" id="cfg-sheet-api-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-blue-300 rounded-lg p-1.5 text-[11px] font-mono"></div>
                 <div class="flex justify-end gap-2 pt-2 border-t">
                     <button type="button" onclick="closeSettingsModal()" class="px-3.5 py-1.5 border rounded-lg">Hủy</button>
                     <button type="submit" class="px-4 py-1.5 bg-gray-900 text-white font-semibold rounded-lg">Lưu</button>
@@ -999,6 +1003,7 @@
             selectedDetailMemberId = null;
             document.getElementById('member-detail-panel')?.classList.add('hidden');
         }
+        
         function editMemberFromDetailPanel() {
             if (selectedDetailMemberId) openMemberModal(selectedDetailMemberId);
         }
@@ -1127,6 +1132,7 @@
             saveStateToStorage();
             refreshAllViews();
             closeMemberModal();
+            syncFullStateToGoogleSheet(false);
         }
 
         function deleteMember(id) {
@@ -1137,6 +1143,7 @@
             saveStateToStorage();
             refreshAllViews();
             showToast("Đã xóa đảng viên!");
+            syncFullStateToGoogleSheet(false);
         }
 
         function getPaymentMethodBadge(method) {
@@ -1311,40 +1318,81 @@
         }
 
         // ================= CHỨNG TỪ & GOOGLE SHEET =================
+        function getActiveSheetApiUrl() {
+            return (config && config.sheetApiUrl) ? config.sheetApiUrl : GOOGLE_SHEET_API_URL;
+        }
+
         function fetchDataFromGoogleSheet(isInitial = false) {
-            if (!isInitial && transactions.length > 0) {
-                if (!confirm("Nạp dữ liệu từ Google Sheet sẽ ghi đè danh sách phiếu hiện tại trên máy. Tiếp tục?")) return;
+            const apiUrl = getActiveSheetApiUrl();
+            if (!apiUrl) return;
+            if (!isInitial && (transactions.length > 0 || members.length > 0)) {
+                if (!confirm("Nạp dữ liệu từ Google Sheet sẽ cập nhật dữ liệu hiện tại trên máy. Tiếp tục?")) return;
             }
             const cbName = "__sheetCb_" + Date.now();
             const script = document.createElement("script");
             window[cbName] = function(data) {
                 delete window[cbName]; script.remove();
-                if (Array.isArray(data) && (data.length > 0 || !isInitial)) {
-                    transactions = data;
+                if (Array.isArray(data)) {
+                    if (data.length > 0 || !isInitial) {
+                        transactions = data;
+                        saveStateToStorage();
+                        refreshAllViews();
+                        showToast(`Đã nạp ${data.length} phiếu từ Google Sheet!`);
+                    }
+                } else if (data && typeof data === 'object') {
+                    if (Array.isArray(data.transactions)) transactions = data.transactions;
+                    if (Array.isArray(data.members) && data.members.length > 0) members = data.members;
+                    if (data.monthlyArrearsData && typeof data.monthlyArrearsData === 'object') monthlyArrearsData = data.monthlyArrearsData;
+                    if (data.config && typeof data.config === 'object') config = { ...DEFAULT_CONFIG, ...config, ...data.config };
+                    if (data.feeRates && typeof data.feeRates === 'object') feeRates = { ...feeRates, ...data.feeRates };
+                    if (data.b01CustomByPeriod && typeof data.b01CustomByPeriod === 'object') b01CustomByPeriod = data.b01CustomByPeriod;
                     saveStateToStorage();
+                    saveB01CustomState();
+                    updateHeaderDisplay();
                     refreshAllViews();
-                    showToast(`Đã nạp ${data.length} phiếu từ Sheet!`);
+                    showToast("Đã đồng bộ toàn bộ dữ liệu từ Google Sheet về!");
                 }
             };
-            script.src = `${GOOGLE_SHEET_API_URL}?callback=${encodeURIComponent(cbName)}&t=${Date.now()}`;
+            script.src = `${apiUrl}?callback=${encodeURIComponent(cbName)}&mode=FULL&t=${Date.now()}`;
             document.head.appendChild(script);
         }
 
-        function sendGoogleSheetAction(action, transaction) {
+        function sendGoogleSheetAction(action, payloadObj) {
+            const apiUrl = getActiveSheetApiUrl();
+            if (!apiUrl) return Promise.resolve();
             return new Promise((resolve) => {
                 let iframe = document.getElementById("gs-sync-frame");
                 if (!iframe) { iframe = document.createElement("iframe"); iframe.name = iframe.id = "gs-sync-frame"; iframe.style.display = "none"; document.body.appendChild(iframe); }
                 const nonce = "sync-" + Date.now();
                 const form = document.createElement("form");
-                form.method = "POST"; form.action = GOOGLE_SHEET_API_URL; form.target = iframe.name; form.style.display = "none";
+                form.method = "POST"; form.action = apiUrl; form.target = iframe.name; form.style.display = "none";
                 const inp = document.createElement("input"); inp.type = "hidden"; inp.name = "postData";
-                inp.value = JSON.stringify({ action, transaction, nonce });
+                const body = (action === "SYNC_FULL")
+                    ? { action: "SYNC_FULL", state: payloadObj, nonce }
+                    : { action, transaction: payloadObj, nonce };
+                inp.value = JSON.stringify(body);
                 form.appendChild(inp); document.body.appendChild(form);
                 const onMsg = ev => { if (ev.data?.channel === "PARTY_FEE_SHEET_SYNC" && ev.data?.nonce === nonce) { window.removeEventListener("message", onMsg); form.remove(); resolve(ev.data); } };
                 window.addEventListener("message", onMsg);
-                setTimeout(() => { window.removeEventListener("message", onMsg); form.remove(); resolve(); }, 4000);
+                setTimeout(() => { window.removeEventListener("message", onMsg); form.remove(); resolve(); }, 4500);
                 form.submit();
             });
+        }
+
+        async function syncFullStateToGoogleSheet(notify = false) {
+            const fullState = {
+                config,
+                feeRates,
+                transactions,
+                members,
+                monthlyArrearsData,
+                b01CustomByPeriod
+            };
+            const res = await sendGoogleSheetAction("SYNC_FULL", fullState);
+            if (notify) {
+                if (res && res.ok) showToast("Đã lưu toàn bộ dữ liệu lên Google Sheet!");
+                else showToast("Đã gửi lệnh đồng bộ lên Google Sheet (kiểm tra Apps Script nếu chưa thấy dữ liệu)!", "info");
+            }
         }
 
         function calculateTotals() {
@@ -2377,6 +2425,7 @@
             row[field] = Math.max(0, Number(val) || 0);
             saveStateToStorage();
             renderArrearsDashboard();
+            syncFullStateToGoogleSheet(false);
         }
 
         function renderArrearsDashboard() {
@@ -2454,6 +2503,7 @@
             monthlyArrearsData = { "2026-10": JSON.parse(JSON.stringify(SEED_ARREARS_T10)) };
             saveStateToStorage();
             renderArrearsDashboard();
+            syncFullStateToGoogleSheet(false);
             showToast("Đã khôi phục dữ liệu Tháng 10/2026!");
         }
 
@@ -2465,6 +2515,7 @@
             document.getElementById('cfg-secretary').value = config.secretary;
             document.getElementById('cfg-treasurer').value = config.treasurer;
             document.getElementById('cfg-receiver-report').value = config.receiverReport || DEFAULT_CONFIG.receiverReport;
+            document.getElementById('cfg-sheet-api-url').value = config.sheetApiUrl || GOOGLE_SHEET_API_URL;
             document.getElementById('modal-settings').classList.remove('hidden');
         }
         function closeSettingsModal() { document.getElementById('modal-settings').classList.add('hidden'); }
@@ -2476,10 +2527,12 @@
                 location: document.getElementById('cfg-location').value.trim(),
                 secretary: document.getElementById('cfg-secretary').value.trim(),
                 treasurer: document.getElementById('cfg-treasurer').value.trim(),
-                receiverReport: document.getElementById('cfg-receiver-report').value.trim()
+                receiverReport: document.getElementById('cfg-receiver-report').value.trim(),
+                sheetApiUrl: document.getElementById('cfg-sheet-api-url').value.trim() || GOOGLE_SHEET_API_URL
             };
             saveStateToStorage(); updateHeaderDisplay(); refreshAllViews(); closeSettingsModal();
             showToast("Đã lưu cài đặt!");
+            syncFullStateToGoogleSheet(false);
         }
 
         function buildVoucherHtml(t) {
