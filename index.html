@@ -268,62 +268,195 @@
         </div>
 
         <!-- TAB 4: STANDARD REPORT (MẪU B01/ĐP) -->
-        <div id="tab-reports-standard" class="tab-content hidden space-y-5">
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-3">
-                <div>
-                    <h2 class="text-base font-bold text-gray-800 flex items-center"><i class="fa-solid fa-table-cells text-party-red mr-2"></i> Báo Cáo Thu, Nộp Đảng Phí Của Chi Bộ (Mẫu B01/ĐP)</h2>
-                    <p class="text-xs text-gray-500">Tự động đồng bộ từ DS Đảng viên & Sổ Thu-Chi; cho phép chỉnh sửa trực tiếp các chỉ tiêu báo cáo</p>
-                </div>
-                <div class="flex flex-wrap gap-2 items-center">
-                    <input type="month" id="report-period-month" value="2026-11" onchange="onReportPeriodOrAutoChange()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-                    <button type="button" onclick="syncB01FromSystemData(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition flex items-center"><i class="fa-solid fa-rotate mr-1"></i> Nạp Tự Động</button>
-                    <button type="button" onclick="exportStandardReportExcel()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition flex items-center"><i class="fa-solid fa-file-excel mr-1"></i> Xuất .XLSX</button>
-                    <button type="button" onclick="printB01OnlyReport()" class="bg-party-red hover:bg-red-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow transition flex items-center"><i class="fa-solid fa-print mr-1.5"></i> In Riêng Mẫu B01/ĐP</button>
-                    <button type="button" onclick="printSummaryReport()" class="bg-amber-700 hover:bg-amber-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow transition flex items-center"><i class="fa-solid fa-layer-group mr-1.5"></i> In Báo Cáo Tổng Hợp</button>
-                </div>
-            </div>
+<div id="tab-reports-standard" class="tab-content hidden space-y-5">
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-3">
+        <div>
+            <h2 class="text-base font-bold text-gray-800 flex items-center"><i class="fa-solid fa-table-cells text-party-red mr-2"></i> Báo Cáo Thu, Nộp Đảng Phí Của Chi Bộ (Mẫu B01/ĐP)</h2>
+            <p class="text-xs text-gray-500">Tự động đồng bộ từ DS Đảng viên & Sổ Thu-Chi; cho phép chỉnh sửa trực tiếp các chỉ tiêu báo cáo</p>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+            <input type="month" id="report-period-month" value="2026-11" onchange="onReportPeriodOrAutoChange(); autoAccumulateB01Quarter();" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+            <button type="button" onclick="syncB01FromSystemData(true); autoAccumulateB01Quarter(true);" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition flex items-center"><i class="fa-solid fa-rotate mr-1"></i> Nạp Tự Động</button>
+            <button type="button" onclick="exportStandardReportExcel()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition flex items-center"><i class="fa-solid fa-file-excel mr-1"></i> Xuất .XLSX</button>
+            <button type="button" onclick="printB01OnlyReport()" class="bg-party-red hover:bg-red-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow transition flex items-center"><i class="fa-solid fa-print mr-1.5"></i> In Riêng Mẫu B01/ĐP</button>
+            <button type="button" onclick="printSummaryReport()" class="bg-amber-700 hover:bg-amber-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow transition flex items-center"><i class="fa-solid fa-layer-group mr-1.5"></i> In Báo Cáo Tổng Hợp</button>
+        </div>
+    </div>
 
-            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-bold uppercase text-amber-950"><i class="fa-solid fa-pen-to-square mr-1"></i> Bổ Sung / Chỉnh Sửa Chỉ Tiêu Mẫu B01/ĐP & Đối Chiếu Nội Dung Phiếu Thu - Chi</span>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="applyVoucherMatchedToB01()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Điền theo Nội dung Phiếu</button>
-                        <button type="button" onclick="resetB01CustomForPeriod()" class="text-xs bg-white hover:bg-gray-100 border border-amber-300 text-gray-800 font-semibold px-2.5 py-1 rounded-lg">Khôi phục tính tự động</button>
-                    </div>
-                </div>
-                <div id="b01-voucher-match-summary" class="bg-white/90 border border-amber-200 rounded-lg p-2.5 space-y-1.5 text-[11.5px]"></div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                    <div>
-                        <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 3 - ĐV được giảm</label>
-                        <input type="number" id="b01-in-reduced" min="0" step="1" oninput="updateB01Field('reducedCount', this.value)" class="w-full border rounded-lg px-2 py-1 bg-white font-semibold">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 5 - Lũy kế thu đầu quý</label>
-                        <input type="number" id="b01-in-cum-collected" min="0" step="1000" oninput="updateB01Field('cumCollected', this.value)" class="w-full border rounded-lg px-2 py-1 bg-white font-semibold">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 6 - Trích giữ kỳ này</label>
-                        <input type="number" id="b01-in-retained" min="0" step="100" oninput="updateB01Field('retainedPeriod', this.value)" class="w-full border rounded-lg px-2 py-1 bg-white font-semibold">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 7 - Lũy kế trích đầu quý</label>
-                        <input type="number" id="b01-in-cum-retained" min="0" step="100" oninput="updateB01Field('cumRetained', this.value)" class="w-full border rounded-lg px-2 py-1 bg-white font-semibold">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 10 - Nợ cấp trên đầu kỳ</label>
-                        <input type="number" id="b01-in-prev-arrears" min="0" step="100" oninput="updateB01Field('prevArrears', this.value)" class="w-full border rounded-lg px-2 py-1 bg-white font-semibold">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 11 - Đã nộp cấp trên kỳ</label>
-                        <input type="number" id="b01-in-remitted" min="0" step="100" oninput="updateB01Field('remittedPeriod', this.value)" class="w-full border rounded-lg px-2 py-1 bg-white font-semibold">
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 overflow-x-auto">
-                <div id="standard-report-preview-area" class="max-w-[210mm] mx-auto font-report bg-white text-black p-4"></div>
+    <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold uppercase text-amber-950"><i class="fa-solid fa-pen-to-square mr-1"></i> Bổ Sung / Chỉnh Sửa Chỉ Tiêu Mẫu B01/ĐP & Đối Chiếu Nội Dung Phiếu Thu - Chi</span>
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyVoucherMatchedToB01(); autoAccumulateB01Quarter(true);" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Điền theo Nội dung Phiếu</button>
+                <button type="button" onclick="resetB01CustomForPeriod(); autoAccumulateB01Quarter(true);" class="text-xs bg-white hover:bg-gray-100 border border-amber-300 text-gray-800 font-semibold px-2.5 py-1 rounded-lg">Khôi phục tính tự động</button>
             </div>
         </div>
+        <div id="b01-voucher-match-summary" class="bg-white/90 border border-amber-200 rounded-lg p-2.5 space-y-1.5 text-[11.5px]"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div>
+                <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 3 - ĐV được giảm</label>
+                <div class="flex items-center border rounded-lg overflow-hidden bg-white">
+                    <input type="number" id="b01-in-reduced" min="0" step="1" oninput="updateB01Field('reducedCount', this.value)" class="w-full px-2 py-1 font-semibold focus:outline-none">
+                    <span class="px-1.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold border-l select-none">ĐV</span>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 5 - Lũy kế thu đầu quý</label>
+                <div class="flex items-center border rounded-lg overflow-hidden bg-white">
+                    <input type="text" inputmode="numeric" id="b01-in-cum-collected" data-unit="VNĐ" placeholder="0" oninput="handleB01AmountInput(this, 'cumCollected')" onblur="formatB01AmountBlur(this)" class="w-full px-2 py-1 font-semibold focus:outline-none">
+                    <span class="px-1.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold border-l select-none">VNĐ</span>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 6 - Trích giữ kỳ này</label>
+                <div class="flex items-center border rounded-lg overflow-hidden bg-white">
+                    <input type="text" inputmode="numeric" id="b01-in-retained" data-unit="VNĐ" placeholder="0" oninput="handleB01AmountInput(this, 'retainedPeriod')" onblur="formatB01AmountBlur(this)" class="w-full px-2 py-1 font-semibold focus:outline-none">
+                    <span class="px-1.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold border-l select-none">VNĐ</span>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 7 - Lũy kế trích đầu quý</label>
+                <div class="flex items-center border rounded-lg overflow-hidden bg-white">
+                    <input type="text" inputmode="numeric" id="b01-in-cum-retained" data-unit="VNĐ" placeholder="0" oninput="handleB01AmountInput(this, 'cumRetained')" onblur="formatB01AmountBlur(this)" class="w-full px-2 py-1 font-semibold focus:outline-none">
+                    <span class="px-1.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold border-l select-none">VNĐ</span>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 10 - Nợ cấp trên đầu kỳ</label>
+                <div class="flex items-center border rounded-lg overflow-hidden bg-white">
+                    <input type="text" inputmode="numeric" id="b01-in-prev-arrears" data-unit="VNĐ" placeholder="0" oninput="handleB01AmountInput(this, 'prevArrears')" onblur="formatB01AmountBlur(this)" class="w-full px-2 py-1 font-semibold focus:outline-none">
+                    <span class="px-1.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold border-l select-none">VNĐ</span>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-[11px] text-gray-700 mb-0.5">Mã 11 - Đã nộp cấp trên kỳ</label>
+                <div class="flex items-center border rounded-lg overflow-hidden bg-white">
+                    <input type="text" inputmode="numeric" id="b01-in-remitted" data-unit="VNĐ" placeholder="0" oninput="handleB01AmountInput(this, 'remittedPeriod')" onblur="formatB01AmountBlur(this)" class="w-full px-2 py-1 font-semibold focus:outline-none">
+                    <span class="px-1.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold border-l select-none">VNĐ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 overflow-x-auto">
+        <div id="standard-report-preview-area" class="max-w-[210mm] mx-auto font-report bg-white text-black p-4"></div>
+    </div>
+</div>
+
+<script>
+// 1. Chuẩn hóa số tiền lấy đủ tới hàng đơn vị + đơn vị VNĐ
+function parseB01Amount(rawVal) {
+    const digits = String(rawVal ?? '').replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+}
+
+function getB01FieldWithUnit(inputId) {
+    const el = document.getElementById(inputId);
+    const amount = parseB01Amount(el ? el.value : 0);
+    const unit = (el?.dataset?.unit || 'VNĐ').trim();
+    return {
+        amount,
+        unit,
+        formatted: `${amount.toLocaleString('vi-VN')} ${unit}`
+    };
+}
+
+function handleB01AmountInput(inputEl, fieldKey) {
+    const amount = parseB01Amount(inputEl.value);
+    if (typeof updateB01Field === 'function') {
+        updateB01Field(fieldKey, amount);
+    }
+}
+
+function formatB01AmountBlur(inputEl) {
+    const amount = parseB01Amount(inputEl.value);
+    inputEl.value = amount > 0 ? amount.toLocaleString('vi-VN') : '';
+}
+
+function setB01InputFormatted(inputId, value) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    const num = parseB01Amount(value);
+    el.value = num > 0 ? num.toLocaleString('vi-VN') : '0';
+}
+
+// 2. Tự động cộng dồn lũy kế từ đầu quý sang các tháng sau
+function getPeriodCollectedAndRetained(ym) {
+    // Ưu tiên lấy dữ liệu từ giao dịch thực tế trong hệ thống nếu có biến transactions / state
+    const txList = (typeof transactions !== 'undefined' && Array.isArray(transactions))
+        ? transactions
+        : (window.appState?.transactions || []);
+
+    let collected = 0;
+    let retained = 0;
+
+    txList.forEach(tx => {
+        const txDate = String(tx.date || tx.ngay || '').slice(0, 7);
+        const txPeriod = String(tx.period || tx.kyDong || '');
+        const isMatchMonth = txDate === ym || txPeriod.includes(ym);
+        if (!isMatchMonth) return;
+
+        const amt = parseB01Amount(tx.amount ?? tx.soTien);
+        const type = String(tx.type || tx.loai || '').toUpperCase();
+        if (type === 'INCOME' || type.includes('THU')) {
+            collected += amt;
+        }
+    });
+
+    // Tính phần trích giữ lại của chi bộ (mặc định 70% nếu không có cấu hình riêng)
+    const retainRate = Number(window.appConfig?.retainRate ?? 0.7);
+    retained = Math.round(collected * retainRate);
+
+    return { collected, retained };
+}
+
+function autoAccumulateB01Quarter(forceRecalc = false) {
+    const periodEl = document.getElementById('report-period-month');
+    const ym = periodEl ? periodEl.value : '';
+    const [yStr, mStr] = ym.split('-');
+    const year = parseInt(yStr, 10);
+    const month = parseInt(mStr, 10);
+    if (!year || !month) return;
+
+    // Tháng đầu của quý (Q1: 1, Q2: 4, Q3: 7, Q4: 10)
+    const quarterStartMonth = Math.floor((month - 1) / 3) * 3 + 1;
+
+    let cumCollected = 0;
+    let cumRetained = 0;
+
+    // Cộng dồn từ tháng đầu quý đến tháng đang chọn
+    for (let m = quarterStartMonth; m <= month; m++) {
+        const iterYm = `${year}-${String(m).padStart(2, '0')}`;
+        const monthly = getPeriodCollectedAndRetained(iterYm);
+        cumCollected += monthly.collected;
+        cumRetained += monthly.retained;
+    }
+
+    // Nếu sổ giao dịch chưa có dữ liệu nhưng người dùng đang nhập thủ công, giữ lại giá trị không nhỏ hơn kỳ hiện tại
+    const currentRetained = parseB01Amount(document.getElementById('b01-in-retained')?.value);
+    if (cumRetained === 0 && currentRetained > 0 && !forceRecalc) {
+        cumRetained = currentRetained;
+    }
+
+    setB01InputFormatted('b01-in-cum-collected', cumCollected);
+    setB01InputFormatted('b01-in-cum-retained', cumRetained);
+
+    if (typeof updateB01Field === 'function') {
+        updateB01Field('cumCollected', cumCollected);
+        updateB01Field('cumRetained', cumRetained);
+    }
+}
+
+// Tự động format lại các ô tiền khi mở/cập nhật tab B01
+document.addEventListener('DOMContentLoaded', () => {
+    ['b01-in-cum-collected', 'b01-in-retained', 'b01-in-cum-retained', 'b01-in-prev-arrears', 'b01-in-remitted']
+        .forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.value) formatB01AmountBlur(el);
+        });
+    autoAccumulateB01Quarter(false);
+});
+</script>
 
         <!-- TAB 5: DETAILED REPORT -->
         <div id="tab-reports-detail" class="tab-content hidden space-y-5">
