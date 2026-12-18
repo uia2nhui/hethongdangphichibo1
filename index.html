@@ -806,42 +806,338 @@
             syncFullStateToGoogleSheet(false);
         }
 
-        function deleteMember(id) {
-            const m = members.find(x => x.id === id);
-            if (!m || !confirm(`Xóa đảng viên "${m.name}"?`)) return;
-            members = members.filter(x => x.id !== id);
-            saveStateToStorage(); refreshAllViews(); syncFullStateToGoogleSheet(false);
+     // Lưu log biến động (dùng để đồng bộ lên Google Sheet & đối chiếu)
+let memberLogs = JSON.parse(localStorage.getItem('party_fee_member_logs') || '[]');
+let showRemovedInMonth = false;
+
+function saveMemberLogs() {
+    localStorage.setItem('party_fee_member_logs', JSON.stringify(memberLogs));
+}
+
+// Xóa đảng viên BẮT BUỘC có lý do & ghi chú vào tháng đang chọn
+function deleteMember(id) {
+    const m = members.find(x => x.id === id);
+    if (!m) return;
+
+    const activeMonth = document.getElementById('member-active-month')?.value || '2026-11';
+    const reason = prompt(
+        `Nhập LÝ DO xóa đảng viên "${m.name}" trong tháng ${formatPeriodVN(activeMonth)} (bắt buộc):\n` +
+        `VD: Chuyển sinh hoạt Đảng, Nghỉ/qua đời, Nhập trùng dòng...`
+    );
+
+    if (reason === null) return;
+    const cleanReason = reason.trim();
+    if (!cleanReason) {
+        showToast("Bạn phải nhập lý do xóa đảng viên mới được thực hiện!", "error");
+        return;
+    }
+
+    const noteEntry = `[Xóa ${formatPeriodVN(activeMonth)}: ${cleanReason}]`;
+    m.deletedMonth = activeMonth;
+    m.deletedReason = cleanReason;
+    m.isDeleted = true;
+    m.note = m.note ? `${m.note} | ${noteEntry}` : noteEntry;
+
+    m.monthlyStatus = {
+        ...(m.monthlyStatus || {}),
+        [activeMonth]: {
+            status: 'REMOVED',
+            reason: cleanReason,
+            date: new Date().toISOString().slice(0, 10)
+        }
+    };
+
+    // Không tính nghĩa vụ phát sinh thêm ở tháng bị xóa nếu chưa nộp
+    const curRec = getMemberMonthRecord(m, activeMonth);
+    if ((Number(curRec.feePaid) || 0) === 0) {
+        m.monthlyPayments = {
+            ...(m.monthlyPayments || {}),
+            [activeMonth]: { ...curRec, feeRequired: 0, paymentMethod: 'CHUA_NOP' }
+        };
+    }
+
+    memberLogs.unshift({
+        id: 'log-' + Date.now(),
+        memberId: m.id,
+        memberName: m.name,
+        month: activeMonth,
+        action: 'DELETE',
+        reason: cleanReason,
+        createdAt: new Date().toISOString()
+    });
+
+    if (selectedDetailMemberId === id) closeMemberDetailPanel();
+
+    saveStateToStorage();
+    saveMemberLogs();
+    refreshAllViews();
+    syncFullStateToGoogleSheet(false);
+    showToast(`Đã ghi chú xóa "${m.name}" tại ${formatPeriodVN(activeMonth)}: ${cleanReason}`);
+}
+
+// Khôi phục lại nếu xóa nhầm
+function restoreMember(id) {
+    const m = members.find(x => x.id === id);
+    if (!m) return;
+    const activeMonth = document.getElementById('member-active-month')?.value || m.deletedMonth || '2026-11';
+    m.isDeleted = false;
+    m.deletedReason = '';
+    if (m.monthlyStatus?.[activeMonth]) {
+        m.monthlyStatus[activeMonth] = {
+            ...m.monthlyStatus[activeMonth],
+            status: 'RESTORED',
+            date: new Date().toISOString().slice(0, 10)
+        };
+    }
+    memberLogs.unshift({
+        id: 'log-' + Date.now(),
+        memberId: m.id,
+        memberName: m.name,
+        month: activeMonth,
+        action: 'RESTORE',
+        reason: 'Khôi phục hồ sơ đảng viên',
+        createdAt: new Date().toISOString()
+    });
+    saveStateToStorage();
+    saveMemberLogs();
+    refreshAllViews();
+    syncFullStateToGoogleSheet(false);
+    showToast(`Đã khôi phục "${m.name}".`);
+}
+
+function toggleShowRemovedMembers() {
+    showRemovedInMonth = !showRemovedInMonth;
+    renderMembersTable();
+}
+
+// In danh sách đảng viên THEO THÁNG + bảng biến động/xóa kèm lý do trong tháng đó
+function printMembersByMonth() {
+    const activeMonth = document.getElementById('member-active-month')?.value || '2026-11';
+    const activeMembers = members.filter(m => !m.isDeleted);
+    const removedInMonth = members.filter(m =>
+        m.monthlyStatus?.[activeMonth]?.status === 'REMOVED' ||
+        (m.isDeleted && m.deletedMonth === activeMonth)
+    );
+
+    let sumReq = 0, sumPrev = 0, sumPaid = 0, sumDebt = 0;
+    const rowsActive = activeMembers.map((m, i) => {
+        const st = getMemberMonthDebtAndSummary(m, activeMonth);
+        sumReq += st.cur.feeRequired;
+        sumPrev += st.prevDebt;
+        sumPaid += st.cur.feePaid;
+        sumDebt += st.curDebt;
+        return `<tr>
+            <td class="text-center">${i + 1}</td>
+            <td class="font-bold">${m.name}</td>
+            <td class="text-center">${formatPeriodVN(m.startMonth || '2026-01')}</td>
+            <td class="text-right">${formatMoney(st.cur.feeRequired)}</td>
+            <td class="text-right">${formatMoney(st.prevDebt)}</td>
+            <td class="text-right font-bold">${formatMoney(st.cur.feePaid)}</td>
+            <td class="text-right font-bold">${formatMoney(st.curDebt)}</td>
+            <td>${m.note || ''}</td>
+        </tr>`;
+    }).join('');
+
+    const rowsRemoved = removedInMonth.length
+        ? removedInMonth.map((m, i) => {
+            const info = m.monthlyStatus?.[activeMonth] || {};
+            return `<tr>
+                <td class="text-center">${i + 1}</td>
+                <td class="font-bold">${m.name}</td>
+                <td class="text-center">${formatPeriodVN(activeMonth)}</td>
+                <td>${info.reason || m.deletedReason || 'Không rõ lý do'}</td>
+                <td class="text-center">${formatDateVN(info.date || '')}</td>
+            </tr>`;
+        }).join('')
+        : `<tr><td colspan="5" class="text-center italic">Không có đảng viên bị xóa/biến động trong ${formatPeriodVN(activeMonth)}.</td></tr>`;
+
+    document.getElementById('print-section').innerHTML = `
+        <style>@page { size: A4 portrait; margin: 10mm; }</style>
+        <div class="text-black">
+            <div class="flex justify-between text-xs font-bold uppercase mb-2">
+                <div>${config.upperOrg}<br>${config.unitName}</div>
+                <div>ĐẢNG CỘNG SẢN VIỆT NAM</div>
+            </div>
+            <div class="text-center my-2">
+                <h2 class="text-base font-bold uppercase">DANH SÁCH ĐẢNG VIÊN NỘP ĐẢNG PHÍ - ${formatPeriodVN(activeMonth)}</h2>
+            </div>
+            <table class="w-full report-table border-collapse border border-black text-xs">
+                <thead>
+                    <tr class="bg-gray-100 font-bold text-center">
+                        <th>STT</th><th>Họ và Tên</th><th>Bắt đầu</th><th>Phải đóng</th>
+                        <th>Nợ cũ</th><th>Thực nộp</th><th>Còn thiếu</th><th>Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsActive}
+                    <tr class="font-bold bg-gray-50">
+                        <td colspan="3" class="text-center">TỔNG CỘNG (${activeMembers.length} Đ/c)</td>
+                        <td class="text-right">${formatMoney(sumReq)}</td>
+                        <td class="text-right">${formatMoney(sumPrev)}</td>
+                        <td class="text-right">${formatMoney(sumPaid)}</td>
+                        <td class="text-right">${formatMoney(sumDebt)}</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="mt-5">
+                <h3 class="text-xs font-bold uppercase mb-1.5">GHI CHÚ BIẾN ĐỘNG / ĐẢNG VIÊN ĐÃ XÓA TRONG ${formatPeriodVN(activeMonth)}</h3>
+                <table class="w-full report-table border-collapse border border-black text-xs">
+                    <thead>
+                        <tr class="bg-gray-100 font-bold text-center">
+                            <th class="w-10">STT</th><th>Họ và Tên</th><th class="w-24">Tháng</th>
+                            <th>Lý do xóa / ghi chú</th><th class="w-28">Ngày ghi nhận</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsRemoved}</tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-cols-2 text-center mt-6 text-xs">
+                <div><b>THỦ QUỸ</b><div class="h-14"></div><b>${config.treasurer}</b></div>
+                <div><i>${config.location}, ngày ... tháng ... năm ...</i><br><b>T/M ${config.unitName} - BÍ THƯ</b><div class="h-14"></div><b>${config.secretary}</b></div>
+            </div>
+        </div>
+    `;
+    window.print();
+}
+
+       // Chuẩn hóa tên để khớp chính xác tiếng Việt
+function normalizeVNName(s) {
+    return String(s || '')
+        .normalize('NFC')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+}
+
+// Tự động đọc File 1 (Mẫu S01/ĐP) -> khớp đúng cột & xử lý trùng tên
+function handleMembersExcelUpload(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+        // 1. Tự dò tháng & năm từ tiêu đề (VD: "Tháng 11 Năm 2026")
+        let detectedPeriod = document.getElementById('member-active-month')?.value || '2026-11';
+        for (let i = 0; i < Math.min(10, rows.length); i++) {
+            const line = rows[i].join(' ');
+            const m = line.match(/tháng\s*(\d{1,2})\s*năm\s*(20\d{2})/i);
+            if (m) {
+                detectedPeriod = `${m[2]}-${String(m[1]).padStart(2, '0')}`;
+                document.getElementById('member-active-month').value = detectedPeriod;
+                break;
+            }
         }
 
-        function handleMembersExcelUpload(ev) {
-            const file = ev.target.files[0]; if (!file) return;
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
-            const reader = new FileReader();
-            reader.onload = e => {
-                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-                let count = 0;
-                rows.forEach(row => {
-                    const vals = Object.values(row);
-                    const name = String(row['Họ và Tên'] || row['Họ tên'] || row['Ho ten'] || vals[1] || '').trim();
-                    if (!name || name.toLowerCase().includes('tổng')) return;
-                    const req = Number(row['Phải đóng'] || row['Mức tháng'] || vals[2]) || 0;
-                    const paid = Number(row['Đã nộp'] || row['Thực nộp'] || vals[3]) || 0;
-                    let m = members.find(x => normName(x.name) === normName(name));
-                    if (!m) {
-                        m = { id: 'mem-' + Date.now() + '-' + count, name, gender: 'NAM', group: 'WORKING_AGE_NO_BHXH', startMonth: activeMonth, feeRequired: req, feePaid: paid, paymentMethod: 'TIEN_MAT', monthlyPayments: {} };
-                        members.push(m);
-                    }
-                    m.monthlyPayments = { ...(m.monthlyPayments || {}), [activeMonth]: { feeRequired: req, feePaid: paid, paymentMethod: m.paymentMethod || 'TIEN_MAT' } };
-                    count++;
-                });
-                saveStateToStorage(); refreshAllViews(); syncFullStateToGoogleSheet(false);
-                showToast(`Đã nạp ${count} đảng viên cho tháng ${formatPeriodVN(activeMonth)}!`);
+        // 2. Tìm dòng bắt đầu dữ liệu (ngay sau dòng "A | B | C | 1 | 2...")
+        let startRow = rows.findIndex(r =>
+            String(r[0] || '').trim() === 'A' &&
+            String(r[1] || '').trim() === 'B'
+        );
+        startRow = startRow >= 0 ? startRow + 1 : 9;
+
+        // 3. Đọc từng dòng đảng viên & đánh dấu thứ tự nếu trùng tên
+        const seenCount = {};
+        let importedCount = 0;
+        let totalMonthPaid = 0;
+
+        for (let i = startRow; i < rows.length; i++) {
+            const r = rows[i];
+            const stt = String(r[0] || '').trim();
+            const rawName = String(r[1] || '').trim();
+
+            // Dừng khi gặp dòng trống cuối bảng hoặc chữ ký
+            if (!rawName || /người lập|cấp ủy|tổng cộng/i.test(rawName) || /người lập|cấp ủy/i.test(stt)) {
+                if (importedCount > 0) break;
+                continue;
+            }
+
+            const nKey = normalizeVNName(rawName);
+            seenCount[nKey] = (seenCount[nKey] || 0) + 1;
+            const matchIndex = seenCount[nKey]; // 1, 2... cho người trùng tên
+
+            const mg = String(r[2] || '').trim().toUpperCase(); // M hoặc 50%
+            const income = Number(r[3]) || 0;
+            const reqMonth = Number(r[4]) || 0;
+            const reqBack = Number(r[5]) || 0;
+            const reqTotal = Number(r[7]) || (reqMonth + reqBack);
+            const paidMonth = Number(r[8]) || 0;
+            const paidBack = Number(r[9]) || 0;
+            const paidTotal = Number(r[11]) || (paidMonth + paidBack);
+            const note = String(r[15] || '').trim();
+
+            // Xác định đối tượng miễn/giảm
+            let group = income > 0 ? 'BHXH' : 'WORKING_AGE_NO_BHXH';
+            let reductionPct = 0;
+            if (mg === 'M') {
+                group = 'EXEMPT';
+                reductionPct = 100;
+            } else if (mg.includes('%')) {
+                group = 'REDUCED';
+                reductionPct = parseInt(mg.replace(/[^\d]/g, ''), 10) || 0;
+            }
+
+            // Khớp đúng người (ưu tiên cùng tên VÀ cùng thứ tự xuất hiện nếu trùng)
+            let matches = members.filter(m => normalizeVNName(m.name) === nKey);
+            let target = matches[matchIndex - 1];
+
+            if (!target) {
+                target = {
+                    id: `mem-${Date.now()}-${i}`,
+                    name: rawName,
+                    gender: 'NAM',
+                    group,
+                    reductionPct,
+                    income,
+                    startMonth: detectedPeriod,
+                    feeRequired: reqMonth,
+                    feePaid: paidTotal,
+                    paymentMethod: paidTotal > 0 ? 'TIEN_MAT' : 'CHUA_NOP',
+                    note,
+                    monthlyPayments: {}
+                };
+                members.push(target);
+            } else {
+                target.income = income || target.income;
+                if (mg) { target.group = group; target.reductionPct = reductionPct; }
+                if (note) target.note = note;
+            }
+
+            // Lưu chi tiết tháng vào lịch sử (để tổng hợp giống File 2)
+            target.monthlyPayments = {
+                ...(target.monthlyPayments || {}),
+                [detectedPeriod]: {
+                    feeRequired: reqMonth,
+                    feeBacklog: reqBack,
+                    feeReqTotal: reqTotal,
+                    feePaid: paidTotal,
+                    paidMonth,
+                    paidBack,
+                    paymentMethod: paidTotal > 0 ? (target.paymentMethod || 'TIEN_MAT') : 'CHUA_NOP'
+                }
             };
-            reader.readAsArrayBuffer(file);
-            ev.target.value = '';
+            target.feeRequired = reqMonth;
+            target.feePaid = paidTotal;
+
+            totalMonthPaid += paidTotal;
+            importedCount++;
         }
 
+        saveStateToStorage();
+        refreshAllViews();
+        syncFullStateToGoogleSheet(false);
+        showToast(`Đã nạp ${importedCount} Đ/c kỳ ${formatPeriodVN(detectedPeriod)} (Tổng thu: ${formatMoney(totalMonthPaid)} đ)!`);
+    };
+
+    reader.readAsArrayBuffer(file);
+    ev.target.value = '';
+}
         // ================= IN 2 BẢN: 1. DS THÁNG + 2. TỔNG HỢP ĐÃ ĐÓNG BAO NHIÊU THÁNG =================
         function printMembersTwoCopies() {
             const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
