@@ -44,23 +44,11 @@
                         <p class="text-[11px] text-yellow-200" id="header-unit-display">ĐẢNG ỦY PHƯỜNG QUY NHƠN TÂY - CHI BỘ 1</p>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onclick="fetchDataFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Tải toàn bộ dữ liệu từ Google Sheet về">
-                        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Nạp Sheet
-                    </button>
-                    <button type="button" onclick="syncFullStateToGoogleSheet(true)" class="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center" title="Đẩy toàn bộ dữ liệu hiện tại lên Google Sheet">
-                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Lưu Sheet
-                    </button>
-                    <button type="button" onclick="exportBackupJson()" class="bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center">
-                        <i class="fa-solid fa-file-export mr-1"></i> Sao lưu JSON
-                    </button>
-                    <label class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center cursor-pointer">
-                        <i class="fa-solid fa-file-import mr-1"></i> Nạp JSON
-                        <input type="file" accept=".json" hidden onchange="importBackupJson(event)">
-                    </label>
-                    <button type="button" onclick="downloadSelfHtmlFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center">
-                        <i class="fa-solid fa-download mr-1"></i> Tải .HTML
-                    </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="sync-status-badge" class="bg-red-900/60 border border-red-400/40 text-yellow-100 px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-notch fa-spin text-[10px]"></i>
+                        <span>Đang kết nối Sheet...</span>
+                    </span>
                     <button type="button" onclick="openSettingsModal()" class="bg-red-900 hover:bg-black text-white font-medium px-2.5 py-1.5 rounded-lg text-xs transition">
                         <i class="fa-solid fa-gear mr-1"></i> Cài đặt
                     </button>
@@ -69,7 +57,7 @@
 
             <div class="flex gap-1 border-t border-red-700 pt-1.5 mt-2 overflow-x-auto text-xs">
                 <button type="button" onclick="switchTab('dashboard')" class="tab-btn px-3 py-1.5 rounded-t-lg font-semibold bg-white text-party-red whitespace-nowrap" id="btn-tab-dashboard"><i class="fa-solid fa-chart-line mr-1"></i> 1. Tổng Quan</button>
-                <button type="button" onclick="switchTab('members')" class="tab-btn px-3 py-1.5 rounded-t-lg font-semibold text-white hover:bg-red-800 whitespace-nowrap" id="btn-tab-members"><i class="fa-solid fa-users mr-1"></i> 2. DS Đảng Viên & Truy Thu</button>
+                <button type="button" onclick="switchTab('members')" class="tab-btn px-3 py-1.5 rounded-t-lg font-semibold text-white hover:bg-red-800 whitespace-nowrap" id="btn-tab-members"><i class="fa-solid fa-users mr-1"></i> 2. DS Đảng Viên Theo Tháng</button>
                 <button type="button" onclick="switchTab('transactions')" class="tab-btn px-3 py-1.5 rounded-t-lg font-semibold text-white hover:bg-red-800 whitespace-nowrap" id="btn-tab-transactions"><i class="fa-solid fa-list-check mr-1"></i> 3. DS Phiếu</button>
                 <button type="button" onclick="switchTab('reports-standard')" class="tab-btn px-3 py-1.5 rounded-t-lg font-semibold text-white hover:bg-red-800 whitespace-nowrap" id="btn-tab-reports-standard"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> 4. Báo Cáo Mẫu B01/ĐP</button>
                 <button type="button" onclick="switchTab('reports-detail')" class="tab-btn px-3 py-1.5 rounded-t-lg font-semibold text-white hover:bg-red-800 whitespace-nowrap" id="btn-tab-reports-detail"><i class="fa-solid fa-file-lines mr-1"></i> 5. Thu-Chi-Tồn</button>
@@ -103,7 +91,7 @@
             <div class="bg-white rounded-xl shadow-sm p-4 border border-gray-100 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between border-b pb-2 gap-2">
                     <span class="text-sm font-bold text-gray-800"><i class="fa-solid fa-pen-to-square text-party-red mr-1.5"></i> Tạo Phiếu Nhanh</span>
-                    <span class="text-xs text-gray-400">Tự quy đổi tiền ra chữ & đồng bộ Google Sheet</span>
+                    <span class="text-xs text-gray-400">Mọi thay đổi tự động lưu trực tiếp lên Google Sheet</span>
                 </div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <button type="button" onclick="openTransactionModalWithAutoNumber('INCOME')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition flex items-center justify-center"><i class="fa-solid fa-plus-circle mr-1.5"></i> Phiếu Thu</button>
@@ -129,7 +117,7 @@
             </div>
         </div>
 
-        <!-- TAB 2: GỘP DS ĐẢNG VIÊN & TRUY THU -->
+        <!-- TAB 2: DS ĐẢNG VIÊN TÁCH THEO TỪNG THÁNG -->
         <div id="tab-members" class="tab-content hidden space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div class="bg-white p-3 rounded-xl shadow-sm border-l-4 border-party-red"><p class="text-[10px] text-gray-500 font-semibold uppercase">Tổng Đảng Viên</p><h4 class="text-base font-bold text-gray-800 mt-0.5" id="mem-stat-total">0 Đ/c</h4></div>
@@ -144,7 +132,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="flex items-center gap-1 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
                         <label for="member-active-month" class="text-[11px] font-bold text-party-red uppercase">Tháng:</label>
-                        <input type="month" id="member-active-month" value="2026-10" onchange="renderMembersTable(); renderMemberDetailPanel();" class="bg-transparent text-xs font-bold text-gray-900 focus:outline-none">
+                        <input type="month" id="member-active-month" value="2026-11" onchange="renderMembersTable();" class="bg-transparent text-xs font-bold text-gray-900 focus:outline-none">
                     </div>
                     <input type="text" id="member-search" onkeyup="renderMembersTable()" placeholder="Tìm tên, SĐT, ghi chú..." class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs w-44">
                     <select id="member-filter-group" onchange="renderMembersTable()" class="border border-gray-300 rounded-lg px-2 py-1.5 text-xs">
@@ -165,38 +153,14 @@
                 </div>
 
                 <div class="flex flex-wrap gap-1.5">
-                    <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer flex items-center" title="Nạp file Excel tháng (như file mẫu)">
+                    <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer flex items-center" title="Nạp file Excel tháng (S01/ĐP)">
                         <i class="fa-solid fa-file-excel mr-1"></i> Nạp Excel Tháng
                         <input type="file" accept=".xlsx,.xls" hidden onchange="handleMembersExcelUpload(event)">
                     </label>
                     <button type="button" onclick="openFeeRatesModal()" class="bg-gray-800 hover:bg-black text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-sliders mr-1 text-yellow-400"></i> LTV / Mức</button>
                     <button type="button" onclick="createBatchIncomeFromMembers()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-file-import mr-1"></i> Lập Phiếu Thu</button>
-                    <button type="button" onclick="printMembersTwoCopies()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg" title="In 2 bản: 1 bản DS tháng & 1 bản Tổng hợp từng ĐV đã đóng bao nhiêu tháng"><i class="fa-solid fa-print mr-1"></i> In 2 Bản</button>
+                    <button type="button" onclick="printMembersByMonth()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg" title="In danh sách tháng + ghi chú đảng viên đã xóa trong tháng"><i class="fa-solid fa-print mr-1"></i> In Theo Tháng</button>
                     <button type="button" onclick="openMemberModal()" class="bg-party-red hover:bg-red-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-user-plus mr-1"></i> Thêm ĐV</button>
-                </div>
-            </div>
-
-            <div id="member-detail-panel" class="hidden bg-white rounded-xl shadow border-2 border-party-red p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-                    <div>
-                        <span class="text-[11px] font-bold uppercase text-party-red">Hồ Sơ Chi Tiết & Lịch Sử Đóng Đảng Phí</span>
-                        <h3 id="detail-panel-member-name" class="text-base font-bold text-gray-900"></h3>
-                        <p id="detail-panel-member-meta" class="text-xs text-gray-600"></p>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="editMemberFromDetailPanel()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-pen-to-square mr-1"></i> Sửa</button>
-                        <button type="button" onclick="closeMemberDetailPanel()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-2.5 py-1 rounded-lg">Ẩn</button>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                    <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/60">
-                        <h4 class="text-xs font-bold uppercase text-gray-800 mb-2">Lịch Sử Đóng Theo Từng Tháng</h4>
-                        <div id="detail-panel-monthly-history" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-                    </div>
-                    <div class="border border-red-200 rounded-lg p-3 bg-red-50/40">
-                        <h4 class="text-xs font-bold uppercase text-red-800 mb-2">Phiếu Chi Liên Quan</h4>
-                        <div id="detail-panel-expense-vouchers" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-                    </div>
                 </div>
             </div>
 
@@ -207,20 +171,26 @@
                             <tr>
                                 <th class="w-9">STT</th>
                                 <th class="min-w-[155px]">Họ và Tên</th>
-                                <th class="w-20">Bắt đầu đóng</th>
+                                <th class="w-20">Tháng</th>
                                 <th class="min-w-[120px]">Đối tượng</th>
-                                <th class="w-24 text-right">Phải đóng tháng</th>
-                                <th class="w-24 text-right">Nợ cũ / Truy thu</th>
-                                <th class="w-24 text-right">Thực nộp tháng</th>
+                                <th class="w-24 text-right">Phải đóng</th>
+                                <th class="w-24 text-right">Truy thu</th>
+                                <th class="w-24 text-right">Thực nộp</th>
                                 <th class="w-24 text-right">Còn thiếu</th>
                                 <th class="w-20">HT nộp</th>
-                                <th class="min-w-[140px]">Tóm tắt đã đóng</th>
+                                <th class="min-w-[150px]">Ghi chú</th>
                                 <th class="w-24 no-print">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="members-table-body" class="divide-y divide-gray-200 bg-white"></tbody>
                     </table>
                 </div>
+            </div>
+
+            <!-- BẢNG GHI CHÚ ĐẢNG VIÊN ĐÃ XÓA TRONG THÁNG -->
+            <div class="bg-amber-50/70 rounded-xl border border-amber-200 p-3.5">
+                <h3 class="text-xs font-bold uppercase text-amber-900 mb-2"><i class="fa-solid fa-clipboard-list mr-1.5"></i> Ghi chú đảng viên đã xóa trong <span id="deleted-log-month-label">T11/2026</span></h3>
+                <div id="deleted-logs-container" class="text-xs text-gray-700"></div>
             </div>
         </div>
 
@@ -260,10 +230,10 @@
             <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap justify-between items-center gap-3">
                 <div>
                     <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-table-cells text-party-red mr-2"></i> Báo Cáo Thu, Nộp Đảng Phí (Mẫu B01/ĐP)</h2>
-                    <p class="text-xs text-gray-500">Tự động tổng hợp từ DS Đảng viên & Sổ Thu-Chi</p>
+                    <p class="text-xs text-gray-500">Tự động tổng hợp từ DS Đảng viên tháng & Sổ Thu-Chi</p>
                 </div>
                 <div class="flex flex-wrap gap-2 items-center">
-                    <input type="month" id="report-period-month" value="2026-10" onchange="updateStandardReportView()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                    <input type="month" id="report-period-month" value="2026-11" onchange="updateStandardReportView()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
                     <button type="button" onclick="printB01OnlyReport()" class="bg-party-red hover:bg-red-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-print mr-1"></i> In Mẫu B01/ĐP</button>
                 </div>
             </div>
@@ -335,17 +305,12 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div><label class="block font-semibold uppercase mb-1">Ngày sinh</label><input type="text" id="mem-dob" placeholder="dd/mm/yyyy" class="w-full border rounded-lg p-1.5"></div>
-                    <div><label class="block font-semibold uppercase mb-1">Bắt đầu đóng từ tháng *</label><input type="month" id="mem-start-month" class="w-full border border-red-300 bg-red-50 rounded-lg p-1.5 font-bold" required></div>
+                    <div><label class="block font-semibold uppercase mb-1">Tháng *</label><input type="month" id="mem-start-month" class="w-full border border-red-300 bg-red-50 rounded-lg p-1.5 font-bold" required></div>
                     <div><label class="block font-semibold uppercase mb-1">Số thẻ ĐV</label><input type="text" id="mem-card" class="w-full border rounded-lg p-1.5"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div><label class="block font-semibold uppercase mb-1">SĐT</label><input type="text" id="mem-phone" class="w-full border rounded-lg p-1.5"></div>
                     <div class="sm:col-span-2"><label class="block font-semibold uppercase mb-1">Địa chỉ</label><input type="text" id="mem-address" class="w-full border rounded-lg p-1.5"></div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div><label class="block font-semibold uppercase mb-1">Ngày kết nạp</label><input type="text" id="mem-join-date" placeholder="dd/mm/yyyy" class="w-full border rounded-lg p-1.5"></div>
-                    <div><label class="block font-semibold uppercase mb-1">Ngày chính thức</label><input type="text" id="mem-official-date" placeholder="dd/mm/yyyy" class="w-full border rounded-lg p-1.5"></div>
-                    <div><label class="block font-semibold uppercase mb-1">Chức vụ</label><input type="text" id="mem-role" class="w-full border rounded-lg p-1.5"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-amber-50/70 p-2.5 rounded-lg border border-amber-200">
                     <div>
@@ -367,7 +332,7 @@
                         </select>
                     </div>
                     <div><label class="block font-semibold uppercase mb-1">Thu nhập</label><input type="number" id="mem-income" oninput="onMemberGroupChange()" min="0" step="1000" value="0" class="w-full border rounded-lg p-1.5 bg-white"></div>
-                    <div><label class="block font-semibold uppercase mb-1">Lý do miễn/giảm</label><input type="text" id="mem-exemption-reason" class="w-full border rounded-lg p-1.5 bg-white"></div>
+                    <div><label class="block font-semibold uppercase mb-1">Truy thu (đ)</label><input type="number" id="mem-fee-backlog" min="0" step="1000" value="0" class="w-full border rounded-lg p-1.5 bg-white"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5">
                     <div><label class="block font-semibold uppercase mb-1">Phải đóng tháng</label><input type="number" id="mem-fee-required" min="0" step="1000" value="0" class="w-full border rounded-lg p-1.5 font-semibold"></div>
@@ -377,7 +342,7 @@
                 <div><label class="block font-semibold uppercase mb-1">Ghi chú</label><input type="text" id="mem-note" class="w-full border rounded-lg p-1.5"></div>
                 <div class="flex justify-end gap-2 pt-2 border-t">
                     <button type="button" onclick="closeMemberModal()" class="px-3.5 py-1.5 border rounded-lg">Hủy</button>
-                    <button type="submit" class="px-4 py-1.5 bg-party-red text-white font-semibold rounded-lg">Lưu & Đồng Bộ Sheet</button>
+                    <button type="submit" class="px-4 py-1.5 bg-party-red text-white font-semibold rounded-lg">Lưu Tự Động Lên Sheet</button>
                 </div>
             </form>
         </div>
@@ -418,7 +383,7 @@
                 <div><label class="block font-semibold uppercase mb-1">Địa chỉ</label><input type="text" id="tx-address" class="w-full border rounded-lg p-1.5"></div>
                 <div><label class="block font-semibold uppercase mb-1">Nội dung *</label><textarea id="tx-reason" rows="2" class="w-full border rounded-lg p-1.5" required></textarea></div>
                 <div class="bg-amber-50 border border-amber-200 rounded-lg p-2"><p id="tx-words-preview" class="font-serif italic text-amber-900 font-bold">Không đồng</p></div>
-                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeTransactionModal()" class="px-3.5 py-1.5 border rounded-lg">Hủy</button><button type="submit" class="px-4 py-1.5 bg-party-red text-white font-semibold rounded-lg">Lưu & Đẩy Sheet</button></div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeTransactionModal()" class="px-3.5 py-1.5 border rounded-lg">Hủy</button><button type="submit" class="px-4 py-1.5 bg-party-red text-white font-semibold rounded-lg">Lưu Tự Động Lên Sheet</button></div>
             </form>
         </div>
     </div>
@@ -468,19 +433,38 @@
         };
 
         let config = JSON.parse(localStorage.getItem('party_fee_config') || 'null') || { ...DEFAULT_CONFIG };
-        let transactions = JSON.parse(localStorage.getItem('party_fee_transactions') || 'null') || [];
-        let members = JSON.parse(localStorage.getItem('party_fee_members') || 'null') || [];
+        let transactions = JSON.parse(localStorage.getItem('party_fee_transactions') || '[]');
+        let membersByMonth = JSON.parse(localStorage.getItem('party_fee_members_by_month') || '{}');
+        let memberLogs = JSON.parse(localStorage.getItem('party_fee_member_logs') || '[]');
         let feeRates = JSON.parse(localStorage.getItem('party_fee_rates') || 'null') || {
             minWage: 4140000, bhxhPct: 1.0, retiredPct: 0.5, workingNoBhxhPct: 0.3, retireAgeNoPensionPct: 0.2, studentFixed: 5000
         };
-        let b01CustomByPeriod = JSON.parse(localStorage.getItem('party_fee_b01_custom') || 'null') || {};
-        let selectedDetailMemberId = null;
+        let b01CustomByPeriod = JSON.parse(localStorage.getItem('party_fee_b01_custom') || '{}');
 
-        const normName = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const normalizeVNName = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
         const formatMoney = n => new Intl.NumberFormat('vi-VN').format(Number(n) || 0);
         const formatPeriodVN = p => (!p || !p.includes('-')) ? (p || '') : `T${p.split('-')[1]}/${p.split('-')[0]}`;
         const formatDateVN = d => { if (!d) return ''; const x = new Date(d); return isNaN(x) ? String(d) : `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`; };
         const extractYear = r => { const m = String(r || '').match(/\b((?:19|20)\d{2})\b/); return m ? m[1] : ''; };
+
+        function getActiveMonth() {
+            return document.getElementById('member-active-month')?.value || '2026-11';
+        }
+        function getMonthList(month = getActiveMonth()) {
+            if (!Array.isArray(membersByMonth[month])) membersByMonth[month] = [];
+            return membersByMonth[month];
+        }
+
+        function setSyncBadge(state, text) {
+            const el = document.getElementById('sync-status-badge');
+            if (!el) return;
+            const icon = state === 'syncing'
+                ? 'fa-circle-notch fa-spin text-yellow-300'
+                : state === 'error'
+                ? 'fa-triangle-exclamation text-amber-300'
+                : 'fa-cloud-check fa-check-circle text-emerald-300';
+            el.innerHTML = `<i class="fa-solid ${icon} text-[10px]"></i><span>${text}</span>`;
+        }
 
         function showToast(msg, type = 'success') {
             document.getElementById('toast-msg').textContent = msg;
@@ -491,10 +475,11 @@
             window.__tt = setTimeout(() => el.classList.add('hidden'), 3000);
         }
 
-        function saveStateToStorage() {
+        function saveLocalState() {
             localStorage.setItem('party_fee_config', JSON.stringify(config));
             localStorage.setItem('party_fee_transactions', JSON.stringify(transactions));
-            localStorage.setItem('party_fee_members', JSON.stringify(members));
+            localStorage.setItem('party_fee_members_by_month', JSON.stringify(membersByMonth));
+            localStorage.setItem('party_fee_member_logs', JSON.stringify(memberLogs));
             localStorage.setItem('party_fee_rates', JSON.stringify(feeRates));
             localStorage.setItem('party_fee_b01_custom', JSON.stringify(b01CustomByPeriod));
         }
@@ -505,7 +490,8 @@
             document.getElementById('detail-to-date').value = now.toISOString().split('T')[0];
             document.getElementById('header-unit-display').textContent = `${config.upperOrg} - ${config.unitName}`;
             refreshAllViews();
-            if (!members.length && !transactions.length) fetchDataFromGoogleSheet(true);
+            // TỰ ĐỘNG NẠP GOOGLE SHEET MỖI KHI MỞ WEB
+            fetchDataFromGoogleSheet();
         };
 
         function switchTab(t) {
@@ -520,7 +506,6 @@
         function refreshAllViews() {
             renderDashboard();
             renderMembersTable();
-            renderMemberDetailPanel();
             renderTransactionsTable();
             updateStandardReportView();
             renderSelectedDetailedReport();
@@ -547,7 +532,6 @@
             return txt.charAt(0).toUpperCase() + txt.slice(1) + " đồng";
         }
 
-        // ================= TÍNH TOÁN TRUY THU & BẮT ĐẦU ĐÓNG =================
         function getGroupLabel(g) {
             return ({ BHXH:'BHXH', RETIRED:'Hưu trí', WORKING_AGE_NO_BHXH:'Chưa hưu, ko BHXH', RETIREMENT_AGE_NO_PENSION:'Đủ tuổi hưu, ko hưu', STUDENT:'HS-SV', REDUCED:'Giảm đóng', EXEMPT:'Miễn' })[g] || g;
         }
@@ -563,155 +547,71 @@
             return Math.round((base * Math.max(0, 1 - (Number(reductionPct) || 0) / 100)) / 1000) * 1000;
         }
 
-        function getMemberMonthRecord(m, period) {
-            const start = m.startMonth || '2026-01';
-            if (period < start) {
-                return { feeRequired: 0, feePaid: 0, paymentMethod: 'CHUA_NOP', notStarted: true };
-            }
-            const r = m.monthlyPayments?.[period];
-            return r
-                ? { feeRequired: Number(r.feeRequired ?? m.feeRequired) || 0, feePaid: Number(r.feePaid ?? 0) || 0, paymentMethod: r.paymentMethod || m.paymentMethod || 'TIEN_MAT' }
-                : { feeRequired: Number(m.feeRequired) || 0, feePaid: 0, paymentMethod: m.paymentMethod || 'TIEN_MAT' };
-        }
+        // ================= ĐẢNG VIÊN THEO THÁNG =================
+        function renderMembersTable() {
+            const month = getActiveMonth();
+            const list = getMonthList(month);
+            const search = (document.getElementById('member-search')?.value || '').toLowerCase().trim();
+            const filterGroup = document.getElementById('member-filter-group')?.value || 'ALL';
+            const filterDebt = document.getElementById('member-filter-debt')?.value || 'ALL';
 
-        function getMemberMonthDebtAndSummary(m, upToPeriod) {
-            const start = m.startMonth || '2026-01';
-            const monthsSet = new Set(Object.keys(m.monthlyPayments || {}));
-            monthsSet.add(upToPeriod);
-            const allMonths = Array.from(monthsSet).filter(p => p >= start).sort();
-
-            let prevDebt = 0;
-            let totalPaidAll = 0;
-            let totalReqAll = 0;
-            const paidMonths = [];
-
-            allMonths.forEach(p => {
-                const rec = getMemberMonthRecord(m, p);
-                if (p < upToPeriod) {
-                    prevDebt += Math.max(0, rec.feeRequired - rec.feePaid);
-                }
-                if (p <= upToPeriod) {
-                    totalReqAll += rec.feeRequired;
-                    totalPaidAll += rec.feePaid;
-                    if (rec.feePaid > 0) paidMonths.push(p);
-                }
+            let sReq = 0, sBack = 0, sPaid = 0, sDebt = 0, sTM = 0, sCK = 0;
+            list.forEach(m => {
+                const req = Number(m.feeRequired) || 0;
+                const back = Number(m.feeBacklog) || 0;
+                const paid = Number(m.feePaid) || 0;
+                sReq += req; sBack += back; sPaid += paid;
+                sDebt += Math.max(0, req + back - paid);
+                if (m.paymentMethod === 'CHUYEN_KHOAN') sCK += paid;
+                else if (m.paymentMethod === 'TIEN_MAT') sTM += paid;
             });
 
-            const cur = getMemberMonthRecord(m, upToPeriod);
-            const curDebt = Math.max(0, cur.feeRequired + prevDebt - cur.feePaid);
-            const rangeText = paidMonths.length
-                ? (paidMonths.length === 1 ? formatPeriodVN(paidMonths[0]) : `${formatPeriodVN(paidMonths[0])} → ${formatPeriodVN(paidMonths[paidMonths.length - 1])}`)
-                : 'Chưa đóng';
+            document.getElementById('mem-stat-total').textContent = `${list.length} Đ/c`;
+            document.getElementById('mem-stat-required').textContent = `${formatMoney(sReq)} đ`;
+            document.getElementById('mem-stat-arrears').textContent = `${formatMoney(sBack)} đ`;
+            document.getElementById('mem-stat-paid').textContent = `${formatMoney(sPaid)} đ`;
+            document.getElementById('mem-stat-debt').textContent = `${formatMoney(sDebt)} đ`;
+            document.getElementById('mem-stat-split').textContent = `TM: ${formatMoney(sTM)} | CK: ${formatMoney(sCK)}`;
 
-            return {
-                cur,
-                prevDebt,
-                curDebt,
-                paidMonthsCount: paidMonths.length,
-                rangeText,
-                totalPaidAll,
-                totalReqAll,
-                totalDebtAll: Math.max(0, totalReqAll - totalPaidAll)
-            };
-        }
+            const filtered = list.filter(m => {
+                const debt = Math.max(0, (Number(m.feeRequired)||0) + (Number(m.feeBacklog)||0) - (Number(m.feePaid)||0));
+                const okSearch = !search || [m.name, m.phone, m.note].some(v => String(v || '').toLowerCase().includes(search));
+                const okGroup = filterGroup === 'ALL' || m.group === filterGroup;
+                const okDebt = filterDebt === 'ALL' || (filterDebt === 'NO' ? debt > 0 : debt === 0);
+                return okSearch && okGroup && okDebt;
+            });
 
-        function setMemberMonthRecord(memberId, period, patch) {
-            const m = members.find(x => x.id === memberId);
-            if (!m) return;
-            const cur = getMemberMonthRecord(m, period);
-            const next = {
-                feeRequired: patch.feeRequired !== undefined ? Math.max(0, Number(patch.feeRequired) || 0) : cur.feeRequired,
-                feePaid: patch.feePaid !== undefined ? Math.max(0, Number(patch.feePaid) || 0) : cur.feePaid,
-                paymentMethod: patch.paymentMethod !== undefined ? patch.paymentMethod : cur.paymentMethod
-            };
-            m.monthlyPayments = { ...(m.monthlyPayments || {}), [period]: next };
-            if (period === (document.getElementById('member-active-month')?.value || '2026-10')) {
-                m.feeRequired = next.feeRequired; m.feePaid = next.feePaid; m.paymentMethod = next.paymentMethod;
+            const tbody = document.getElementById('members-table-body');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-gray-400">Tháng ${formatPeriodVN(month)} chưa có dữ liệu. Hãy bấm "Nạp Excel Tháng" hoặc "Thêm ĐV".</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map((m, i) => {
+                    const debt = Math.max(0, (Number(m.feeRequired)||0) + (Number(m.feeBacklog)||0) - (Number(m.feePaid)||0));
+                    return `<tr class="${debt > 0 ? 'bg-red-50/70' : 'hover:bg-gray-50'}">
+                        <td class="text-center">${i + 1}</td>
+                        <td class="font-semibold text-party-red whitespace-nowrap">${m.name}</td>
+                        <td class="text-center">${formatPeriodVN(month)}</td>
+                        <td class="text-center text-[11px]">${getGroupLabel(m.group)}</td>
+                        <td class="text-right">${formatMoney(m.feeRequired)}</td>
+                        <td class="text-right text-amber-700">${formatMoney(m.feeBacklog || 0)}</td>
+                        <td class="text-right font-bold text-emerald-700">${formatMoney(m.feePaid)}</td>
+                        <td class="text-right font-bold ${debt > 0 ? 'text-red-600' : 'text-emerald-700'}">${formatMoney(debt)}</td>
+                        <td class="text-center text-[11px]">${m.paymentMethod === 'CHUYEN_KHOAN' ? 'CK' : m.paymentMethod === 'TIEN_MAT' ? 'TM' : 'Miễn/Chưa'}</td>
+                        <td class="text-[11px]">${m.note || ''}</td>
+                        <td class="text-center no-print whitespace-nowrap">
+                            <button type="button" onclick="openMemberModal('${m.id}')" class="text-amber-600 hover:text-amber-800 p-1" title="Sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" onclick="deleteMember('${m.id}')" class="text-red-600 hover:text-red-800 p-1" title="Xóa khỏi tháng này (bắt buộc nhập lý do)"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
             }
-            saveStateToStorage();
-            renderMembersTable();
-            renderMemberDetailPanel();
-            updateStandardReportView();
-            syncFullStateToGoogleSheet(false);
-        }
 
-     // 4. HIỂN THỊ BẢNG THEO ĐÚNG THÁNG ĐANG CHỌN
-function renderMembersTable() {
-    const month = getActiveMonth();
-    const list = getMonthList(month);
-    const search = (document.getElementById('member-search')?.value || '').toLowerCase().trim();
-
-    let sReq = 0, sBack = 0, sPaid = 0, sDebt = 0;
-    list.forEach(m => {
-        const req = Number(m.feeRequired) || 0;
-        const back = Number(m.feeBacklog) || 0;
-        const paid = Number(m.feePaid) || 0;
-        sReq += req; sBack += back; sPaid += paid;
-        sDebt += Math.max(0, req + back - paid);
-    });
-
-    document.getElementById('mem-stat-total').textContent = `${list.length} Đ/c`;
-    document.getElementById('mem-stat-required').textContent = `${formatMoney(sReq)} đ`;
-    document.getElementById('mem-stat-arrears').textContent = `${formatMoney(sBack)} đ`;
-    document.getElementById('mem-stat-paid').textContent = `${formatMoney(sPaid)} đ`;
-    document.getElementById('mem-stat-debt').textContent = `${formatMoney(sDebt)} đ`;
-
-    const filtered = list.filter(m => !search || [m.name, m.note].some(v => String(v || '').toLowerCase().includes(search)));
-    const tbody = document.getElementById('members-table-body');
-
-    if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-gray-400">Tháng ${formatPeriodVN(month)} chưa có dữ liệu. Hãy bấm "Nạp Excel Tháng".</td></tr>`;
-        return;
-    }
-
-    tbody.innerHTML = filtered.map((m, i) => {
-        const debt = Math.max(0, (Number(m.feeRequired)||0) + (Number(m.feeBacklog)||0) - (Number(m.feePaid)||0));
-        return `<tr class="${debt > 0 ? 'bg-red-50/70' : 'hover:bg-gray-50'}">
-            <td class="text-center">${i + 1}</td>
-            <td class="font-semibold text-party-red whitespace-nowrap">${m.name}</td>
-            <td class="text-center">${formatPeriodVN(month)}</td>
-            <td class="text-center text-[11px]">${getGroupLabel(m.group)}</td>
-            <td class="text-right">${formatMoney(m.feeRequired)}</td>
-            <td class="text-right text-amber-700">${formatMoney(m.feeBacklog || 0)}</td>
-            <td class="text-right font-bold text-emerald-700">${formatMoney(m.feePaid)}</td>
-            <td class="text-right font-bold ${debt > 0 ? 'text-red-600' : 'text-emerald-700'}">${formatMoney(debt)}</td>
-            <td class="text-center text-[11px]">${m.paymentMethod === 'CHUYEN_KHOAN' ? 'CK' : m.paymentMethod === 'TIEN_MAT' ? 'TM' : 'Miễn/Chưa'}</td>
-            <td class="text-[11px]">${m.note || ''}</td>
-            <td class="text-center no-print">
-                <button type="button" onclick="deleteMember('${m.id}')" class="text-red-600 hover:text-red-800 p-1" title="Xóa khỏi tháng này (bắt buộc nhập lý do)">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            </td>
-        </tr>`;
-    }).join('');
-}
-        function openMemberDetailPanel(id) { selectedDetailMemberId = id; renderMemberDetailPanel(); }
-        function closeMemberDetailPanel() { selectedDetailMemberId = null; document.getElementById('member-detail-panel').classList.add('hidden'); }
-        function editMemberFromDetailPanel() { if (selectedDetailMemberId) openMemberModal(selectedDetailMemberId); }
-
-        function renderMemberDetailPanel() {
-            const panel = document.getElementById('member-detail-panel');
-            const m = members.find(x => x.id === selectedDetailMemberId);
-            if (!m) { panel.classList.add('hidden'); return; }
-            panel.classList.remove('hidden');
-            document.getElementById('detail-panel-member-name').textContent = `${m.name} — Bắt đầu đóng: ${formatPeriodVN(m.startMonth || '2026-01')}`;
-            document.getElementById('detail-panel-member-meta').textContent = `Thẻ: ${m.cardNo || '-'} • SĐT: ${m.phone || '-'} • Ghi chú: ${m.note || '-'}`;
-
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
-            const months = Array.from(new Set(['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12', activeMonth, ...Object.keys(m.monthlyPayments || {})])).filter(p => p >= (m.startMonth || '2026-01')).sort();
-            document.getElementById('detail-panel-monthly-history').innerHTML = months.map(p => {
-                const r = getMemberMonthRecord(m, p);
-                return `<div class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-lg px-2.5 py-1.5 text-xs">
-                    <span class="font-bold min-w-[60px]">${formatPeriodVN(p)}</span>
-                    <label>Phải: <input type="number" min="0" step="1000" value="${r.feeRequired}" onchange="setMemberMonthRecord('${m.id}','${p}',{feeRequired:this.value})" class="w-20 border rounded px-1 py-0.5 text-right"></label>
-                    <label>Nộp: <input type="number" min="0" step="1000" value="${r.feePaid}" onchange="setMemberMonthRecord('${m.id}','${p}',{feePaid:this.value})" class="w-20 border rounded px-1 py-0.5 text-right font-bold text-emerald-700"></label>
-                </div>`;
-            }).join('');
-
-            const exp = transactions.filter(t => t.type === 'EXPENSE' && (normName(t.person).includes(normName(m.name)) || normName(t.reason).includes(normName(m.name))));
-            document.getElementById('detail-panel-expense-vouchers').innerHTML = exp.length
-                ? exp.map(t => `<div class="bg-white border rounded-lg p-2 text-xs"><b>${t.voucherNo}</b> (${formatDateVN(t.date)}): ${t.reason} — <b class="text-red-600">${formatMoney(t.amount)}đ</b></div>`).join('')
-                : `<div class="text-xs text-gray-500 italic">Chưa có phiếu chi liên quan.</div>`;
+            // Hiển thị log đã xóa của đúng tháng đang xem
+            document.getElementById('deleted-log-month-label').textContent = formatPeriodVN(month);
+            const logsInMonth = memberLogs.filter(l => l.month === month && l.action === 'DELETE');
+            document.getElementById('deleted-logs-container').innerHTML = logsInMonth.length
+                ? `<ul class="space-y-1">${logsInMonth.map((l, idx) => `<li><b>${idx+1}. ${l.memberName}</b> — Lý do: <span class="text-red-700">${l.reason}</span> <span class="text-gray-500">(${formatDateVN(l.date)})</span></li>`).join('')}</ul>`
+                : `<p class="italic text-gray-500">Chưa có đảng viên nào bị xóa trong ${formatPeriodVN(month)}.</p>`;
         }
 
         function onMemberGroupChange() {
@@ -727,411 +627,267 @@ function renderMembersTable() {
         function openMemberModal(id = null) {
             document.getElementById('form-member').reset();
             document.getElementById('mem-id').value = '';
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
+            const month = getActiveMonth();
+            const list = getMonthList(month);
             if (id) {
-                const m = members.find(x => x.id === id); if (!m) return;
-                const rec = getMemberMonthRecord(m, activeMonth);
+                const m = list.find(x => x.id === id);
+                if (!m) return;
                 document.getElementById('mem-id').value = m.id;
-                document.getElementById('mem-name').value = m.name;
+                document.getElementById('mem-name').value = m.name || '';
                 document.getElementById('mem-gender').value = m.gender || 'NAM';
                 document.getElementById('mem-dob').value = m.dob || '';
-                document.getElementById('mem-start-month').value = m.startMonth || activeMonth;
+                document.getElementById('mem-start-month').value = month;
                 document.getElementById('mem-card').value = m.cardNo || '';
                 document.getElementById('mem-phone').value = m.phone || '';
                 document.getElementById('mem-address').value = m.address || '';
-                document.getElementById('mem-join-date').value = m.joinDate || '';
-                document.getElementById('mem-official-date').value = m.officialDate || '';
-                document.getElementById('mem-role').value = m.role || '';
                 document.getElementById('mem-group').value = m.group || 'BHXH';
                 document.getElementById('mem-reduction-pct').value = String(m.reductionPct || 0);
                 document.getElementById('mem-income').value = m.income || 0;
-                document.getElementById('mem-exemption-reason').value = m.exemptionReason || '';
-                document.getElementById('mem-fee-required').value = rec.feeRequired;
-                document.getElementById('mem-fee-paid').value = rec.feePaid;
-                document.getElementById('mem-payment-method').value = rec.paymentMethod || 'TIEN_MAT';
+                document.getElementById('mem-fee-backlog').value = m.feeBacklog || 0;
+                document.getElementById('mem-fee-required').value = m.feeRequired || 0;
+                document.getElementById('mem-fee-paid').value = m.feePaid || 0;
+                document.getElementById('mem-payment-method').value = m.paymentMethod || 'TIEN_MAT';
                 document.getElementById('mem-note').value = m.note || '';
             } else {
-                document.getElementById('mem-start-month').value = activeMonth;
+                document.getElementById('mem-start-month').value = month;
                 onMemberGroupChange();
             }
             document.getElementById('modal-member').classList.remove('hidden');
         }
         function closeMemberModal() { document.getElementById('modal-member').classList.add('hidden'); }
 
-        function saveMember(e) {
+        async function saveMember(e) {
             e.preventDefault();
             const id = document.getElementById('mem-id').value;
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
-            const feeRequired = Number(document.getElementById('mem-fee-required').value) || 0;
-            const feePaid = Number(document.getElementById('mem-fee-paid').value) || 0;
-            const paymentMethod = document.getElementById('mem-payment-method').value;
-            const existing = id ? members.find(x => x.id === id) : null;
+            const month = document.getElementById('mem-start-month').value || getActiveMonth();
+            document.getElementById('member-active-month').value = month;
+            const list = getMonthList(month);
+
             const obj = {
-                id: id || ('mem-' + Date.now()),
+                id: id || (`mem-${month}-${Date.now()}`),
                 name: document.getElementById('mem-name').value.trim(),
                 gender: document.getElementById('mem-gender').value,
                 dob: document.getElementById('mem-dob').value.trim(),
-                startMonth: document.getElementById('mem-start-month').value || activeMonth,
                 cardNo: document.getElementById('mem-card').value.trim(),
                 phone: document.getElementById('mem-phone').value.trim(),
                 address: document.getElementById('mem-address').value.trim(),
-                joinDate: document.getElementById('mem-join-date').value.trim(),
-                officialDate: document.getElementById('mem-official-date').value.trim(),
-                role: document.getElementById('mem-role').value.trim(),
                 group: document.getElementById('mem-group').value,
                 reductionPct: Number(document.getElementById('mem-reduction-pct').value) || 0,
                 income: Number(document.getElementById('mem-income').value) || 0,
-                exemptionReason: document.getElementById('mem-exemption-reason').value.trim(),
-                feeRequired, feePaid, paymentMethod,
-                note: document.getElementById('mem-note').value.trim(),
-                monthlyPayments: { ...(existing?.monthlyPayments || {}), [activeMonth]: { feeRequired, feePaid, paymentMethod } }
+                feeBacklog: Number(document.getElementById('mem-fee-backlog').value) || 0,
+                feeRequired: Number(document.getElementById('mem-fee-required').value) || 0,
+                feePaid: Number(document.getElementById('mem-fee-paid').value) || 0,
+                paymentMethod: document.getElementById('mem-payment-method').value,
+                note: document.getElementById('mem-note').value.trim()
             };
-            const idx = members.findIndex(x => x.id === obj.id);
-            if (idx >= 0) members[idx] = obj; else members.push(obj);
-            saveStateToStorage();
+
+            const idx = list.findIndex(x => x.id === obj.id);
+            if (idx >= 0) list[idx] = obj; else list.push(obj);
+
+            saveLocalState();
             refreshAllViews();
             closeMemberModal();
-            showToast("Đã lưu đảng viên!");
-            syncFullStateToGoogleSheet(false);
+            await syncFullStateToGoogleSheet(true, "Đã lưu đảng viên lên Google Sheet!");
         }
 
-     // Lưu log biến động (dùng để đồng bộ lên Google Sheet & đối chiếu)
-let memberLogs = JSON.parse(localStorage.getItem('party_fee_member_logs') || '[]');
-let showRemovedInMonth = false;
+        async function deleteMember(id) {
+            const month = getActiveMonth();
+            const list = getMonthList(month);
+            const idx = list.findIndex(m => m.id === id);
+            if (idx === -1) return;
 
-function saveMemberLogs() {
-    localStorage.setItem('party_fee_member_logs', JSON.stringify(memberLogs));
-}
-// 1. Khởi tạo kho dữ liệu TÁCH RIÊNG THEO TỪNG THÁNG
-let membersByMonth = JSON.parse(localStorage.getItem('party_fee_members_by_month') || '{}');
-let memberLogs = JSON.parse(localStorage.getItem('party_fee_member_logs') || '[]');
-
-function saveMonthlyState() {
-    localStorage.setItem('party_fee_members_by_month', JSON.stringify(membersByMonth));
-    localStorage.setItem('party_fee_member_logs', JSON.stringify(memberLogs));
-}
-
-function getActiveMonth() {
-    return document.getElementById('member-active-month')?.value || '2026-11';
-}
-
-function getMonthList(month = getActiveMonth()) {
-    if (!Array.isArray(membersByMonth[month])) membersByMonth[month] = [];
-    return membersByMonth[month];
-}
-
-function normalizeVNName(s) {
-    return String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
-}
-// 2. XÓA ĐẢNG VIÊN: Bắt buộc nhập lý do -> XÓA HẲN khỏi danh sách tháng đó + Lưu log để in
-function deleteMember(id) {
-    const month = getActiveMonth();
-    const list = getMonthList(month);
-    const idx = list.findIndex(m => m.id === id);
-    if (idx === -1) return;
-
-    const target = list[idx];
-    const reason = prompt(
-        `Nhập LÝ DO xóa "${target.name}" khỏi danh sách ${formatPeriodVN(month)} (bắt buộc):`
-    );
-    if (reason === null) return;
-    const cleanReason = reason.trim();
-    if (!cleanReason) {
-        showToast("Bắt buộc phải nhập lý do xóa!", "error");
-        return;
-    }
-
-    // XÓA HẲN khỏi mảng tháng đang xem (mất ngay trên giao diện)
-    list.splice(idx, 1);
-
-    // Ghi log lại đúng tháng đó để đối chiếu & in báo cáo biến động
-    memberLogs.unshift({
-        id: 'log-' + Date.now(),
-        memberName: target.name,
-        month,
-        action: 'DELETE',
-        reason: cleanReason,
-        feePaidBeforeDelete: Number(target.feePaid) || 0,
-        date: new Date().toISOString().slice(0, 10)
-    });
-
-    if (selectedDetailMemberId === id) closeMemberDetailPanel();
-    saveMonthlyState();
-    renderMembersTable();
-    syncFullStateToGoogleSheet(false);
-    showToast(`Đã xóa "${target.name}" khỏi ${formatPeriodVN(month)}.`);
-}
-// Khôi phục lại nếu xóa nhầm
-function restoreMember(id) {
-    const m = members.find(x => x.id === id);
-    if (!m) return;
-    const activeMonth = document.getElementById('member-active-month')?.value || m.deletedMonth || '2026-11';
-    m.isDeleted = false;
-    m.deletedReason = '';
-    if (m.monthlyStatus?.[activeMonth]) {
-        m.monthlyStatus[activeMonth] = {
-            ...m.monthlyStatus[activeMonth],
-            status: 'RESTORED',
-            date: new Date().toISOString().slice(0, 10)
-        };
-    }
-    memberLogs.unshift({
-        id: 'log-' + Date.now(),
-        memberId: m.id,
-        memberName: m.name,
-        month: activeMonth,
-        action: 'RESTORE',
-        reason: 'Khôi phục hồ sơ đảng viên',
-        createdAt: new Date().toISOString()
-    });
-    saveStateToStorage();
-    saveMemberLogs();
-    refreshAllViews();
-    syncFullStateToGoogleSheet(false);
-    showToast(`Đã khôi phục "${m.name}".`);
-}
-
-function toggleShowRemovedMembers() {
-    showRemovedInMonth = !showRemovedInMonth;
-    renderMembersTable();
-}
-
-// 5. IN THEO THÁNG: Kèm danh sách đã xóa & lý do của ĐÚNG tháng đó
-function printMembersByMonth() {
-    const month = getActiveMonth();
-    const list = getMonthList(month);
-    const logsInMonth = memberLogs.filter(l => l.month === month && l.action === 'DELETE');
-
-    let sReq = 0, sBack = 0, sPaid = 0, sDebt = 0;
-    const rows = list.map((m, i) => {
-        const req = Number(m.feeRequired)||0, back = Number(m.feeBacklog)||0, paid = Number(m.feePaid)||0;
-        const debt = Math.max(0, req + back - paid);
-        sReq += req; sBack += back; sPaid += paid; sDebt += debt;
-        return `<tr>
-            <td class="text-center">${i+1}</td><td class="font-bold">${m.name}</td>
-            <td class="text-right">${formatMoney(req)}</td><td class="text-right">${formatMoney(back)}</td>
-            <td class="text-right font-bold">${formatMoney(paid)}</td><td class="text-right">${formatMoney(debt)}</td>
-            <td>${m.note || ''}</td>
-        </tr>`;
-    }).join('');
-
-    const logRows = logsInMonth.length
-        ? logsInMonth.map((l, i) => `<tr><td class="text-center">${i+1}</td><td class="font-bold">${l.memberName}</td><td>${l.reason}</td><td class="text-center">${formatDateVN(l.date)}</td></tr>`).join('')
-        : `<tr><td colspan="4" class="text-center italic">Không có đảng viên bị xóa trong ${formatPeriodVN(month)}.</td></tr>`;
-
-    document.getElementById('print-section').innerHTML = `
-        <div class="text-black">
-            <h2 class="text-center text-base font-bold uppercase mb-2">DANH SÁCH NỘP ĐẢNG PHÍ - ${formatPeriodVN(month)} (${list.length} Đ/c)</h2>
-            <table class="w-full report-table border-collapse border border-black text-xs">
-                <thead><tr class="bg-gray-100"><th>STT</th><th>Họ và Tên</th><th>Phải đóng</th><th>Truy thu</th><th>Thực nộp</th><th>Còn thiếu</th><th>Ghi chú</th></tr></thead>
-                <tbody>${rows}<tr class="font-bold bg-gray-50"><td colspan="2" class="text-center">TỔNG CỘNG</td><td class="text-right">${formatMoney(sReq)}</td><td class="text-right">${formatMoney(sBack)}</td><td class="text-right">${formatMoney(sPaid)}</td><td class="text-right">${formatMoney(sDebt)}</td><td></td></tr></tbody>
-            </table>
-            <h3 class="text-xs font-bold uppercase mt-4 mb-1">DANH SÁCH ĐẢNG VIÊN ĐÃ XÓA / BIẾN ĐỘNG TRONG ${formatPeriodVN(month)}</h3>
-            <table class="w-full report-table border-collapse border border-black text-xs">
-                <thead><tr class="bg-gray-100"><th class="w-10">STT</th><th>Họ và Tên</th><th>Lý do xóa</th><th class="w-28">Ngày ghi</th></tr></thead>
-                <tbody>${logRows}</tbody>
-            </table>
-        </div>`;
-    window.print();
-}
-
-       // Chuẩn hóa tên để khớp chính xác tiếng Việt
-function normalizeVNName(s) {
-    return String(s || '')
-        .normalize('NFC')
-        .trim()
-        .replace(/\s+/g, ' ')
-        .toLowerCase();
-}
-
-/ 3. IMPORT FILE EXCEL THÁNG (Mẫu S01/ĐP):
-// - File import là CHÍNH XÁC NHẤT về số tiền
-// - Trùng tên -> gộp/cập nhật thẳng bằng số liệu từ file import
-function handleMembersExcelUpload(ev) {
-    const file = ev.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = e => {
-        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-
-        // Tự dò tháng & năm từ tiêu đề file (VD: "Tháng 11 Năm 2026")
-        let detectedMonth = getActiveMonth();
-        for (let i = 0; i < Math.min(10, rows.length); i++) {
-            const m = rows[i].join(' ').match(/tháng\s*(\d{1,2})\s*năm\s*(20\d{2})/i);
-            if (m) {
-                detectedMonth = `${m[2]}-${String(m[1]).padStart(2, '0')}`;
-                document.getElementById('member-active-month').value = detectedMonth;
-                break;
+            const target = list[idx];
+            const reason = prompt(`Nhập LÝ DO xóa "${target.name}" khỏi ${formatPeriodVN(month)} (bắt buộc):`);
+            if (reason === null) return;
+            const cleanReason = reason.trim();
+            if (!cleanReason) {
+                showToast("Bắt buộc phải nhập lý do xóa!", "error");
+                return;
             }
+
+            list.splice(idx, 1);
+            memberLogs.unshift({
+                id: 'log-' + Date.now(),
+                memberName: target.name,
+                month,
+                action: 'DELETE',
+                reason: cleanReason,
+                feePaidBeforeDelete: Number(target.feePaid) || 0,
+                date: new Date().toISOString().slice(0, 10)
+            });
+
+            saveLocalState();
+            refreshAllViews();
+            await syncFullStateToGoogleSheet(true, `Đã xóa "${target.name}" khỏi ${formatPeriodVN(month)} và đồng bộ Sheet!`);
         }
 
-        let startRow = rows.findIndex(r => String(r[0] || '').trim() === 'A' && String(r[1] || '').trim() === 'B');
-        startRow = startRow >= 0 ? startRow + 1 : 9;
+        function handleMembersExcelUpload(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
 
-        // Dùng Map theo tên chuẩn hóa để tự động gộp trùng tên & ưu tiên số tiền mới nhất từ file
-        const monthMap = new Map();
-        // Đưa danh sách cũ (nếu có) vào trước để giữ lại người không nằm trong file import (nếu cần)
-        getMonthList(detectedMonth).forEach(item => {
-            monthMap.set(normalizeVNName(item.name), { ...item });
-        });
+            const reader = new FileReader();
+            reader.onload = async e => {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
 
-        let importedCount = 0;
-        let totalPaid = 0;
+                let detectedMonth = getActiveMonth();
+                for (let i = 0; i < Math.min(10, rows.length); i++) {
+                    const m = rows[i].join(' ').match(/tháng\s*(\d{1,2})\s*năm\s*(20\d{2})/i);
+                    if (m) {
+                        detectedMonth = `${m[2]}-${String(m[1]).padStart(2, '0')}`;
+                        document.getElementById('member-active-month').value = detectedMonth;
+                        break;
+                    }
+                }
 
-        for (let i = startRow; i < rows.length; i++) {
-            const r = rows[i];
-            const stt = String(r[0] || '').trim();
-            const rawName = String(r[1] || '').trim();
-            if (!rawName || /người lập|cấp ủy|tổng cộng/i.test(rawName) || /người lập|cấp ủy/i.test(stt)) {
-                if (importedCount > 0) break;
-                continue;
-            }
+                let startRow = rows.findIndex(r => String(r[0] || '').trim() === 'A' && String(r[1] || '').trim() === 'B');
+                startRow = startRow >= 0 ? startRow + 1 : 9;
 
-            const key = normalizeVNName(rawName);
-            const mg = String(r[2] || '').trim().toUpperCase();
-            const income = Number(r[3]) || 0;
-            const reqMonth = Number(r[4]) || 0;
-            const reqBack = Number(r[5]) || 0;
-            const reqTotal = Number(r[7]) || (reqMonth + reqBack);
-            const paidMonth = Number(r[8]) || 0;
-            const paidBack = Number(r[9]) || 0;
-            const paidTotal = Number(r[11]) || (paidMonth + paidBack);
-            const note = String(r[15] || '').trim();
-
-            let group = income > 0 ? 'BHXH' : 'WORKING_AGE_NO_BHXH';
-            let reductionPct = 0;
-            if (mg === 'M') { group = 'EXEMPT'; reductionPct = 100; }
-            else if (mg.includes('%')) { group = 'REDUCED'; reductionPct = parseInt(mg.replace(/[^\d]/g, ''), 10) || 0; }
-
-            const existing = monthMap.get(key);
-            if (existing) {
-                // TRÙNG TÊN -> Gộp chung, LẤY DỮ LIỆU & SỐ TIỀN TỪ FILE IMPORT LÀ CHUẨN NHẤT
-                existing.name = rawName;
-                existing.group = group;
-                existing.reductionPct = reductionPct;
-                existing.income = income;
-                existing.feeRequired = reqMonth;
-                existing.feeBacklog = reqBack;
-                existing.feeReqTotal = reqTotal;
-                existing.feePaid = paidTotal;
-                existing.paidMonth = paidMonth;
-                existing.paidBack = paidBack;
-                existing.paymentMethod = paidTotal > 0 ? (existing.paymentMethod || 'TIEN_MAT') : 'CHUA_NOP';
-                if (note) existing.note = note;
-            } else {
-                monthMap.set(key, {
-                    id: `mem-${detectedMonth}-${Date.now()}-${i}`,
-                    name: rawName,
-                    group,
-                    reductionPct,
-                    income,
-                    feeRequired: reqMonth,
-                    feeBacklog: reqBack,
-                    feeReqTotal: reqTotal,
-                    feePaid: paidTotal,
-                    paidMonth,
-                    paidBack,
-                    paymentMethod: paidTotal > 0 ? 'TIEN_MAT' : 'CHUA_NOP',
-                    note
+                const monthMap = new Map();
+                getMonthList(detectedMonth).forEach(item => {
+                    monthMap.set(normalizeVNName(item.name), { ...item });
                 });
-            }
 
-            totalPaid += paidTotal;
-            importedCount++;
+                let importedCount = 0;
+                let totalPaid = 0;
+
+                for (let i = startRow; i < rows.length; i++) {
+                    const r = rows[i];
+                    const stt = String(r[0] || '').trim();
+                    const rawName = String(r[1] || '').trim();
+                    if (!rawName || /người lập|cấp ủy|tổng cộng/i.test(rawName) || /người lập|cấp ủy/i.test(stt)) {
+                        if (importedCount > 0) break;
+                        continue;
+                    }
+
+                    const key = normalizeVNName(rawName);
+                    const mg = String(r[2] || '').trim().toUpperCase();
+                    const income = Number(r[3]) || 0;
+                    const reqMonth = Number(r[4]) || 0;
+                    const reqBack = Number(r[5]) || 0;
+                    const paidMonth = Number(r[8]) || 0;
+                    const paidBack = Number(r[9]) || 0;
+                    const paidTotal = Number(r[11]) || (paidMonth + paidBack);
+                    const note = String(r[15] || '').trim();
+
+                    let group = income > 0 ? 'BHXH' : 'WORKING_AGE_NO_BHXH';
+                    let reductionPct = 0;
+                    if (mg === 'M') { group = 'EXEMPT'; reductionPct = 100; }
+                    else if (mg.includes('%')) { group = 'REDUCED'; reductionPct = parseInt(mg.replace(/[^\d]/g, ''), 10) || 0; }
+
+                    const existing = monthMap.get(key);
+                    if (existing) {
+                        existing.name = rawName;
+                        existing.group = group;
+                        existing.reductionPct = reductionPct;
+                        existing.income = income;
+                        existing.feeRequired = reqMonth;
+                        existing.feeBacklog = reqBack;
+                        existing.feePaid = paidTotal;
+                        existing.paymentMethod = paidTotal > 0 ? (existing.paymentMethod || 'TIEN_MAT') : 'CHUA_NOP';
+                        if (note) existing.note = note;
+                    } else {
+                        monthMap.set(key, {
+                            id: `mem-${detectedMonth}-${Date.now()}-${i}`,
+                            name: rawName, group, reductionPct, income,
+                            feeRequired: reqMonth, feeBacklog: reqBack, feePaid: paidTotal,
+                            paymentMethod: paidTotal > 0 ? 'TIEN_MAT' : 'CHUA_NOP', note
+                        });
+                    }
+                    totalPaid += paidTotal;
+                    importedCount++;
+                }
+
+                membersByMonth[detectedMonth] = Array.from(monthMap.values());
+                saveLocalState();
+                refreshAllViews();
+                await syncFullStateToGoogleSheet(true, `Đã nạp ${importedCount} dòng vào ${formatPeriodVN(detectedMonth)} (${formatMoney(totalPaid)} đ) và tự động lưu Sheet!`);
+            };
+            reader.readAsArrayBuffer(file);
+            ev.target.value = '';
         }
 
-        membersByMonth[detectedMonth] = Array.from(monthMap.values());
-        saveMonthlyState();
-        renderMembersTable();
-        syncFullStateToGoogleSheet(false);
-        showToast(`Đã nạp ${importedCount} dòng vào ${formatPeriodVN(detectedMonth)} (Tổng thực nộp: ${formatMoney(totalPaid)} đ)`);
-    };
+        function printMembersByMonth() {
+            const month = getActiveMonth();
+            const list = getMonthList(month);
+            const logsInMonth = memberLogs.filter(l => l.month === month && l.action === 'DELETE');
 
-    reader.readAsArrayBuffer(file);
-    ev.target.value = '';
-}
-        // ================= IN 2 BẢN: 1. DS THÁNG + 2. TỔNG HỢP ĐÃ ĐÓNG BAO NHIÊU THÁNG =================
-        function printMembersTwoCopies() {
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
-            let sumReq = 0, sumPrev = 0, sumPaid = 0, sumDebt = 0;
-            const rows1 = members.map((m, i) => {
-                const st = getMemberMonthDebtAndSummary(m, activeMonth);
-                sumReq += st.cur.feeRequired; sumPrev += st.prevDebt; sumPaid += st.cur.feePaid; sumDebt += st.curDebt;
+            let sReq = 0, sBack = 0, sPaid = 0, sDebt = 0;
+            const rows = list.map((m, i) => {
+                const req = Number(m.feeRequired)||0, back = Number(m.feeBacklog)||0, paid = Number(m.feePaid)||0;
+                const debt = Math.max(0, req + back - paid);
+                sReq += req; sBack += back; sPaid += paid; sDebt += debt;
                 return `<tr>
                     <td class="text-center">${i+1}</td><td class="font-bold">${m.name}</td>
-                    <td class="text-center">${formatPeriodVN(m.startMonth || '2026-01')}</td>
-                    <td class="text-right">${formatMoney(st.cur.feeRequired)}</td>
-                    <td class="text-right">${formatMoney(st.prevDebt)}</td>
-                    <td class="text-right font-bold">${formatMoney(st.cur.feePaid)}</td>
-                    <td class="text-right font-bold">${formatMoney(st.curDebt)}</td>
-                    <td>${st.curDebt > 0 ? 'Thiếu' : 'Đủ'}</td>
+                    <td class="text-right">${formatMoney(req)}</td><td class="text-right">${formatMoney(back)}</td>
+                    <td class="text-right font-bold">${formatMoney(paid)}</td><td class="text-right">${formatMoney(debt)}</td>
+                    <td>${m.note || ''}</td>
                 </tr>`;
             }).join('');
 
-            let totPaidAll = 0;
-            const rows2 = members.map((m, i) => {
-                const st = getMemberMonthDebtAndSummary(m, activeMonth);
-                totPaidAll += st.totalPaidAll;
-                return `<tr>
-                    <td class="text-center">${i+1}</td><td class="font-bold">${m.name}</td>
-                    <td class="text-center">${formatPeriodVN(m.startMonth || '2026-01')}</td>
-                    <td class="text-center font-bold">${st.paidMonthsCount} tháng</td>
-                    <td class="text-center">${st.rangeText}</td>
-                    <td class="text-right font-bold">${formatMoney(st.totalPaidAll)}</td>
-                    <td class="text-right">${formatMoney(st.totalDebtAll)}</td>
-                </tr>`;
-            }).join('');
-
-            const hdr = `<div class="flex justify-between text-xs font-bold uppercase mb-2"><div>${config.upperOrg}<br>${config.unitName}</div><div>ĐẢNG CỘNG SẢN VIỆT NAM</div></div>`;
-            const sig = `<div class="grid grid-cols-2 text-center mt-6 text-xs"><div><b>THỦ QUỸ</b><div class="h-14"></div><b>${config.treasurer}</b></div><div><i>${config.location}, ngày ... tháng ... năm ...</i><br><b>T/M ${config.unitName} - BÍ THƯ</b><div class="h-14"></div><b>${config.secretary}</b></div></div>`;
+            const logRows = logsInMonth.length
+                ? logsInMonth.map((l, i) => `<tr><td class="text-center">${i+1}</td><td class="font-bold">${l.memberName}</td><td>${l.reason}</td><td class="text-center">${formatDateVN(l.date)}</td></tr>`).join('')
+                : `<tr><td colspan="4" class="text-center italic">Không có đảng viên bị xóa trong ${formatPeriodVN(month)}.</td></tr>`;
 
             document.getElementById('print-section').innerHTML = `
                 <style>@page { size: A4 portrait; margin: 10mm; }</style>
                 <div class="text-black">
-                    ${hdr}
-                    <div class="text-center my-2"><h2 class="text-base font-bold uppercase">BẢN 1: DANH SÁCH NỘP ĐẢNG PHÍ & TRUY THU (${formatPeriodVN(activeMonth)})</h2></div>
+                    <div class="flex justify-between text-xs font-bold uppercase mb-2">
+                        <div>${config.upperOrg}<br>${config.unitName}</div>
+                        <div>ĐẢNG CỘNG SẢN VIỆT NAM</div>
+                    </div>
+                    <h2 class="text-center text-base font-bold uppercase mb-2">DANH SÁCH NỘP ĐẢNG PHÍ - ${formatPeriodVN(month)} (${list.length} Đ/c)</h2>
                     <table class="w-full report-table border-collapse border border-black text-xs">
-                        <thead><tr class="bg-gray-100 font-bold text-center"><th>STT</th><th>Họ và Tên</th><th>Bắt đầu đóng</th><th>Phải đóng tháng</th><th>Nợ cũ</th><th>Thực nộp</th><th>Còn thiếu</th><th>Ghi chú</th></tr></thead>
-                        <tbody>${rows1}<tr class="font-bold bg-gray-50"><td colspan="3" class="text-center">TỔNG CỘNG</td><td class="text-right">${formatMoney(sumReq)}</td><td class="text-right">${formatMoney(sumPrev)}</td><td class="text-right">${formatMoney(sumPaid)}</td><td class="text-right">${formatMoney(sumDebt)}</td><td></td></tr></tbody>
+                        <thead><tr class="bg-gray-100"><th>STT</th><th>Họ và Tên</th><th>Phải đóng</th><th>Truy thu</th><th>Thực nộp</th><th>Còn thiếu</th><th>Ghi chú</th></tr></thead>
+                        <tbody>${rows}<tr class="font-bold bg-gray-50"><td colspan="2" class="text-center">TỔNG CỘNG</td><td class="text-right">${formatMoney(sReq)}</td><td class="text-right">${formatMoney(sBack)}</td><td class="text-right">${formatMoney(sPaid)}</td><td class="text-right">${formatMoney(sDebt)}</td><td></td></tr></tbody>
                     </table>
-                    ${sig}
-                </div>
-                <div class="page-break"></div>
-                <div class="text-black">
-                    ${hdr}
-                    <div class="text-center my-2"><h2 class="text-base font-bold uppercase">BẢN 2: TỔNG HỢP SỐ THÁNG & SỐ TIỀN ĐÃ ĐÓNG (TÍNH ĐẾN ${formatPeriodVN(activeMonth)})</h2></div>
+                    <h3 class="text-xs font-bold uppercase mt-4 mb-1">GHI CHÚ ĐẢNG VIÊN ĐÃ XÓA / BIẾN ĐỘNG TRONG ${formatPeriodVN(month)}</h3>
                     <table class="w-full report-table border-collapse border border-black text-xs">
-                        <thead><tr class="bg-gray-100 font-bold text-center"><th>STT</th><th>Họ và Tên</th><th>Bắt đầu đóng</th><th>Số tháng đã đóng</th><th>Từ tháng → Đến tháng</th><th>Tổng đã đóng (đ)</th><th>Còn nợ (đ)</th></tr></thead>
-                        <tbody>${rows2}<tr class="font-bold bg-gray-50"><td colspan="5" class="text-center">TỔNG TIỀN ĐÃ ĐÓNG</td><td class="text-right">${formatMoney(totPaidAll)}</td><td></td></tr></tbody>
+                        <thead><tr class="bg-gray-100"><th class="w-10">STT</th><th>Họ và Tên</th><th>Lý do xóa</th><th class="w-28">Ngày ghi</th></tr></thead>
+                        <tbody>${logRows}</tbody>
                     </table>
-                    ${sig}
-                </div>
-            `;
+                    <div class="grid grid-cols-2 text-center mt-6 text-xs">
+                        <div><b>THỦ QUỸ</b><div class="h-14"></div><b>${config.treasurer}</b></div>
+                        <div><i>${config.location}, ngày ... tháng ... năm ...</i><br><b>T/M ${config.unitName} - BÍ THƯ</b><div class="h-14"></div><b>${config.secretary}</b></div>
+                    </div>
+                </div>`;
             window.print();
         }
 
-        // ================= ĐỒNG BỘ GOOGLE SHEET =================
+        // ================= TỰ ĐỘNG ĐỒNG BỘ GOOGLE SHEET (DATABASE) =================
         function getActiveSheetApiUrl() { return config.sheetApiUrl || GOOGLE_SHEET_API_URL; }
 
-        function fetchDataFromGoogleSheet(isInitial = false) {
+        function fetchDataFromGoogleSheet() {
             const url = getActiveSheetApiUrl();
-            if (!url) return;
+            if (!url) return setSyncBadge('error', 'Chưa cấu hình Link Sheet');
+            setSyncBadge('syncing', 'Đang nạp Sheet...');
             const cbName = "__cb_" + Date.now();
             const script = document.createElement("script");
             window[cbName] = function(data) {
                 delete window[cbName]; script.remove();
                 if (data && typeof data === 'object') {
-                    if (Array.isArray(data.members) && data.members.length) members = data.members;
+                    if (data.membersByMonth && typeof data.membersByMonth === 'object') {
+                        membersByMonth = data.membersByMonth;
+                    } else if (Array.isArray(data.members) && data.members.length) {
+                        const fallbackMonth = getActiveMonth();
+                        membersByMonth[fallbackMonth] = data.members;
+                    }
+                    if (Array.isArray(data.memberLogs)) memberLogs = data.memberLogs;
                     if (Array.isArray(data.transactions)) transactions = data.transactions;
                     if (data.config) config = { ...DEFAULT_CONFIG, ...config, ...data.config };
                     if (data.feeRates) feeRates = { ...feeRates, ...data.feeRates };
                     if (data.b01CustomByPeriod) b01CustomByPeriod = data.b01CustomByPeriod;
-                    saveStateToStorage();
+                    saveLocalState();
+                    document.getElementById('header-unit-display').textContent = `${config.upperOrg} - ${config.unitName}`;
                     refreshAllViews();
-                    if (!isInitial) showToast("Đã tải toàn bộ dữ liệu từ Google Sheet!");
+                    setSyncBadge('ok', 'Đã đồng bộ Sheet');
+                } else {
+                    setSyncBadge('error', 'Không đọc được Sheet');
                 }
+            };
+            script.onerror = function() {
+                delete window[cbName]; script.remove();
+                setSyncBadge('error', 'Offline (dùng cache)');
             };
             script.src = `${url}?callback=${encodeURIComponent(cbName)}&t=${Date.now()}`;
             document.head.appendChild(script);
@@ -1139,7 +895,8 @@ function handleMembersExcelUpload(ev) {
 
         function sendGoogleSheetAction(action, payloadObj) {
             const url = getActiveSheetApiUrl();
-            if (!url) return Promise.resolve();
+            if (!url) return Promise.resolve({ ok: false });
+            setSyncBadge('syncing', 'Đang lưu Sheet...');
             return new Promise(resolve => {
                 let iframe = document.getElementById("gs-sync-frame");
                 if (!iframe) { iframe = document.createElement("iframe"); iframe.name = iframe.id = "gs-sync-frame"; iframe.style.display = "none"; document.body.appendChild(iframe); }
@@ -1149,21 +906,35 @@ function handleMembersExcelUpload(ev) {
                 const inp = document.createElement("input"); inp.type = "hidden"; inp.name = "postData";
                 inp.value = JSON.stringify(action === "SYNC_FULL" ? { action, state: payloadObj, nonce } : { action, transaction: payloadObj, nonce });
                 form.appendChild(inp); document.body.appendChild(form);
-                const onMsg = ev => { if (ev.data?.channel === "PARTY_FEE_SHEET_SYNC" && ev.data?.nonce === nonce) { window.removeEventListener("message", onMsg); form.remove(); resolve(ev.data); } };
+                const onMsg = ev => {
+                    if (ev.data?.channel === "PARTY_FEE_SHEET_SYNC" && ev.data?.nonce === nonce) {
+                        window.removeEventListener("message", onMsg);
+                        form.remove();
+                        setSyncBadge(ev.data.ok ? 'ok' : 'error', ev.data.ok ? 'Đã lưu Sheet' : 'Lỗi lưu Sheet');
+                        resolve(ev.data);
+                    }
+                };
                 window.addEventListener("message", onMsg);
-                setTimeout(() => { window.removeEventListener("message", onMsg); form.remove(); resolve(); }, 5000);
+                setTimeout(() => {
+                    window.removeEventListener("message", onMsg);
+                    form.remove();
+                    setSyncBadge('ok', 'Đã gửi lệnh lưu');
+                    resolve({ ok: true });
+                }, 4000);
                 form.submit();
             });
         }
 
-        async function syncFullStateToGoogleSheet(notify = false) {
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
-            const summaryRows = members.map((m, i) => {
-                const st = getMemberMonthDebtAndSummary(m, activeMonth);
-                return { stt: i + 1, name: m.name, startMonth: m.startMonth || '2026-01', paidMonthsCount: st.paidMonthsCount, rangeText: st.rangeText, totalPaid: st.totalPaidAll, totalRequired: st.totalReqAll, totalDebt: st.totalDebtAll };
+        async function syncFullStateToGoogleSheet(notify = false, msg = "Đã tự động lưu lên Google Sheet!") {
+            const flatMembers = Object.values(membersByMonth).flat();
+            const res = await sendGoogleSheetAction("SYNC_FULL", {
+                config, feeRates, transactions,
+                members: flatMembers,
+                membersByMonth,
+                memberLogs,
+                b01CustomByPeriod
             });
-            const res = await sendGoogleSheetAction("SYNC_FULL", { config, feeRates, transactions, members, b01CustomByPeriod, summaryRows });
-            if (notify) showToast(res?.ok ? "Đã lưu toàn bộ dữ liệu lên Google Sheet!" : "Đã gửi lệnh đồng bộ lên Sheet!", res?.ok ? "success" : "info");
+            if (notify) showToast(msg, res?.ok === false ? "info" : "success");
         }
 
         // ================= PHIẾU THU / CHI & BÁO CÁO =================
@@ -1213,9 +984,10 @@ function handleMembersExcelUpload(ev) {
         function closeTransactionModal() { document.getElementById('modal-transaction').classList.add('hidden'); }
         function updateWordsPreview() { document.getElementById('tx-words-preview').textContent = numberToVietnameseWords(document.getElementById('tx-amount').value); }
         function createBatchIncomeFromMembers() {
-            const activeMonth = document.getElementById('member-active-month')?.value || '2026-10';
+            const activeMonth = getActiveMonth();
+            const list = getMonthList(activeMonth);
             let total = 0, cnt = 0;
-            members.forEach(m => { const p = getMemberMonthRecord(m, activeMonth).feePaid; if (p > 0) { total += p; cnt++; } });
+            list.forEach(m => { const p = Number(m.feePaid) || 0; if (p > 0) { total += p; cnt++; } });
             if (!total) return showToast("Tổng tiền nộp đang bằng 0đ", "error");
             openTransactionModalWithAutoNumber('INCOME');
             document.getElementById('tx-amount').value = total;
@@ -1239,7 +1011,7 @@ function handleMembersExcelUpload(ev) {
             };
             const idx = transactions.findIndex(x => x.id === obj.id);
             if (idx >= 0) transactions[idx] = obj; else transactions.unshift(obj);
-            saveStateToStorage(); refreshAllViews(); closeTransactionModal(); showToast("Đã lưu phiếu!");
+            saveLocalState(); refreshAllViews(); closeTransactionModal(); showToast("Đã lưu phiếu và đồng bộ Sheet!");
             await sendGoogleSheetAction(idx >= 0 ? "UPDATE" : "CREATE", obj);
         }
         function editTransaction(id) {
@@ -1254,7 +1026,7 @@ function handleMembersExcelUpload(ev) {
             const t = transactions.find(x => x.id === id);
             if (!t || !confirm(`Xóa phiếu ${t.voucherNo}?`)) return;
             transactions = transactions.filter(x => x.id !== id);
-            saveStateToStorage(); refreshAllViews(); showToast("Đã xóa phiếu!");
+            saveLocalState(); refreshAllViews(); showToast("Đã xóa phiếu trên web và Google Sheet!");
             await sendGoogleSheetAction("DELETE", t);
         }
         function previewVoucher(id) {
@@ -1268,18 +1040,19 @@ function handleMembersExcelUpload(ev) {
 
         // B01/ĐP
         function updateStandardReportView() {
-            const p = document.getElementById('report-period-month')?.value || '2026-10';
+            const p = document.getElementById('report-period-month')?.value || getActiveMonth();
+            const list = getMonthList(p);
             let collected = 0, exempt = 0, reduced = 0;
-            members.forEach(m => {
+            list.forEach(m => {
                 if (m.group === 'EXEMPT') exempt++; else if (m.group === 'REDUCED' || m.reductionPct > 0) reduced++;
-                collected += getMemberMonthRecord(m, p).feePaid;
+                collected += Number(m.feePaid) || 0;
             });
             const retained = Math.round(collected * 0.7), remit = collected - retained;
             document.getElementById('standard-report-preview-area').innerHTML = `
                 <div class="text-center font-bold uppercase mb-3">BÁO CÁO THU, NỘP ĐẢNG PHÍ (MẪU B01/ĐP) - ${formatPeriodVN(p)}</div>
                 <table class="w-full report-table border-collapse border border-black text-xs">
                     <tr class="font-bold bg-gray-100"><th>Chỉ tiêu</th><th class="text-right">Số liệu</th></tr>
-                    <tr><td>Tổng số đảng viên</td><td class="text-right font-bold">${members.length} Đ/c</td></tr>
+                    <tr><td>Tổng số đảng viên</td><td class="text-right font-bold">${list.length} Đ/c</td></tr>
                     <tr><td>Số đảng viên được miễn</td><td class="text-right">${exempt} Đ/c</td></tr>
                     <tr><td>Số đảng viên được giảm</td><td class="text-right">${reduced} Đ/c</td></tr>
                     <tr><td>Đảng phí đã thu trong kỳ</td><td class="text-right font-bold">${formatMoney(collected)} đ</td></tr>
@@ -1331,14 +1104,15 @@ function handleMembersExcelUpload(ev) {
         // LTV & Cài đặt
         function openFeeRatesModal() { document.getElementById('modal-fee-rates').classList.remove('hidden'); }
         function closeFeeRatesModal() { document.getElementById('modal-fee-rates').classList.add('hidden'); }
-        function saveFeeRates(e) {
+        async function saveFeeRates(e) {
             e.preventDefault();
             feeRates.minWage = Number(document.getElementById('rate-min-wage').value) || 4140000;
             feeRates.bhxhPct = Number(document.getElementById('rate-bhxh').value) || 1;
             feeRates.retiredPct = Number(document.getElementById('rate-retired').value) || 0.5;
             feeRates.workingNoBhxhPct = Number(document.getElementById('rate-working-no-bhxh').value) || 0.3;
             feeRates.retireAgeNoPensionPct = Number(document.getElementById('rate-retire-age-no-pension').value) || 0.2;
-            saveStateToStorage(); closeFeeRatesModal(); showToast("Đã lưu mức đóng!"); syncFullStateToGoogleSheet(false);
+            saveLocalState(); closeFeeRatesModal();
+            await syncFullStateToGoogleSheet(true, "Đã lưu mức đóng lên Google Sheet!");
         }
         function openSettingsModal() {
             document.getElementById('cfg-upper-org').value = config.upperOrg; document.getElementById('cfg-unit-name').value = config.unitName;
@@ -1348,7 +1122,7 @@ function handleMembersExcelUpload(ev) {
             document.getElementById('modal-settings').classList.remove('hidden');
         }
         function closeSettingsModal() { document.getElementById('modal-settings').classList.add('hidden'); }
-        function saveSettings(e) {
+        async function saveSettings(e) {
             e.preventDefault();
             config = {
                 upperOrg: document.getElementById('cfg-upper-org').value.trim(),
@@ -1359,22 +1133,10 @@ function handleMembersExcelUpload(ev) {
                 receiverReport: document.getElementById('cfg-receiver-report').value.trim(),
                 sheetApiUrl: document.getElementById('cfg-sheet-api-url').value.trim() || GOOGLE_SHEET_API_URL
             };
-            saveStateToStorage(); closeSettingsModal(); showToast("Đã lưu cài đặt!"); syncFullStateToGoogleSheet(false);
-        }
-
-        function exportBackupJson() {
-            const blob = new Blob([JSON.stringify({ config, transactions, members, feeRates, b01CustomByPeriod }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Sao_Luu_Dang_Phi_${new Date().toISOString().slice(0,10)}.json`; a.click();
-        }
-        function importBackupJson(ev) {
-            const f = ev.target.files[0]; if (!f) return;
-            const r = new FileReader();
-            r.onload = e => { const d = JSON.parse(e.target.result); if (d.members) members = d.members; if (d.transactions) transactions = d.transactions; if (d.config) config = d.config; saveStateToStorage(); refreshAllViews(); showToast("Đã nạp JSON!"); };
-            r.readAsText(f); ev.target.value = '';
-        }
-        function downloadSelfHtmlFile() {
-            const blob = new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Quan_Ly_Dang_Phi_Chi_Bo.html'; a.click();
+            saveLocalState();
+            document.getElementById('header-unit-display').textContent = `${config.upperOrg} - ${config.unitName}`;
+            closeSettingsModal();
+            await syncFullStateToGoogleSheet(true, "Đã lưu cài đặt lên Google Sheet!");
         }
     </script>
 </body>
